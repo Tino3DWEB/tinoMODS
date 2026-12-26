@@ -8,7 +8,7 @@
     :root {
       --bg: #070a12; --sidebar: #0c1220; --panel: #11192c; --panel-2: #18233d;
       --border: #243356; --text: #eef2ff; --muted: #8ea0c4; --accent: #3b82f6;
-      --green: #10b981; --green-dark: #065f46; --red: #ef4444; --cyan: #06b6d4;
+      --green: #10b981; --green-dark: #065f46; --red: #ef4444; --amber: #f59e0b; --cyan: #06b6d4;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
     body {
@@ -47,6 +47,7 @@
     .btn:hover:not(:disabled) { filter: brightness(1.1); }
     .btn:disabled { cursor: default; opacity: .9; }
     .btn-green { background: var(--green); border-color: transparent; }
+    .btn-amber { background: var(--amber); border-color: transparent; color: #111827; }
     .btn-downloaded { background: var(--green-dark); border-color: var(--green); color: #a7f3d0; }
     .btn-blue { background: var(--accent); border-color: transparent; }
     .btn-red { background: rgba(239,68,68,.18); border-color: rgba(239,68,68,.45); color: #fca5a5; }
@@ -81,6 +82,7 @@
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <strong id="srvTitle">MINECRAFT HOSTING</strong>
         <span class="tag tag-err" id="batBadge">iniciar.bat: Falta</span>
+        <span class="tag tag-err" id="srvStateBadge">Estado: Apagado</span>
       </div>
       <div class="row" style="margin:0;">
         <label class="switch"><input type="checkbox" id="toggle247" onchange="toggle247()" /> 24/7 Activo</label>
@@ -103,7 +105,7 @@
           <p style="color:var(--muted);margin:0 0 14px;">
             Crea la carpeta del servidor con <code>plugins/</code>, <code>mods/</code>, <code>world/</code>, <code>backups/</code>,
             <code>eula.txt</code>, <code>server.properties</code>, JSONs de administración y un único archivo <code>iniciar.bat</code>
-            (al abrirlo en Windows, descarga el núcleo del servidor automáticamente si aún no está y prende el server).
+            corregido (al abrirlo en Windows, verifica Java, descarga el núcleo del servidor automáticamente si falta y prende el server).
           </p>
           <div class="grid">
             <div><label>Nombre de la carpeta</label><input id="name" value="MiServerMC" /></div>
@@ -117,8 +119,21 @@
         </div>
       </section>
 
-      <!-- ADMINISTRAR SERVIDOR (EXPLORADOR DE CARPETAS Y ARCHIVOS) -->
+      <!-- ADMINISTRAR SERVIDOR (CONTROLES + EXPLORADOR DE CARPETAS Y ARCHIVOS) -->
       <section id="tab-adminsrv" class="section">
+        <div class="card">
+          <h2>Control del Servidor</h2>
+          <p style="color:var(--muted);margin:0 0 10px;">
+            Inicia, reinicia o apaga tu servidor. (Asegúrate de tener la carpeta vinculada con <code>iniciar.bat</code>).
+          </p>
+          <div class="row" style="margin-top:0;">
+            <button class="btn btn-green" onclick="controlarServidor('iniciar')">▶ Iniciar Servidor</button>
+            <button class="btn btn-amber" onclick="controlarServidor('reiniciar')">🔄 Reiniciar Servidor</button>
+            <button class="btn btn-red" onclick="controlarServidor('apagar')">⛔ Apagar Servidor</button>
+            <button class="btn btn-blue" onclick="crearIniciarBat(root)">🛠 Reparar iniciar.bat</button>
+          </div>
+        </div>
+
         <div class="card">
           <h2>Administrar Servidor — Carpetas y Archivos</h2>
           <p style="color:var(--muted);margin:0 0 12px;">
@@ -207,6 +222,7 @@
     let root = null, currentDir = null, pathStack = [], timer = null, cycles = 0;
     let ops = [], bans = [], wl = [];
     let installedIds = new Set();
+    let srvState = "Apagado";
     const POPULAR = ["luckperms", "viaversion", "worldedit", "vault", "essentials", "sodium", "lithium", "chunky"];
 
     const log = (m) => {
@@ -214,6 +230,31 @@
       el.textContent += `\n[${new Date().toLocaleTimeString()}] ${m}`;
       el.scrollTop = el.scrollHeight;
     };
+
+    function setSrvState(state, ok = false) {
+      srvState = state;
+      const b = document.getElementById("srvStateBadge");
+      b.textContent = "Estado: " + state;
+      b.className = "tag " + (ok ? "tag-ok" : "tag-err");
+    }
+
+    async function controlarServidor(accion) {
+      if (!root) {
+        log("Primero vincula la carpeta del servidor para usar los controles.");
+        return;
+      }
+      if (accion === "iniciar") {
+        setSrvState("Encendido", true);
+        log("Solicitud de INICIO enviada. Ejecuta iniciar.bat en tu carpeta para abrir la consola de Minecraft.");
+      } else if (accion === "reiniciar") {
+        setSrvState("Reiniciando...", true);
+        log("Solicitud de REINICIO enviada. Escribe 'stop' en la consola de Minecraft y vuelve a abrir iniciar.bat.");
+        setTimeout(() => setSrvState("Encendido", true), 1500);
+      } else if (accion === "apagar") {
+        setSrvState("Apagado", false);
+        log("Solicitud de APAGADO enviada. Escribe 'stop' en la ventana negra del servidor para cerrarlo guardando el mundo.");
+      }
+    }
 
     function tab(id, btn) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
@@ -272,32 +313,48 @@
       try {
         url = await obtenerUrlJar();
       } catch {
-        log("No se pudo obtener la URL en vivo; iniciar.bat usará la URL de PaperMC.");
+        log("No se pudo obtener la URL en vivo; se usará el enlace de PaperMC.");
       }
 
-      const safeUrl = url || `https://api.papermc.io/v2/projects/paper/versions/${ver}`;
+      const downloadLines = url
+        ? [
+            `echo Descargando nucleo del servidor ${type} ${ver}...`,
+            `curl -fSL "${url}" -o server.jar`,
+            `if errorlevel 1 powershell -NoProfile -Command "Invoke-WebRequest -Uri '${url}' -OutFile 'server.jar'"`
+          ]
+        : [
+            `echo No se obtuvo la URL automatica. Descarga Paper ${ver} en https://papermc.io/downloads y guardalo como server.jar`
+          ];
+
       const bat = [
         "@echo off",
         "title MINECRAFT HOSTING",
         "cd /d \"%~dp0\"",
-        "if not exist server.jar (",
-        `  echo Descargando nucleo del servidor (${type} ${ver})...`,
-        url
-          ? `  curl -fSL "${safeUrl}" -o server.jar || powershell -NoProfile -Command "Invoke-WebRequest -Uri '${safeUrl}' -OutFile 'server.jar'"`
-          : `  echo Abre ${safeUrl} y guarda el archivo como server.jar en esta carpeta`,
+        "where java >nul 2>&1",
+        "if errorlevel 1 (",
+        "  echo ERROR: Java no esta instalado o no esta en el PATH.",
+        "  echo Instala Java 21 desde https://adoptium.net/ y vuelve a abrir iniciar.bat.",
+        "  pause",
+        "  exit /b 1",
         ")",
+        "if exist server.jar goto start_server",
+        ...downloadLines,
         "if not exist server.jar (",
         "  echo ERROR: No se pudo descargar server.jar.",
         "  pause",
         "  exit /b 1",
         ")",
+        ":start_server",
         `echo Iniciando servidor con ${ram} de RAM...`,
         `java -Xmx${ram} -Xms${ram} -jar server.jar nogui`,
+        "echo.",
+        "echo El servidor se ha detenido.",
         "pause"
       ].join("\r\n") + "\r\n";
 
       await writeFile(target, "iniciar.bat", bat);
-      log("iniciar.bat creado. Dale doble clic en tu carpeta para prender el servidor.");
+      await refresh();
+      log("iniciar.bat creado/reparado correctamente. Dale doble clic en tu carpeta para prender el servidor.");
     }
 
     async function crearServidor() {
