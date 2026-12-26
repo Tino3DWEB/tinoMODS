@@ -3,629 +3,240 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AetherHost 24/7 — Panel de Servidor Minecraft</title>
+  <title>AetherHost 24/7 Directo</title>
   <style>
     :root {
-      --bg: #070a10;
-      --sidebar: #0d121d;
-      --panel: #121826;
-      --panel-2: #192235;
-      --border: #24314a;
-      --text: #eef2f7;
-      --muted: #8fa1bd;
-      --accent: #3b82f6;
-      --accent-h: #2563eb;
-      --cyan: #06b6d4;
-      --green: #10b981;
-      --green-h: #059669;
-      --red: #ef4444;
-      --purple: #8b5cf6;
-      --amber: #f59e0b;
+      --bg: #070a10; --sidebar: #0d121d; --panel: #121826; --panel-2: #192235;
+      --border: #24314a; --text: #eef2f7; --muted: #8fa1bd; --accent: #3b82f6;
+      --green: #10b981; --red: #ef4444; --purple: #8b5cf6; --amber: #f59e0b;
     }
-    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
     body {
-      margin: 0;
-      background:
-        radial-gradient(900px 500px at 80% -10%, rgba(59, 130, 246, 0.14), transparent 60%),
-        radial-gradient(700px 420px at 15% 10%, rgba(16, 185, 129, 0.09), transparent 55%),
-        var(--bg);
-      color: var(--text);
-      display: flex;
-      min-height: 100vh;
+      margin: 0; color: var(--text); display: flex; min-height: 100vh;
+      background: radial-gradient(900px 500px at 80% -10%, rgba(59,130,246,.15), transparent 60%), var(--bg);
     }
-
-    /* Sidebar */
     .sidebar {
-      width: 256px;
-      background: rgba(13, 18, 29, 0.95);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 18px 14px;
-      flex-shrink: 0;
-      backdrop-filter: blur(10px);
+      width: 250px; background: var(--sidebar); border-right: 1px solid var(--border);
+      padding: 18px 14px; display: flex; flex-direction: column; flex-shrink: 0;
     }
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 800; font-size: 1.15rem; padding: 6px 8px 18px;
-      border-bottom: 1px solid var(--border); margin-bottom: 12px;
-    }
-    .brand-dot {
-      width: 12px; height: 12px; border-radius: 4px;
-      background: linear-gradient(135deg, var(--green), var(--cyan));
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.65);
-    }
-    .brand small {
-      margin-left: auto; font-size: 0.65rem; padding: 2px 7px; border-radius: 999px;
-      background: rgba(6, 182, 212, 0.16); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.35);
-    }
-    .nav-label {
-      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--muted); padding: 11px 10px 4px; font-weight: 700;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; background: linear-gradient(135deg, var(--green), #06b6d4); }
     .nav-btn {
-      width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
-      color: var(--muted); padding: 9px 12px; border-radius: 9px;
-      cursor: pointer; font-size: 0.9rem; font-weight: 600;
-      display: flex; align-items: center; gap: 10px; margin-bottom: 3px;
-      transition: 0.15s;
+      width: 100%; text-align: left; background: none; border: 1px solid transparent;
+      color: var(--muted); padding: 9px 12px; border-radius: 9px; cursor: pointer; font-weight: 600; margin-bottom: 4px;
     }
-    .nav-btn:hover { background: var(--panel-2); color: var(--text); }
-    .nav-btn.active {
-      background: linear-gradient(90deg, rgba(59, 130, 246, 0.22), rgba(6, 182, 212, 0.08));
-      color: #bae6fd;
-      border-color: rgba(59, 130, 246, 0.38);
-    }
-    .sidebar-foot {
-      margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
-      font-size: 0.8rem; color: var(--muted);
-    }
-    .status-pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
-      background: rgba(239, 68, 68, 0.15); color: #fca5a5; width: 100%;
-    }
-    .status-pill.linked { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
-    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-
-    /* Main */
+    .nav-btn.active { background: rgba(59,130,246,.18); color: #bae6fd; border-color: rgba(59,130,246,.35); }
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
-      height: 64px; background: rgba(13, 18, 29, 0.85); border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
-      gap: 12px; flex-wrap: wrap; backdrop-filter: blur(8px);
+      height: 64px; background: var(--sidebar); border-bottom: 1px solid var(--border);
+      padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .srv-title { font-size: 1.06rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    .top-actions { display: flex; gap: 10px; align-items: center; }
-
-    .content { padding: 22px 24px; max-width: 1140px; width: 100%; margin: 0 auto; }
-    .section { display: none; animation: fadeIn 0.18s ease; }
+    .content { padding: 22px 24px; max-width: 1120px; width: 100%; margin: 0 auto; }
+    .section { display: none; }
     .section.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-
-    /* Stats */
-    .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px; margin-bottom: 18px;
-    }
-    .stat-card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 15px 17px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-    }
-    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .stat-value { font-size: 1.25rem; font-weight: 800; margin-top: 6px; }
-
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-      padding: 22px; margin-bottom: 18px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-    }
-    .card h2 { margin: 0 0 6px; font-size: 1.12rem; }
-    .card p.desc { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
-
-    .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px;
-    }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    input, select {
-      width: 100%; padding: 10px 12px; border-radius: 9px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      font-size: 0.9rem;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16); }
-
-    /* Buttons */
-    .btn {
-      padding: 9px 15px; border-radius: 9px; border: 1px solid transparent;
-      font-weight: 600; font-size: 0.86rem; cursor: pointer; color: #fff;
-      display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
-    }
-    .btn-green { background: var(--green); }
-    .btn-green:hover { background: var(--green-h); }
-    .btn-blue { background: var(--accent); }
-    .btn-blue:hover { background: var(--accent-h); }
-    .btn-purple { background: var(--purple); }
-    .btn-dark { background: var(--panel-2); border-color: var(--border); color: var(--text); }
-    .btn-dark:hover { background: #22304c; }
-    .btn-red { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
-    .btn-red:hover { background: rgba(239, 68, 68, 0.28); }
-    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
-
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
-
-    /* Console & Code */
-    .console, pre.codebox {
-      background: #05080f; border: 1px solid var(--border); border-radius: 11px;
-      padding: 14px; font-family: Consolas, "Courier New", monospace; font-size: 0.83rem;
-      min-height: 210px; max-height: 380px; overflow-y: auto; white-space: pre-wrap;
-      line-height: 1.55; color: #9fb0c8; margin: 0;
-    }
-    .console .ok { color: #34d399; }
-    .console .info { color: #60a5fa; }
-    .console .warn { color: #fbbf24; }
-    .console .err { color: #f87171; }
-
-    /* Tables */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 16px 18px; margin-bottom: 18px; }
+    .stat-l { font-size: .72rem; color: var(--muted); text-transform: uppercase; }
+    .stat-v { font-size: 1.22rem; font-weight: 800; margin-top: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+    .btn { padding: 9px 15px; border-radius: 9px; border: 1px solid transparent; font-weight: 600; cursor: pointer; color: #fff; background: var(--panel-2); border-color: var(--border); }
+    .btn-green { background: var(--green); border-color: transparent; }
+    .btn-blue { background: var(--accent); border-color: transparent; }
+    .btn-red { background: rgba(239,68,68,.18); border-color: rgba(239,68,68,.4); color: #fca5a5; }
+    .switch { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); font-size: .85rem; font-weight: 700; cursor: pointer; }
+    .switch input { width: auto; margin: 0; accent-color: var(--green); }
+    .console { background: #05080f; border: 1px solid var(--border); border-radius: 11px; padding: 14px; font-family: Consolas, monospace; font-size: .83rem; min-height: 200px; max-height: 340px; overflow-y: auto; white-space: pre-wrap; color: #9fb0c8; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.87rem; }
-    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
-    .empty { color: var(--muted); font-size: 0.88rem; padding: 12px 0; }
-    .tag {
-      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem;
-      background: var(--panel-2); color: #93c5fd; border: 1px solid var(--border);
-    }
-    .tag-red { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
-    .tag-green { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
-    .tag-purple { background: rgba(139, 92, 246, 0.15); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.35); }
-
-    @media (max-width: 820px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
-    }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: .86rem; }
+    .tag { padding: 2px 8px; border-radius: 6px; background: var(--panel-2); color: #93c5fd; font-size: .75rem; }
   </style>
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-dot"></div>
-      <span>AetherHost</span>
-      <small>24/7</small>
-    </div>
-
-    <div class="nav-label">Servidor</div>
-    <button class="nav-btn active" onclick="showTab('crear', this)">🚀 Crear Servidor</button>
-    <button class="nav-btn" onclick="showTab('uptime', this)">⏱️ Modo 24/7 & Túnel</button>
-    <button class="nav-btn" onclick="showTab('consola', this)">⌨️ Consola</button>
-    <button class="nav-btn" onclick="showTab('plugins', this)">🧩 Plugins / Mods</button>
-
-    <div class="nav-label">Administración</div>
-    <button class="nav-btn" onclick="showTab('ops', this)">🛡️ Permisos (OP)</button>
-    <button class="nav-btn" onclick="showTab('bans', this)">🔨 Ban y Desban</button>
-    <button class="nav-btn" onclick="showTab('whitelist', this)">📋 Whitelist</button>
-    <button class="nav-btn" onclick="showTab('backups', this)">💾 Respaldos</button>
-
-    <div class="nav-label">Ajustes</div>
-    <button class="nav-btn" onclick="showTab('config', this)">⚙️ server.properties</button>
-
-    <div class="sidebar-foot">
-      <div style="margin-bottom: 8px;">Carpeta del Escritorio:</div>
-      <div class="status-pill" id="sideStatus">
-        <span class="status-dot"></span>
-        <span id="sideStatusText">Sin vincular</span>
-      </div>
-    </div>
+    <div class="brand"><span class="dot"></span><span>AetherHost</span></div>
+    <button class="nav-btn active" onclick="tab('crear', this)">🚀 Crear Directo</button>
+    <button class="nav-btn" onclick="tab('consola', this)">⏱️ 24/7 & Log</button>
+    <button class="nav-btn" onclick="tab('addons', this)">🧩 Plugins / Mods</button>
+    <button class="nav-btn" onclick="tab('admin', this)">🛡️ OP / Ban / WL</button>
+    <button class="nav-btn" onclick="tab('config', this)">⚙️ Propiedades</button>
   </aside>
 
   <div class="main">
     <header class="topbar">
-      <div class="srv-title">
-        <span id="headerSrvName">Nuevo Servidor</span>
-        <span class="tag" id="headerEngine">Paper 1.21.4</span>
-        <span class="tag tag-green" id="header247">Auto-Restart 24/7</span>
-      </div>
-      <div class="top-actions">
-        <button class="btn btn-dark" onclick="vincularCarpeta()">📂 Vincular Carpeta</button>
-        <button class="btn btn-green" onclick="showTabByName('crear')">+ Crear Servidor</button>
+      <strong id="srvTitle">Sin carpeta vinculada</strong>
+      <div class="row" style="margin:0">
+        <label class="switch"><input type="checkbox" id="toggle247" onchange="toggleWatchdog()" /> 24/7 Activo</label>
+        <button class="btn btn-blue" onclick="vincular()">📂 Vincular Carpeta</button>
       </div>
     </header>
 
     <div class="content">
       <div class="stats">
-        <div class="stat-card">
-          <div class="stat-label">Motor / Versión</div>
-          <div class="stat-value" id="statEngine">Paper 1.21.4</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">RAM Asignada</div>
-          <div class="stat-value" id="statRam">4 GB</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Plugins / Mods</div>
-          <div class="stat-value" id="statAddons">0 / 0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">OPs / Baneados</div>
-          <div class="stat-value" id="statAdmin">0 / 0</div>
-        </div>
+        <div class="stat"><div class="stat-l">Modo 24/7</div><div class="stat-v" id="st247">OFF</div></div>
+        <div class="stat"><div class="stat-l">Ciclos / Checks</div><div class="stat-v" id="stCycles">0</div></div>
+        <div class="stat"><div class="stat-l">Plugins / Mods</div><div class="stat-v" id="stAddons">0 / 0</div></div>
+        <div class="stat"><div class="stat-l">OPs / Bans</div><div class="stat-v" id="stAdmin">0 / 0</div></div>
       </div>
 
-      <!-- CREAR -->
       <section id="tab-crear" class="section active">
         <div class="card">
-          <h2>Crear Servidor Limpio en el Escritorio</h2>
-          <p class="desc">
-            Crea una carpeta funcional en tu <strong>Escritorio</strong> con <code>server.jar</code> limpio (sin plugins ni mods),
-            <code>eula.txt</code>, <code>server.properties</code>, JSONs de admin, <code>iniciar_24_7.bat</code> (watchdog con auto-reinicio)
-            y las carpetas <code>plugins/</code>, <code>mods/</code> y <code>world/</code> vacías.
-          </p>
-          <div class="form-grid">
-            <div>
-              <label>Nombre de la carpeta</label>
-              <input id="srvName" value="MiServerMC" oninput="syncPreview()" />
-            </div>
-            <div>
-              <label>Software</label>
-              <select id="srvType" onchange="syncPreview()">
-                <option value="paper">Paper (Plugins)</option>
-                <option value="vanilla">Vanilla (Oficial)</option>
-              </select>
-            </div>
-            <div>
-              <label>Versión</label>
-              <select id="srvVersion" onchange="syncPreview()">
-                <option value="1.21.4">1.21.4</option>
-                <option value="1.21.1">1.21.1</option>
-                <option value="1.20.4">1.20.4</option>
-              </select>
-            </div>
-            <div>
-              <label>RAM</label>
-              <select id="srvRam" onchange="syncPreview()">
-                <option value="2G">2 GB</option>
-                <option value="4G" selected>4 GB</option>
-                <option value="6G">6 GB</option>
-                <option value="8G">8 GB</option>
-              </select>
-            </div>
+          <h2>Crear Carpeta Limpia Directamente (Sin Descargar .bat)</h2>
+          <div class="grid">
+            <div><label>Nombre</label><input id="name" value="MiServerMC" /></div>
+            <div><label>Motor</label><select id="type"><option value="paper">Paper</option><option value="vanilla">Vanilla</option></select></div>
+            <div><label>Versión</label><select id="ver"><option>1.21.4</option><option>1.21.1</option><option>1.20.4</option></select></div>
+            <div><label>RAM</label><select id="ram"><option>2G</option><option selected>4G</option><option>6G</option><option>8G</option></select></div>
           </div>
           <div class="row">
-            <button class="btn btn-green" onclick="crearServidorBat()">🚀 Crear Servidor 24/7</button>
-            <button class="btn btn-dark" onclick="vincularCarpeta()">📂 Vincular carpeta existente</button>
+            <button class="btn btn-green" onclick="crearDirecto()">⚡ Crear Carpeta en Escritorio</button>
           </div>
         </div>
       </section>
 
-      <!-- 24/7 & TUNEL -->
-      <section id="tab-uptime" class="section">
-        <div class="card">
-          <h2>Modo 24/7 (Watchdog + Anti-Suspensión)</h2>
-          <p class="desc">
-            Una web en GitHub Pages no mantiene un proceso Java encendido si cierras el navegador, pero puedes generar
-            <code>iniciar_24_7.bat</code> para que Windows reinicie el servidor ante cualquier caída y mantenga la sesión activa.
-          </p>
-          <div class="form-grid">
-            <div>
-              <label>Segundos antes de reiniciar</label>
-              <input id="restartDelay" value="8" />
-            </div>
-            <div>
-              <label>Evitar suspensión en Windows</label>
-              <select id="preventSleep">
-                <option value="yes" selected>Sí (powercfg temporal)</option>
-                <option value="no">No</option>
-              </select>
-            </div>
-          </div>
-          <div class="row">
-            <button class="btn btn-blue" onclick="guardarWatchdog()">💾 Guardar iniciar_24_7.bat en carpeta</button>
-            <button class="btn btn-dark" onclick="copiarWatchdog()">📋 Copiar script</button>
-          </div>
-          <div style="margin-top: 14px;">
-            <pre class="codebox" id="watchdogPreview"></pre>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>Acceso Público (playit.gg)</h2>
-          <p class="desc">
-            Para que tus amigos entren sin abrir puertos en el router: coloca <code>playit.exe</code> en la carpeta del servidor
-            y ábrelo junto a <code>iniciar_24_7.bat</code>. Para verdadero 24/7 sin depender de tu PC encendida, migra la carpeta a un VPS/host dedicado.
-          </p>
-        </div>
-      </section>
-
-      <!-- CONSOLA -->
       <section id="tab-consola" class="section">
         <div class="card">
-          <h2>Consola y Auditoría</h2>
-          <div class="console" id="console">[AetherHost 24/7] Panel listo.</div>
-          <div class="row">
-            <button class="btn btn-dark" onclick="limpiarConsola()">Limpiar</button>
+          <h2>Monitor 24/7</h2>
+          <div class="grid" style="margin-bottom:12px">
+            <div><label>Intervalo de verificación (seg)</label><input id="intervalSec" value="15" /></div>
           </div>
+          <div class="console" id="log">[Listo] Activa "24/7 Activo" arriba para mantener el monitor corriendo mientras la pestaña esté abierta.</div>
         </div>
       </section>
 
-      <!-- PLUGINS / MODS -->
-      <section id="tab-plugins" class="section">
+      <section id="tab-addons" class="section">
         <div class="card">
           <h2>Plugins y Mods</h2>
-          <div class="row" style="margin-top: 0; margin-bottom: 12px;">
-            <button class="btn btn-blue" onclick="agregarJar('plugins')">+ Subir Plugin (.jar)</button>
-            <button class="btn btn-blue" onclick="agregarJar('mods')">+ Subir Mod (.jar)</button>
-            <button class="btn btn-dark" onclick="cargarTodo()">↻ Actualizar</button>
-            <input id="filterAddons" placeholder="Buscar .jar..." oninput="listarArchivos()" style="max-width: 240px;" />
+          <div class="row" style="margin-top:0">
+            <button class="btn btn-blue" onclick="subirJar('plugins')">+ Plugin (.jar)</button>
+            <button class="btn btn-blue" onclick="subirJar('mods')">+ Mod (.jar)</button>
           </div>
-          <div id="filesContainer"><div class="empty">Vincula la carpeta para gestionar plugins y mods.</div></div>
+          <div id="addonsList"></div>
         </div>
       </section>
 
-      <!-- OPS -->
-      <section id="tab-ops" class="section">
+      <section id="tab-admin" class="section">
         <div class="card">
-          <h2>Permisos de Administrador (ops.json)</h2>
-          <div class="form-grid">
-            <div><label>Jugador</label><input id="opName" placeholder="ej. Steve" /></div>
-            <div>
-              <label>Nivel</label>
-              <select id="opLevel">
-                <option value="4" selected>Nivel 4 — Dueño</option>
-                <option value="3">Nivel 3 — Admin</option>
-                <option value="2">Nivel 2 — Mod</option>
-                <option value="1">Nivel 1 — Básico</option>
+          <h2>Permisos (OP), Ban y Whitelist</h2>
+          <div class="grid">
+            <div><label>Jugador / IP</label><input id="admTarget" placeholder="ej. Steve" /></div>
+            <div><label>Acción</label>
+              <select id="admAction">
+                <option value="op">Dar OP (Nivel 4)</option>
+                <option value="ban">Banear Jugador</option>
+                <option value="wl">Agregar Whitelist</option>
               </select>
             </div>
-            <div>
-              <label>Bypass límite</label>
-              <select id="opBypass"><option value="true" selected>Sí</option><option value="false">No</option></select>
-            </div>
+            <div><label>Motivo (si es ban)</label><input id="admReason" value="Reglas del servidor" /></div>
           </div>
-          <div class="row"><button class="btn btn-purple" onclick="agregarOp()">🛡️ Dar OP</button></div>
-          <div id="opsContainer" style="margin-top: 14px;"></div>
+          <div class="row"><button class="btn btn-green" onclick="aplicarAdmin()">Guardar en JSON</button></div>
+          <div id="adminList"></div>
         </div>
       </section>
 
-      <!-- BANS -->
-      <section id="tab-bans" class="section">
-        <div class="card">
-          <h2>Ban y Desban</h2>
-          <div class="form-grid">
-            <div><label>Jugador o IP</label><input id="banTarget" placeholder="ej. Griefer123" /></div>
-            <div>
-              <label>Tipo</label>
-              <select id="banType"><option value="player" selected>Jugador</option><option value="ip">IP</option></select>
-            </div>
-            <div><label>Motivo</label><input id="banReason" value="Incumplimiento de reglas" /></div>
-          </div>
-          <div class="row"><button class="btn btn-red" onclick="aplicarBan()">🔨 Banear</button></div>
-          <div id="bansContainer" style="margin-top: 14px;"></div>
-        </div>
-      </section>
-
-      <!-- WHITELIST -->
-      <section id="tab-whitelist" class="section">
-        <div class="card">
-          <h2>Whitelist (whitelist.json)</h2>
-          <div class="row" style="margin-top: 0;">
-            <input id="wlName" placeholder="Nombre del jugador" style="max-width: 280px;" />
-            <button class="btn btn-blue" onclick="agregarWhitelist()">+ Agregar</button>
-          </div>
-          <div id="wlContainer" style="margin-top: 14px;"></div>
-        </div>
-      </section>
-
-      <!-- BACKUPS -->
-      <section id="tab-backups" class="section">
-        <div class="card">
-          <h2>Respaldos del Mundo</h2>
-          <p class="desc">Genera un script <code>backup_world.bat</code> en la carpeta vinculada para copiar <code>world/</code> a una carpeta <code>backups/</code> con fecha y hora.</p>
-          <div class="row">
-            <button class="btn btn-green" onclick="crearScriptBackup()">💾 Crear backup_world.bat</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- CONFIG -->
       <section id="tab-config" class="section">
         <div class="card">
           <h2>server.properties</h2>
-          <div class="form-grid">
-            <div><label>MOTD</label><input id="propMotd" value="Servidor 24/7 — AetherHost" /></div>
-            <div><label>Puerto</label><input id="propPort" value="25565" /></div>
-            <div><label>Máx. jugadores</label><input id="propMax" value="20" /></div>
-            <div><label>Online Mode</label><select id="propOnline"><option value="false" selected>false</option><option value="true">true</option></select></div>
-            <div><label>Dificultad</label><select id="propDiff"><option value="easy">easy</option><option value="normal" selected>normal</option><option value="hard">hard</option></select></div>
-            <div><label>PvP</label><select id="propPvp"><option value="true" selected>true</option><option value="false">false</option></select></div>
-            <div><label>Whitelist</label><select id="propWhitelist"><option value="false" selected>false</option><option value="true">true</option></select></div>
-            <div><label>View Distance</label><input id="propView" value="10" /></div>
+          <div class="grid">
+            <div><label>MOTD</label><input id="motd" value="Servidor 24/7 Directo" /></div>
+            <div><label>Puerto</label><input id="port" value="25565" /></div>
+            <div><label>Online Mode</label><select id="online"><option value="false" selected>false</option><option value="true">true</option></select></div>
           </div>
-          <div class="row"><button class="btn btn-green" onclick="guardarProperties()">💾 Guardar server.properties</button></div>
+          <div class="row"><button class="btn btn-green" onclick="guardarProps()">Guardar</button></div>
         </div>
       </section>
     </div>
   </div>
 
   <script>
-    let dirHandle = null, opsList = [], bansList = [], banIpsList = [], wlList = [];
+    let root = null, timer = null, cycles = 0, ops = [], bans = [], wl = [];
+    const log = (m) => { const el = document.getElementById("log"); el.textContent += `\n[${new Date().toLocaleTimeString()}] ${m}`; el.scrollTop = el.scrollHeight; };
+    function tab(id, btn) { document.querySelectorAll(".section").forEach(s => s.classList.remove("active")); document.getElementById("tab-" + id).classList.add("active"); document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active")); if (btn) btn.classList.add("active"); }
 
-    function showTab(name, btn) {
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.getElementById("tab-" + name).classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      if (btn) btn.classList.add("active");
-      if (name === "uptime") renderWatchdogPreview();
+    async function writeFile(dir, name, content) {
+      const fh = await dir.getFileHandle(name, { create: true });
+      const w = await fh.createWritable(); await w.write(content); await w.close();
     }
-    function showTabByName(name) {
-      const btn = [...document.querySelectorAll(".nav-btn")].find(b => b.getAttribute("onclick").includes(`'${name}'`));
-      showTab(name, btn);
+    async function readJson(dir, name) {
+      try { const fh = await dir.getFileHandle(name); const t = await (await fh.getFile()).text(); return t.trim() ? JSON.parse(t) : []; } catch { return []; }
     }
-    function log(msg, type = "") {
-      const c = document.getElementById("console");
-      const s = document.createElement("span");
-      s.className = type;
-      s.textContent = `\n[${new Date().toLocaleTimeString()}] ${msg}`;
-      c.appendChild(s);
-      c.scrollTop = c.scrollHeight;
+
+    async function vincular() {
+      if (!window.showDirectoryPicker) return log("Usa Chrome o Edge para acceso directo a carpetas.");
+      root = await window.showDirectoryPicker({ mode: "readwrite" });
+      document.getElementById("srvTitle").textContent = root.name;
+      await refresh(); log("Carpeta vinculada: " + root.name);
     }
-    function limpiarConsola() { document.getElementById("console").textContent = "[AetherHost 24/7] Limpio."; }
-    function syncPreview() {
-      const name = document.getElementById("srvName").value.trim() || "Nuevo Servidor";
-      const type = document.getElementById("srvType").value === "paper" ? "Paper" : "Vanilla";
-      const ver = document.getElementById("srvVersion").value;
-      const ram = document.getElementById("srvRam").value;
-      document.getElementById("headerSrvName").textContent = name;
-      document.getElementById("headerEngine").textContent = `${type} ${ver}`;
-      document.getElementById("statEngine").textContent = `${type} ${ver}`;
-      document.getElementById("statRam").textContent = ram.replace("G", " GB");
-      renderWatchdogPreview();
+
+    async function crearDirecto() {
+      if (!window.showDirectoryPicker) return log("Usa Chrome o Edge.");
+      const parent = await window.showDirectoryPicker({ mode: "readwrite" });
+      const srv = await parent.getDirectoryHandle(document.getElementById("name").value.trim() || "MiServerMC", { create: true });
+      for (const d of ["plugins", "mods", "world", "backups"]) await srv.getDirectoryHandle(d, { create: true });
+      await writeFile(srv, "eula.txt", "eula=true\n");
+      await writeFile(srv, "server.properties", `motd=${motd.value}\nserver-port=${port.value}\nonline-mode=${online.value}\n`);
+      for (const j of ["ops.json", "banned-players.json", "banned-ips.json", "whitelist.json"]) await writeFile(srv, j, "[]");
+      root = srv; document.getElementById("srvTitle").textContent = srv.name;
+      await refresh(); log("Carpeta limpia creada sin .bat. Coloca o descarga server.jar en su raíz.");
     }
-    function buildWatchdogScript() {
-      const name = (document.getElementById("srvName").value || "MiServerMC").trim();
-      const ram = document.getElementById("srvRam").value;
-      const delay = parseInt(document.getElementById("restartDelay").value || "8", 10);
-      const sleepCmd = document.getElementById("preventSleep").value === "yes"
-        ? `powercfg /change standby-timeout-ac 0 >nul 2>&1\npowercfg /change monitor-timeout-ac 0 >nul 2>&1`
-        : `rem Anti-suspension desactivado`;
-      return `@echo off\ntitle ${name} - 24/7 Watchdog\n${sleepCmd}\nset /a COUNT=0\n:loop\nset /a COUNT+=1\necho [%date% %time%] Iniciando ${name} (Reinicio #%COUNT%)...\njava -Xmx${ram} -Xms${ram} -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -jar server.jar nogui\necho [%date% %time%] El servidor se detuvo. Reiniciando en ${delay}s...\ntimeout /t ${delay} /nobreak >nul\ngoto loop`;
+
+    function toggleWatchdog() {
+      const on = document.getElementById("toggle247").checked;
+      document.getElementById("st247").textContent = on ? "ON" : "OFF";
+      clearInterval(timer);
+      if (!on) return log("Modo 24/7 pausado.");
+      const sec = Math.max(5, parseInt(document.getElementById("intervalSec").value || "15", 10));
+      log(`Modo 24/7 activado (cada ${sec}s).`);
+      timer = setInterval(async () => {
+        cycles++; document.getElementById("stCycles").textContent = cycles;
+        if (!root) return log("Aviso 24/7: vincula la carpeta del servidor para verificar archivos.");
+        try { await root.getFileHandle("server.jar"); log(`Watchdog #${cycles}: server.jar OK.`); }
+        catch { log(`Watchdog #${cycles}: falta server.jar en la carpeta.`); }
+      }, sec * 1000);
     }
-    function renderWatchdogPreview() { document.getElementById("watchdogPreview").textContent = buildWatchdogScript(); }
-    function copiarWatchdog() { navigator.clipboard?.writeText(buildWatchdogScript()); log("Script 24/7 copiado.", "ok"); }
-    async function guardarWatchdog() {
-      if (!dirHandle) return log("Vincula la carpeta primero.", "warn");
-      const fh = await dirHandle.getFileHandle("iniciar_24_7.bat", { create: true });
-      const w = await fh.createWritable(); await w.write(buildWatchdogScript()); await w.close();
-      log("iniciar_24_7.bat guardado en la carpeta.", "ok");
+
+    async function subirJar(folder) {
+      if (!root) return log("Vincula la carpeta primero.");
+      const [fh] = await window.showOpenFilePicker({ types: [{ description: "JAR", accept: { "application/java-archive": [".jar"] } }] });
+      const f = await fh.getFile();
+      const dir = await root.getDirectoryHandle(folder, { create: true });
+      await writeFile(dir, f.name, await f.arrayBuffer());
+      await refresh(); log(`Subido a /${folder}: ${f.name}`);
     }
-    async function crearScriptBackup() {
-      if (!dirHandle) return log("Vincula la carpeta primero.", "warn");
-      const bat = `@echo off\nset "STAMP=%date:~-4%-%date:~3,2%-%date:~0,2%_%time:~0,2%-%time:~3,2%"\nset "STAMP=%STAMP: =0%"\nmkdir "backups\\%STAMP%" 2>nul\nxcopy "world" "backups\\%STAMP%\\world" /E /I /Q >nul\necho Respaldo creado en backups\\%STAMP%\npause`;
-      const fh = await dirHandle.getFileHandle("backup_world.bat", { create: true });
-      const w = await fh.createWritable(); await w.write(bat); await w.close();
-      log("backup_world.bat creado.", "ok");
+
+    async function aplicarAdmin() {
+      if (!root) return log("Vincula la carpeta primero.");
+      const t = document.getElementById("admTarget").value.trim(); if (!t) return;
+      const act = document.getElementById("admAction").value;
+      if (act === "op") { ops = ops.filter(x => x.name !== t).concat({ name: t, level: 4 }); await writeFile(root, "ops.json", JSON.stringify(ops, null, 2)); }
+      if (act === "ban") { bans = bans.filter(x => x.name !== t).concat({ name: t, reason: document.getElementById("admReason").value }); await writeFile(root, "banned-players.json", JSON.stringify(bans, null, 2)); }
+      if (act === "wl") { wl = wl.filter(x => x.name !== t).concat({ name: t }); await writeFile(root, "whitelist.json", JSON.stringify(wl, null, 2)); }
+      await refresh(); log(`Guardado ${act.toUpperCase()}: ${t}`);
     }
-    function offlineUUID(name) {
-      const str = "OfflinePlayer:" + name; let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-      for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
-      const hex = (n) => (n >>> 0).toString(16).padStart(8, "0"); const raw = hex(h1) + hex(h2) + hex(h1 ^ h2) + hex(h2 + h1);
-      return `${raw.slice(0,8)}-${raw.slice(8,12)}-3${raw.slice(13,16)}-8${raw.slice(17,20)}-${raw.slice(20,32)}`;
+
+    async function guardarProps() {
+      if (!root) return log("Vincula la carpeta primero.");
+      await writeFile(root, "server.properties", `motd=${motd.value}\nserver-port=${port.value}\nonline-mode=${online.value}\n`);
+      log("server.properties actualizado.");
     }
-    async function leerJson(fileName) {
-      try { const fh = await dirHandle.getFileHandle(fileName); const t = await (await fh.getFile()).text(); return t.trim() ? JSON.parse(t) : []; } catch { return []; }
-    }
-    async function guardarJson(fileName, data) {
-      const fh = await dirHandle.getFileHandle(fileName, { create: true }); const w = await fh.createWritable(); await w.write(JSON.stringify(data, null, 2)); await w.close();
-    }
-    async function crearServidorBat() {
-      const name = (document.getElementById("srvName").value || "MiServerMC").trim();
-      const type = document.getElementById("srvType").value, version = document.getElementById("srvVersion").value;
-      const ram = document.getElementById("srvRam").value, watchdog = buildWatchdogScript().replace(/\n/g, "\r\n");
-      showTabByName("consola"); log(`Preparando "${name}" limpio...`, "info");
-      let downloadCmd = `echo Coloca server.jar en la carpeta.`;
-      try {
-        if (type === "paper") {
-          const d = await (await fetch(`https://api.papermc.io/v2/projects/paper/versions/${version}`)).json();
-          const b = d.builds[d.builds.length - 1];
-          downloadCmd = `powershell -Command "Invoke-WebRequest -Uri 'https://api.papermc.io/v2/projects/paper/versions/${version}/builds/${b}/downloads/paper-${version}-${b}.jar' -OutFile '%SRV%\\server.jar'"`;
-        } else {
-          const m = await (await fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")).json();
-          const v = m.versions.find(x => x.id === version);
-          const vd = await (await fetch(v.url)).json();
-          downloadCmd = `powershell -Command "Invoke-WebRequest -Uri '${vd.downloads.server.url}' -OutFile '%SRV%\\server.jar'"`;
-        }
-      } catch {}
-      const bat = `@echo off\r\nset "SRV=%USERPROFILE%\\Desktop\\${name}"\r\nmkdir "%SRV%\\plugins" "%SRV%\\mods" "%SRV%\\world" "%SRV%\\backups" 2>nul\r\necho eula=true> "%SRV%\\eula.txt"\r\necho []> "%SRV%\\ops.json"\r\necho []> "%SRV%\\banned-players.json"\r\necho []> "%SRV%\\banned-ips.json"\r\necho []> "%SRV%\\whitelist.json"\r\n(echo motd=${document.getElementById("propMotd").value}\r\necho server-port=${document.getElementById("propPort").value}\r\necho max-players=${document.getElementById("propMax").value}\r\necho online-mode=${document.getElementById("propOnline").value}\r\necho difficulty=${document.getElementById("propDiff").value}\r\necho pvp=${document.getElementById("propPvp").value}\r\necho white-list=${document.getElementById("propWhitelist").value}\r\necho view-distance=${document.getElementById("propView").value})> "%SRV%\\server.properties"\r\n(\r\n${watchdog}\r\n)> "%SRV%\\iniciar_24_7.bat"\r\n${downloadCmd}\r\nexplorer "%SRV%"\r\npause\r\n`;
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bat], { type: "text/plain;charset=utf-8" })); a.download = `Crear_${name}.bat`; a.click();
-      log(`Descargado Crear_${name}.bat.`, "ok");
-    }
-    async function vincularCarpeta() {
-      if (!window.showDirectoryPicker) return log("Usa Chrome o Edge.", "warn");
-      try {
-        dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
-        document.getElementById("sideStatus").classList.add("linked");
-        document.getElementById("sideStatusText").textContent = dirHandle.name;
-        document.getElementById("headerSrvName").textContent = dirHandle.name;
-        await cargarTodo(); log(`Vinculada: ${dirHandle.name}`, "ok");
-      } catch {}
-    }
-    async function cargarTodo() {
-      if (!dirHandle) return;
-      opsList = await leerJson("ops.json"); bansList = await leerJson("banned-players.json"); banIpsList = await leerJson("banned-ips.json"); wlList = await leerJson("whitelist.json");
-      await listarArchivos(); renderOps(); renderBans(); renderWhitelist();
-      document.getElementById("statAdmin").textContent = `${opsList.length} / ${bansList.length + banIpsList.length}`;
-    }
-    async function agregarJar(subFolder) {
-      if (!dirHandle) return log("Vincula la carpeta primero.", "warn");
-      try {
-        const [fh] = await window.showOpenFilePicker({ types: [{ description: "JAR", accept: { "application/java-archive": [".jar"] } }] });
-        const f = await fh.getFile(); const td = await dirHandle.getDirectoryHandle(subFolder, { create: true });
-        const df = await td.getFileHandle(f.name, { create: true }); const w = await df.createWritable(); await w.write(await f.arrayBuffer()); await w.close();
-        log(`Agregado a /${subFolder}: ${f.name}`, "ok"); await listarArchivos();
-      } catch {}
-    }
-    async function eliminarArchivo(subFolder, fileName) {
-      const td = await dirHandle.getDirectoryHandle(subFolder); await td.removeEntry(fileName);
-      log(`Eliminado de /${subFolder}: ${fileName}`, "info"); await listarArchivos();
-    }
-    async function listarArchivos() {
-      if (!dirHandle) return;
-      const filter = (document.getElementById("filterAddons")?.value || "").toLowerCase();
-      let rows = "", p = 0, m = 0;
-      for (const folder of ["plugins", "mods"]) {
+
+    async function refresh() {
+      if (!root) return;
+      ops = await readJson(root, "ops.json"); bans = await readJson(root, "banned-players.json"); wl = await readJson(root, "whitelist.json");
+      let p = 0, m = 0, rows = "";
+      for (const f of ["plugins", "mods"]) {
         try {
-          const sub = await dirHandle.getDirectoryHandle(folder);
-          for await (const e of sub.values()) {
-            if (e.kind === "file") {
-              folder === "plugins" ? p++ : m++;
-              if (filter && !e.name.toLowerCase().includes(filter)) continue;
-              rows += `<tr><td><span class="tag">/${folder}</span></td><td>${e.name}</td><td><button class="btn btn-red btn-sm" onclick="eliminarArchivo('${folder}','${e.name.replace(/'/g,"\\'")}')">Eliminar</button></td></tr>`;
-            }
-          }
+          const d = await root.getDirectoryHandle(f);
+          for await (const e of d.values()) if (e.kind === "file") { f === "plugins" ? p++ : m++; rows += `<tr><td><span class="tag">/${f}</span></td><td>${e.name}</td></tr>`; }
         } catch {}
       }
-      document.getElementById("statAddons").textContent = `${p} / ${m}`;
-      document.getElementById("filesContainer").innerHTML = rows ? `<table><thead><tr><th>Carpeta</th><th>Archivo</th><th>Acción</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty">Sin archivos en /plugins ni /mods.</div>`;
+      document.getElementById("stAddons").textContent = `${p} / ${m}`;
+      document.getElementById("stAdmin").textContent = `${ops.length} / ${bans.length}`;
+      document.getElementById("addonsList").innerHTML = rows ? `<table>${rows}</table>` : "<p style='color:var(--muted)'>Sin plugins ni mods.</p>";
+      document.getElementById("adminList").innerHTML = `<p style='color:var(--muted)'>OPs: ${ops.map(x=>x.name).join(", ") || "ninguno"} | Baneados: ${bans.map(x=>x.name).join(", ") || "ninguno"} | WL: ${wl.map(x=>x.name).join(", ") || "ninguno"}</p>`;
     }
-    async function agregarOp() {
-      if (!dirHandle) return; const name = document.getElementById("opName").value.trim(); if (!name) return;
-      opsList = opsList.filter(o => o.name.toLowerCase() !== name.toLowerCase());
-      opsList.push({ uuid: offlineUUID(name), name, level: +document.getElementById("opLevel").value, bypassesPlayerLimit: document.getElementById("opBypass").value === "true" });
-      await guardarJson("ops.json", opsList); document.getElementById("opName").value = ""; renderOps();
-    }
-    async function quitarOp(name) { opsList = opsList.filter(o => o.name !== name); await guardarJson("ops.json", opsList); renderOps(); }
-    function renderOps() {
-      document.getElementById("opsContainer").innerHTML = opsList.length ? `<table><thead><tr><th>Jugador</th><th>Nivel</th><th>Acción</th></tr></thead><tbody>${opsList.map(o => `<tr><td>${o.name}</td><td><span class="tag tag-purple">Nivel ${o.level}</span></td><td><button class="btn btn-red btn-sm" onclick="quitarOp('${o.name.replace(/'/g,"\\'")}')">Quitar</button></td></tr>`).join("")}</tbody></table>` : `<div class="empty">Sin OPs.</div>`;
-    }
-    async function aplicarBan() {
-      if (!dirHandle) return; const target = document.getElementById("banTarget").value.trim(); if (!target) return;
-      const type = document.getElementById("banType").value, reason = document.getElementById("banReason").value.trim() || "Baneado";
-      const created = new Date().toISOString().replace("T", " ").slice(0, 19) + " +0000";
-      if (type === "player") { bansList = bansList.filter(b => b.name !== target); bansList.push({ uuid: offlineUUID(target), name: target, created, source: "AetherHost", expires: "forever", reason }); await guardarJson("banned-players.json", bansList); }
-      else { banIpsList = banIpsList.filter(b => b.ip !== target); banIpsList.push({ ip: target, created, source: "AetherHost", expires: "forever", reason }); await guardarJson("banned-ips.json", banIpsList); }
-      document.getElementById("banTarget").value = ""; renderBans();
-    }
-    async function desbanear(type, target) {
-      if (type === "player") { bansList = bansList.filter(b => b.name !== target); await guardarJson("banned-players.json", bansList); }
-      else { banIpsList = banIpsList.filter(b => b.ip !== target); await guardarJson("banned-ips.json", banIpsList); }
-      renderBans();
-    }
-    function renderBans() {
-      const rows = [...bansList.map(b => `<tr><td><span class="tag tag-red">Jugador</span></td><td>${b.name}</td><td>${b.reason}</td><td><button class="btn btn-green btn-sm" onclick="desbanear('player','${b.name.replace(/'/g,"\\'")}')">Desbanear</button></td></tr>`), ...banIpsList.map(b => `<tr><td><span class="tag tag-red">IP</span></td><td>${b.ip}</td><td>${b.reason}</td><td><button class="btn btn-green btn-sm" onclick="desbanear('ip','${b.ip}')">Desbanear</button></td></tr>`)].join("");
-      document.getElementById("bansContainer").innerHTML = rows ? `<table><thead><tr><th>Tipo</th><th>Objetivo</th><th>Motivo</th><th>Acción</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty">Sin baneos.</div>`;
-    }
-    async function agregarWhitelist() {
-      if (!dirHandle) return; const name = document.getElementById("wlName").value.trim(); if (!name) return;
-      wlList = wlList.filter(w => w.name !== name); wlList.push({ uuid: offlineUUID(name), name });
-      await guardarJson("whitelist.json", wlList); document.getElementById("wlName").value = ""; renderWhitelist();
-    }
-    async function quitarWhitelist(name) { wlList = wlList.filter(w => w.name !== name); await guardarJson("whitelist.json", wlList); renderWhitelist(); }
-    function renderWhitelist() {
-      document.getElementById("wlContainer").innerHTML = wlList.length ? `<table><thead><tr><th>Jugador</th><th>Acción</th></tr></thead><tbody>${wlList.map(w => `<tr><td>${w.name}</td><td><button class="btn btn-red btn-sm" onclick="quitarWhitelist('${w.name.replace(/'/g,"\\'")}')">Quitar</button></td></tr>`).join("")}</tbody></table>` : `<div class="empty">Whitelist vacía.</div>`;
-    }
-    async function guardarProperties() {
-      if (!dirHandle) return;
-      const txt = [`motd=${propMotd.value}`,`server-port=${propPort.value}`,`max-players=${propMax.value}`,`online-mode=${propOnline.value}`,`difficulty=${propDiff.value}`,`pvp=${propPvp.value}`,`white-list=${propWhitelist.value}`,`view-distance=${propView.value}`].join("\n") + "\n";
-      const fh = await dirHandle.getFileHandle("server.properties", { create: true }); const w = await fh.createWritable(); await w.write(txt); await w.close();
-      log("server.properties guardado.", "ok");
-    }
-    renderWatchdogPreview();
   </script>
 </body>
 </html>
