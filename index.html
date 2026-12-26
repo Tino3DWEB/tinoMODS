@@ -114,6 +114,7 @@
           <div class="row">
             <button class="btn btn-green" onclick="crearServidor()">⚡ Crear Carpeta + Instalador .jar</button>
             <button class="btn btn-blue" onclick="generarInstaladorJar()">🔄 Regenerar instalar_jar.bat</button>
+            <button class="btn btn-sm" onclick="refresh()">↻ Comprobar server.jar</button>
           </div>
         </div>
       </section>
@@ -207,7 +208,7 @@
   <script>
     let root = null, currentDir = null, pathStack = [], timer = null, cycles = 0;
     let ops = [], bans = [], wl = [];
-    let installedIds = new Set(); // guarda project_id ya descargados en esta sesión
+    let installedIds = new Set();
     const POPULAR = ["luckperms", "viaversion", "worldedit", "vault", "essentials", "sodium", "lithium", "chunky"];
 
     const log = (m) => {
@@ -256,16 +257,45 @@
       return vd.downloads.server.url;
     }
 
+    function descargarBatFallback(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
     async function generarInstaladorJar(target = root) {
-      if (!target) return log("Vincula la carpeta primero.");
+      const ram = document.getElementById("ram").value;
+      const type = document.getElementById("type").value;
+      const ver = document.getElementById("ver").value;
+      let url = "";
       try {
-        const url = await obtenerUrlJar();
-        const ram = document.getElementById("ram").value;
-        const bat = `@echo off\r\necho Descargando server.jar...\r\npowershell -Command "Invoke-WebRequest -Uri '${url}' -OutFile 'server.jar'"\r\n(echo @echo off\r\necho java -Xmx${ram} -Xms${ram} -jar server.jar nogui\r\necho pause)> iniciar.bat\r\necho Listo! Ya puedes abrir iniciar.bat\r\npause\r\n`;
-        await writeFile(target, "instalar_jar.bat", bat);
-        log("instalar_jar.bat creado dentro de la carpeta del servidor.");
+        url = await obtenerUrlJar();
       } catch {
-        log("No se pudo resolver la URL oficial del jar.");
+        log("No se pudo resolver la URL oficial del jar; se usará el respaldo de PaperMC.");
+      }
+
+      const safeUrl = url || `https://api.papermc.io/v2/projects/paper/versions/${ver}`;
+      const bat = [
+        "@echo off",
+        "cd /d \"%~dp0\"",
+        `echo Descargando server.jar (${type} ${ver})...`,
+        url
+          ? `curl -fSL "${safeUrl}" -o server.jar || powershell -NoProfile -Command "Invoke-WebRequest -Uri '${safeUrl}' -OutFile 'server.jar'"`
+          : `echo Abre ${safeUrl} para obtener la ultima build de Paper y guardarla como server.jar`,
+        "if not exist server.jar (echo ERROR: No se descargo server.jar & pause & exit /b 1)",
+        `(echo @echo off & echo cd /d "%%~dp0" & echo java -Xmx${ram} -Xms${ram} -jar server.jar nogui & echo pause)> iniciar.bat`,
+        "echo Listo! Ya puedes abrir iniciar.bat",
+        "pause"
+      ].join("\r\n") + "\r\n";
+
+      if (target) {
+        await writeFile(target, "instalar_jar.bat", bat);
+        log("instalar_jar.bat guardado dentro de la carpeta del servidor. Ejecútalo para generar server.jar.");
+      } else {
+        descargarBatFallback("instalar_jar.bat", bat);
+        log("instalar_jar.bat descargado. Muévelo a tu carpeta del servidor y ejecútalo.");
       }
     }
 
@@ -277,7 +307,11 @@
         const srv = await parent.getDirectoryHandle(srvName, { create: true });
         for (const d of ["plugins", "mods", "world", "backups"]) await srv.getDirectoryHandle(d, { create: true });
         await writeFile(srv, "eula.txt", "eula=true\n");
-        await writeFile(srv, "server.properties", `motd=${motd.value}\nserver-port=${port.value}\nonline-mode=${online.value}\n`);
+        await writeFile(
+          srv,
+          "server.properties",
+          `motd=${document.getElementById("motd").value}\nserver-port=${document.getElementById("port").value}\nonline-mode=${document.getElementById("online").value}\n`
+        );
         for (const j of ["ops.json", "banned-players.json", "banned-ips.json", "whitelist.json"]) await writeFile(srv, j, "[]");
         root = srv;
         currentDir = srv;
@@ -285,7 +319,7 @@
         document.getElementById("srvTitle").textContent = "MINECRAFT HOSTING — " + srv.name;
         await generarInstaladorJar(srv);
         await refresh();
-        log(`Carpeta "${srvName}" creada con instalar_jar.bat listo en su interior.`);
+        log(`Carpeta "${srvName}" creada. Abre instalar_jar.bat dentro de ella para generar server.jar.`);
       } catch {
         log("Creación cancelada.");
       }
@@ -312,12 +346,12 @@
       timer = setInterval(async () => {
         cycles++;
         if (!root) return log(`24/7 #${cycles}: vincula la carpeta.`);
+        await refresh();
         try { await root.getFileHandle("server.jar"); log(`24/7 #${cycles}: server.jar OK.`); }
         catch { log(`24/7 #${cycles}: falta server.jar (ejecuta instalar_jar.bat en tu carpeta).`); }
       }, 15000);
     }
 
-    // --- CATÁLOGO DE PLUGINS Y MODS ---
     async function buscarCatalogo() {
       const q = document.getElementById("qAddon").value.trim();
       const t = document.getElementById("typeAddon").value;
@@ -359,7 +393,6 @@
       if (!root) return log("Vincula la carpeta del servidor antes de instalar.");
       const btn = document.getElementById("btn-" + projectId);
       const selectedDest = document.getElementById("destAddon").value;
-      // Si es plugin siempre prioriza la carpeta plugins
       const folder = projectType === "plugin" ? "plugins" : selectedDest;
       if (btn) { btn.textContent = "Descargando..."; btn.disabled = true; }
       try {
@@ -398,7 +431,6 @@
       log(`Subido a /${folder}: ${f.name}`);
     }
 
-    // --- ADMINISTRAR SERVIDOR (EXPLORADOR DE ARCHIVOS Y CARPETAS) ---
     async function listarExplorador() {
       const container = document.getElementById("explorerTable");
       const crumb = document.getElementById("explorerPath");
@@ -469,13 +501,12 @@
       await refresh();
     }
 
-    // --- ADMIN (OP / BAN / WL) ---
     async function guardarAdmin() {
       if (!root) return log("Vincula la carpeta primero.");
       const t = document.getElementById("admTarget").value.trim(); if (!t) return;
       const act = document.getElementById("admAct").value;
       if (act === "op") { ops = ops.filter(x => x.name !== t).concat({ name: t, level: 4 }); await writeFile(root, "ops.json", JSON.stringify(ops, null, 2)); }
-      if (act === "ban") { bans = bans.filter(x => x.name !== t).concat({ name: t, reason: admReason.value }); await writeFile(root, "banned-players.json", JSON.stringify(bans, null, 2)); }
+      if (act === "ban") { bans = bans.filter(x => x.name !== t).concat({ name: t, reason: document.getElementById("admReason").value }); await writeFile(root, "banned-players.json", JSON.stringify(bans, null, 2)); }
       if (act === "wl") { wl = wl.filter(x => x.name !== t).concat({ name: t }); await writeFile(root, "whitelist.json", JSON.stringify(wl, null, 2)); }
       await refresh();
       log(`Guardado ${act.toUpperCase()}: ${t}`);
@@ -483,7 +514,11 @@
 
     async function guardarProps() {
       if (!root) return log("Vincula la carpeta primero.");
-      await writeFile(root, "server.properties", `motd=${motd.value}\nserver-port=${port.value}\nonline-mode=${online.value}\n`);
+      await writeFile(
+        root,
+        "server.properties",
+        `motd=${document.getElementById("motd").value}\nserver-port=${document.getElementById("port").value}\nonline-mode=${document.getElementById("online").value}\n`
+      );
       log("server.properties guardado.");
     }
 
