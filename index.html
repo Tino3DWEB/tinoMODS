@@ -80,7 +80,7 @@
     <header class="topbar">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <strong id="srvTitle">MINECRAFT HOSTING</strong>
-        <span class="tag tag-err" id="jarBadge">Server.jar: Falta</span>
+        <span class="tag tag-err" id="batBadge">iniciar.bat: Falta</span>
       </div>
       <div class="row" style="margin:0;">
         <label class="switch"><input type="checkbox" id="toggle247" onchange="toggle247()" /> 24/7 Activo</label>
@@ -90,7 +90,7 @@
 
     <div class="content">
       <div class="stats">
-        <div class="stat"><div class="stat-l">Server.jar</div><div class="stat-v" id="stJar">Falta</div></div>
+        <div class="stat"><div class="stat-l">Arranque</div><div class="stat-v" id="stBat">Falta</div></div>
         <div class="stat"><div class="stat-l">Modo 24/7</div><div class="stat-v" id="st247">OFF</div></div>
         <div class="stat"><div class="stat-l">Plugins / Mods</div><div class="stat-v" id="stAddons">0 / 0</div></div>
         <div class="stat"><div class="stat-l">OPs / Bans</div><div class="stat-v" id="stAdmin">0 / 0</div></div>
@@ -102,8 +102,8 @@
           <h2>Crear Servidor Limpio</h2>
           <p style="color:var(--muted);margin:0 0 14px;">
             Crea la carpeta del servidor con <code>plugins/</code>, <code>mods/</code>, <code>world/</code>, <code>backups/</code>,
-            <code>eula.txt</code>, <code>server.properties</code>, JSONs de administración, <code>iniciar.bat</code>
-            y descarga <code>Server.jar</code> directamente en la carpeta.
+            <code>eula.txt</code>, <code>server.properties</code>, JSONs de administración y un único archivo <code>iniciar.bat</code>
+            (al abrirlo en Windows, descarga el núcleo del servidor automáticamente si aún no está y prende el server).
           </p>
           <div class="grid">
             <div><label>Nombre de la carpeta</label><input id="name" value="MiServerMC" /></div>
@@ -112,7 +112,7 @@
             <div><label>RAM</label><select id="ram"><option>2G</option><option selected>4G</option><option>6G</option><option>8G</option></select></div>
           </div>
           <div class="row">
-            <button class="btn btn-green" onclick="crearServidor()">⚡ Crear Carpeta + Server.jar</button>
+            <button class="btn btn-green" onclick="crearServidor()">⚡ Crear Carpeta + iniciar.bat</button>
           </div>
         </div>
       </section>
@@ -241,10 +241,10 @@
       }
     }
 
-    async function existeServerJar(dir) {
+    async function existeIniciarBat(dir) {
       if (!dir) return false;
-      try { await dir.getFileHandle("Server.jar"); return true; } catch {}
-      try { await dir.getFileHandle("server.jar"); return true; } catch {}
+      try { await dir.getFileHandle("iniciar.bat"); return true; } catch {}
+      try { await dir.getFileHandle("INICIAR.BAT"); return true; } catch {}
       return false;
     }
 
@@ -262,47 +262,42 @@
       return vd.downloads.server.url;
     }
 
-    async function instalarServerJar(target = root) {
+    async function crearIniciarBat(target = root) {
       if (!target) return log("Vincula la carpeta primero.");
       const ram = document.getElementById("ram").value;
       const type = document.getElementById("type").value;
       const ver = document.getElementById("ver").value;
 
-      const iniciarBat = [
-        "@echo off",
-        "cd /d \"%~dp0\"",
-        `java -Xmx${ram} -Xms${ram} -jar Server.jar nogui`,
-        "pause"
-      ].join("\r\n") + "\r\n";
-      await writeFile(target, "iniciar.bat", iniciarBat);
-
       let url = "";
       try {
         url = await obtenerUrlJar();
-        log(`Descargando Server.jar (${type} ${ver})...`);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const buf = await res.arrayBuffer();
-        await writeFile(target, "Server.jar", buf);
-        log("Server.jar descargado y guardado correctamente en la carpeta.");
-        return;
       } catch {
-        // Fallback sin renombrar el jar: el script descarga directamente Server.jar
-        const safeUrl = url || `https://api.papermc.io/v2/projects/paper/versions/${ver}`;
-        const bat = [
-          "@echo off",
-          "cd /d \"%~dp0\"",
-          `echo Descargando Server.jar (${type} ${ver})...`,
-          url
-            ? `curl -fSL "${safeUrl}" -o Server.jar || powershell -NoProfile -Command "Invoke-WebRequest -Uri '${safeUrl}' -OutFile 'Server.jar'"`
-            : `echo Abre ${safeUrl} y guarda el archivo como Server.jar`,
-          "if not exist Server.jar (echo ERROR: No se pudo descargar Server.jar & pause & exit /b 1)",
-          "echo Listo! Server.jar descargado. Ya puedes abrir iniciar.bat",
-          "pause"
-        ].join("\r\n") + "\r\n";
-        await writeFile(target, "Server.jar.bat", bat);
-        log("El navegador bloqueó la descarga directa. Se creó Server.jar.bat en tu carpeta: ábrelo para bajar Server.jar.");
+        log("No se pudo obtener la URL en vivo; iniciar.bat usará la URL de PaperMC.");
       }
+
+      const safeUrl = url || `https://api.papermc.io/v2/projects/paper/versions/${ver}`;
+      const bat = [
+        "@echo off",
+        "title MINECRAFT HOSTING",
+        "cd /d \"%~dp0\"",
+        "if not exist server.jar (",
+        `  echo Descargando nucleo del servidor (${type} ${ver})...`,
+        url
+          ? `  curl -fSL "${safeUrl}" -o server.jar || powershell -NoProfile -Command "Invoke-WebRequest -Uri '${safeUrl}' -OutFile 'server.jar'"`
+          : `  echo Abre ${safeUrl} y guarda el archivo como server.jar en esta carpeta`,
+        ")",
+        "if not exist server.jar (",
+        "  echo ERROR: No se pudo descargar server.jar.",
+        "  pause",
+        "  exit /b 1",
+        ")",
+        `echo Iniciando servidor con ${ram} de RAM...`,
+        `java -Xmx${ram} -Xms${ram} -jar server.jar nogui`,
+        "pause"
+      ].join("\r\n") + "\r\n";
+
+      await writeFile(target, "iniciar.bat", bat);
+      log("iniciar.bat creado. Dale doble clic en tu carpeta para prender el servidor.");
     }
 
     async function crearServidor() {
@@ -323,9 +318,9 @@
         currentDir = srv;
         pathStack = [];
         document.getElementById("srvTitle").textContent = "MINECRAFT HOSTING — " + srv.name;
-        await instalarServerJar(srv);
+        await crearIniciarBat(srv);
         await refresh();
-        log(`Carpeta "${srvName}" lista.`);
+        log(`Carpeta "${srvName}" lista. Abre iniciar.bat para prender el servidor.`);
       } catch {
         log("Creación cancelada.");
       }
@@ -353,8 +348,8 @@
         cycles++;
         if (!root) return log(`24/7 #${cycles}: vincula la carpeta.`);
         await refresh();
-        if (await existeServerJar(root)) log(`24/7 #${cycles}: Server.jar OK.`);
-        else log(`24/7 #${cycles}: falta Server.jar.`);
+        if (await existeIniciarBat(root)) log(`24/7 #${cycles}: iniciar.bat OK.`);
+        else log(`24/7 #${cycles}: falta iniciar.bat.`);
       }, 15000);
     }
 
@@ -533,10 +528,10 @@
       ops = await readJson(root, "ops.json");
       bans = await readJson(root, "banned-players.json");
       wl = await readJson(root, "whitelist.json");
-      const ok = await existeServerJar(root);
-      document.getElementById("stJar").textContent = ok ? "OK" : "Falta";
-      const badge = document.getElementById("jarBadge");
-      badge.textContent = ok ? "Server.jar: OK" : "Server.jar: Falta";
+      const ok = await existeIniciarBat(root);
+      document.getElementById("stBat").textContent = ok ? "OK" : "Falta";
+      const badge = document.getElementById("batBadge");
+      badge.textContent = ok ? "iniciar.bat: OK" : "iniciar.bat: Falta";
       badge.className = "tag " + (ok ? "tag-ok" : "tag-err");
 
       let p = 0, m = 0;
