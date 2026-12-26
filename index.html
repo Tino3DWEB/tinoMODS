@@ -3,228 +3,364 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MINECRAFT HOSTING — Ghost Host</title>
+  <title>MINECRAFT HOSTING</title>
   <style>
     :root {
-      --bg: #070a12; --sidebar: #0c1220; --panel: #11192c; --panel-2: #18233d;
-      --border: #243356; --text: #eef2ff; --muted: #8ea0c4; --accent: #3b82f6;
-      --green: #10b981; --green-dark: #065f46; --red: #ef4444; --amber: #f59e0b; --cyan: #06b6d4;
+      --bg: #0b0d12;
+      --surface: #12161f;
+      --surface-2: #171c28;
+      --line: #232a3b;
+      --line-soft: #1b2130;
+      --text: #e6eaf2;
+      --muted: #8a94a8;
+      --accent: #4f86f7;
+      --ok: #22b573;
+      --warn: #e09f3e;
+      --err: #e05252;
+      --radius: 10px;
     }
-    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
-    body {
-      margin: 0; color: var(--text); display: flex; min-height: 100vh;
-      background: radial-gradient(1000px 550px at 85% -15%, rgba(59,130,246,.18), transparent 60%), var(--bg);
-    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    code { font-family: "JetBrains Mono", Consolas, monospace; font-size: .85em; color: #b8c7e0; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
     .sidebar {
-      width: 260px; background: var(--sidebar); border-right: 1px solid var(--border);
-      padding: 18px 14px; display: flex; flex-direction: column; flex-shrink: 0;
+      width: 244px; flex-shrink: 0; background: var(--surface);
+      border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 16px 12px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
-    .logo { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, var(--green), var(--cyan)); color: #051018; display: grid; place-items: center; font-weight: 900; }
+    .brand {
+      display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--line-soft); margin-bottom: 12px;
+    }
+    .brand-mark {
+      width: 26px; height: 26px; border-radius: 6px;
+      border: 1px solid rgba(79,134,247,.45); background: rgba(79,134,247,.12);
+      color: #9ec0ff; display: grid; place-items: center; font-weight: 700; font-size: .82rem;
+    }
+    .brand-name { font-size: .9rem; font-weight: 700; letter-spacing: .04em; }
+    .nav-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 8px 10px 4px; }
     .nav-btn {
       width: 100%; text-align: left; background: none; border: 1px solid transparent;
-      color: var(--muted); padding: 10px 12px; border-radius: 9px; cursor: pointer; font-weight: 600; margin-bottom: 4px;
+      color: var(--muted); padding: 9px 11px; border-radius: 8px; cursor: pointer;
+      font-size: .88rem; font-weight: 500; margin-bottom: 2px; transition: background .15s, color .15s;
     }
-    .nav-btn:hover { background: var(--panel-2); color: var(--text); }
-    .nav-btn.active { background: rgba(59,130,246,.22); color: #dbeafe; border-color: rgba(59,130,246,.4); }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active { background: var(--surface-2); color: var(--text); border-color: var(--line); font-weight: 600; }
+
+    /* Main */
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
-      height: 64px; background: var(--sidebar); border-bottom: 1px solid var(--border);
+      height: 58px; background: var(--surface); border-bottom: 1px solid var(--line);
       padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .content { padding: 22px 24px; max-width: 1180px; width: 100%; margin: 0 auto; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .content { padding: 24px; max-width: 1160px; width: 100%; margin: 0 auto; }
     .section { display: none; }
     .section.active { display: block; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .stat, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 16px 18px; margin-bottom: 18px; }
-    .stat-l { font-size: .72rem; color: var(--muted); text-transform: uppercase; }
-    .stat-v { font-size: 1.22rem; font-weight: 800; margin-top: 6px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-    label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    input, select { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+
+    /* Metrics strip */
+    .metrics {
+      display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr));
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      margin-bottom: 20px; overflow: hidden;
+    }
+    .metric { padding: 14px 18px; border-right: 1px solid var(--line-soft); }
+    .metric:last-child { border-right: none; }
+    .metric-k { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .metric-v { font-size: 1.15rem; font-weight: 700; margin-top: 5px; }
+
+    /* Cards & forms */
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 20px 22px; margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 650; }
+    .lead { margin: 0 0 16px; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; }
+    label { display: block; font-size: .76rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    input, select {
+      width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--text); font-size: .88rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .input-group { display: flex; gap: 8px; }
+    .input-group input { flex: 1; }
+
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
-    .btn { padding: 9px 14px; border-radius: 9px; border: 1px solid var(--border); font-weight: 600; cursor: pointer; color: #fff; background: var(--panel-2); text-decoration: none; font-size: .86rem; }
-    .btn:hover:not(:disabled) { filter: brightness(1.1); }
-    .btn:disabled { cursor: default; opacity: .9; }
-    .btn-green { background: var(--green); border-color: transparent; }
-    .btn-amber { background: var(--amber); border-color: transparent; color: #111827; }
-    .btn-downloaded { background: var(--green-dark); border-color: var(--green); color: #a7f3d0; }
-    .btn-blue { background: var(--accent); border-color: transparent; }
-    .btn-red { background: rgba(239,68,68,.18); border-color: rgba(239,68,68,.45); color: #fca5a5; }
+    .btn {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--surface-2); color: var(--text); font-size: .85rem; font-weight: 600;
+      cursor: pointer; transition: border-color .15s, background .15s, opacity .15s;
+    }
+    .btn:hover:not(:disabled) { border-color: #3a4661; background: #1e2536; }
+    .btn:disabled { opacity: .65; cursor: default; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-ok { background: rgba(34,181,115,.16); border-color: rgba(34,181,115,.45); color: #7ae2b0; }
+    .btn-warn { background: rgba(224,159,62,.16); border-color: rgba(224,159,62,.45); color: #f3c882; }
+    .btn-err { background: rgba(224,82,82,.14); border-color: rgba(224,82,82,.42); color: #f29b9b; }
+    .btn-installed { background: rgba(34,181,115,.1); border-color: rgba(34,181,115,.35); color: #7ae2b0; }
     .btn-sm { padding: 6px 10px; font-size: .78rem; }
-    .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--panel-2); color: #93c5fd; font-size: .75rem; border: 1px solid var(--border); }
-    .tag-ok { background: rgba(16,185,129,.16); color: #6ee7b7; border-color: rgba(16,185,129,.35); }
-    .tag-err { background: rgba(239,68,68,.16); color: #fca5a5; border-color: rgba(239,68,68,.35); }
-    .switch { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); font-size: .83rem; font-weight: 700; cursor: pointer; }
-    .switch input { width: auto; margin: 0; accent-color: var(--green); }
-    .console { background: #05080f; border: 1px solid var(--border); border-radius: 11px; padding: 14px; font-family: Consolas, monospace; font-size: .83rem; min-height: 220px; max-height: 360px; overflow-y: auto; white-space: pre-wrap; color: #9fb0c8; }
-    .catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 14px; }
-    .item { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 13px; display: flex; flex-direction: column; gap: 7px; }
-    .item small { color: var(--muted); line-height: 1.35; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: .86rem; }
-    .breadcrumb { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); padding: 8px 12px; border-radius: 9px; font-family: Consolas, monospace; font-size: .85rem; }
-    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
-    .info-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-    .info-box span { display: block; font-size: .72rem; color: var(--muted); text-transform: uppercase; }
-    .info-box strong { font-size: .95rem; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+      font-size: .74rem; font-weight: 600; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    }
+    .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .pill-ok { color: #6ee7b7; border-color: rgba(34,181,115,.35); background: rgba(34,181,115,.1); }
+    .pill-err { color: #fca5a5; border-color: rgba(224,82,82,.35); background: rgba(224,82,82,.1); }
+
+    .toggle {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--bg); font-size: .8rem; font-weight: 600; cursor: pointer;
+    }
+    .toggle input { width: auto; margin: 0; accent-color: var(--ok); }
+
+    .info-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 14px;
+    }
+    .info-cell { background: var(--bg); border: 1px solid var(--line-soft); border-radius: 8px; padding: 10px 12px; }
+    .info-cell span { display: block; font-size: .7rem; text-transform: uppercase; color: var(--muted); }
+    .info-cell strong { display: block; margin-top: 3px; font-size: .92rem; }
+
+    .path-bar {
+      flex: 1; min-width: 220px; background: var(--bg); border: 1px solid var(--line);
+      border-radius: 8px; padding: 7px 12px; font-family: "JetBrains Mono", Consolas, monospace; font-size: .82rem; color: #b8c7e0;
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line-soft); font-size: .86rem; }
+    th { color: var(--muted); font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; }
+
+    .catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 12px; margin-top: 14px; }
+    .addon {
+      background: var(--bg); border: 1px solid var(--line-soft); border-radius: 9px;
+      padding: 14px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .addon-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .addon small { color: var(--muted); line-height: 1.4; }
+    .tag { font-size: .72rem; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line-soft); padding: 2px 7px; border-radius: 6px; }
+
+    .console {
+      background: #07090e; border: 1px solid var(--line); border-radius: 9px;
+      padding: 14px; font-family: "JetBrains Mono", Consolas, monospace; font-size: .82rem;
+      min-height: 230px; max-height: 360px; overflow-y: auto; white-space: pre-wrap; color: #b6c2d6;
+    }
+
+    @media (max-width: 820px) {
+      .app { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--line); flex-direction: row; overflow-x: auto; gap: 4px; padding: 10px; }
+      .brand, .nav-label { display: none; }
+      .nav-btn { width: auto; white-space: nowrap; margin-bottom: 0; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand"><span class="logo">M</span><span>MINECRAFT HOSTING</span></div>
-    <button class="nav-btn active" onclick="tab('crear', this)">🚀 Crear Servidor</button>
-    <button class="nav-btn" onclick="tab('adminsrv', this)">📁 Administrar Servidor</button>
-    <button class="nav-btn" onclick="tab('addons', this)">🧩 Plugins / Mods</button>
-    <button class="nav-btn" onclick="tab('consola', this)">⌨️ Consola & 24/7</button>
-    <button class="nav-btn" onclick="tab('admin', this)">🛡️ OP / Ban / WL</button>
-    <button class="nav-btn" onclick="tab('config', this)">⚙️ Propiedades</button>
-  </aside>
-
-  <div class="main">
-    <header class="topbar">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <strong id="srvTitle">MINECRAFT HOSTING</strong>
-        <span class="tag tag-err" id="jarBadge">Ghost Core: Sin server</span>
-        <span class="tag tag-err" id="srvStateBadge">Estado: Apagado</span>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">MC</span>
+        <span class="brand-name">MINECRAFT HOSTING</span>
       </div>
-      <div class="row" style="margin:0;">
-        <label class="switch"><input type="checkbox" id="toggle247" onchange="toggle247()" /> 24/7 Activo</label>
-        <select id="ghostSelect" onchange="cambiarGhost(this.value)" style="width:auto;padding:7px 10px;"></select>
-      </div>
-    </header>
+      <div class="nav-label">Panel</div>
+      <button class="nav-btn active" onclick="tab('crear', this)">Crear Servidor</button>
+      <button class="nav-btn" onclick="tab('adminsrv', this)">Administrar Servidor</button>
+      <button class="nav-btn" onclick="tab('addons', this)">Plugins y Mods</button>
+      <button class="nav-btn" onclick="tab('consola', this)">Consola y 24/7</button>
+      <button class="nav-btn" onclick="tab('admin', this)">OP, Ban y WL</button>
+      <button class="nav-btn" onclick="tab('config', this)">Propiedades</button>
+    </aside>
 
-    <div class="content">
-      <div class="stats">
-        <div class="stat"><div class="stat-l">Servidor Fantasma</div><div class="stat-v" id="stGhost">Ninguno</div></div>
-        <div class="stat"><div class="stat-l">Modo 24/7</div><div class="stat-v" id="st247">OFF</div></div>
-        <div class="stat"><div class="stat-l">Plugins / Mods</div><div class="stat-v" id="stAddons">0 / 0</div></div>
-        <div class="stat"><div class="stat-l">OPs / Bans</div><div class="stat-v" id="stAdmin">0 / 0</div></div>
-      </div>
-
-      <!-- CREAR SERVIDOR FANTASMA -->
-      <section id="tab-crear" class="section active">
-        <div class="card">
-          <h2>Crear Servidor Fantasma (Sin descargar nada)</h2>
-          <p style="color:var(--muted);margin:0 0 14px;">
-            Crea un servidor virtual guardado dentro del navegador (<code>localStorage</code>) con su árbol de carpetas,
-            <code>Server.jar</code> lógico, propiedades, OP/Ban/WL y consola simulada. No genera archivos en Windows.
-          </p>
-          <div class="grid">
-            <div><label>Nombre del servidor</label><input id="name" value="GhostServerMC" /></div>
-            <div><label>Motor</label><select id="type"><option value="paper">Paper (Plugins)</option><option value="vanilla">Vanilla (Oficial)</option></select></div>
-            <div><label>Versión</label><select id="ver"><option>1.21.4</option><option>1.21.1</option><option>1.20.4</option></select></div>
-            <div><label>RAM</label><select id="ram"><option>2G</option><option selected>4G</option><option>6G</option><option>8G</option></select></div>
-          </div>
-          <div class="row">
-            <button class="btn btn-green" onclick="crearServidorFantasma()">👻 Crear Servidor Fantasma</button>
-            <button class="btn btn-red" onclick="borrarServidorActual()">🗑 Borrar Fantasma Actual</button>
-          </div>
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <strong id="srvTitle" style="font-size:.95rem;">MINECRAFT HOSTING</strong>
+          <span class="pill pill-err" id="coreBadge">Núcleo: Sin servidor</span>
+          <span class="pill pill-err" id="srvStateBadge">Apagado</span>
         </div>
-      </section>
-
-      <!-- ADMINISTRAR SERVIDOR -->
-      <section id="tab-adminsrv" class="section">
-        <div class="card">
-          <h2>Control e Información del Servidor Fantasma</h2>
-          <div class="row" style="margin-top:0;">
-            <button class="btn btn-green" onclick="controlarServidor('iniciar')">▶ Iniciar Servidor</button>
-            <button class="btn btn-amber" onclick="controlarServidor('reiniciar')">🔄 Reiniciar Servidor</button>
-            <button class="btn btn-red" onclick="controlarServidor('apagar')">⛔ Apagar Servidor</button>
-            <button class="btn btn-blue" onclick="crearCarpetaVirtual()">+ Nueva carpeta</button>
-          </div>
-          <div class="info-grid">
-            <div class="info-box"><span>Servidor</span><strong id="infoName">-</strong></div>
-            <div class="info-box"><span>Motor / Versión</span><strong id="infoEngine">-</strong></div>
-            <div class="info-box"><span>RAM</span><strong id="infoRam">-</strong></div>
-            <div class="info-box"><span>Puerto</span><strong id="infoPort">-</strong></div>
-            <div class="info-box"><span>TPS Simulado</span><strong id="infoTps">0.0</strong></div>
-          </div>
+        <div class="topbar-right">
+          <label class="toggle"><input type="checkbox" id="toggle247" onchange="toggle247()" /> 24/7</label>
+          <select id="srvSelect" onchange="cambiarServidor(this.value)" style="width:auto;padding:6px 10px;font-size:.82rem;"></select>
         </div>
+      </header>
 
-        <div class="card">
-          <h2>Explorador Virtual de Carpetas y Archivos</h2>
-          <div class="row" style="margin-top:0;margin-bottom:12px;">
-            <div class="breadcrumb" id="explorerPath">Ruta: /</div>
-            <button class="btn btn-sm" onclick="volverCarpeta()">⬅️ Volver</button>
-            <button class="btn btn-sm btn-blue" onclick="listarExplorador()">↻ Actualizar</button>
-            <button class="btn btn-sm btn-green" onclick="irACarpeta('plugins')">📂 plugins</button>
-            <button class="btn btn-sm btn-green" onclick="irACarpeta('mods')">📂 mods</button>
-          </div>
-          <div id="explorerTable">Crea un servidor fantasma para empezar.</div>
-        </div>
-      </section>
+      <main class="content">
+        <section class="metrics">
+          <div class="metric"><div class="metric-k">Servidor activo</div><div class="metric-v" id="stSrv">Ninguno</div></div>
+          <div class="metric"><div class="metric-k">Modo 24/7</div><div class="metric-v" id="st247">OFF</div></div>
+          <div class="metric"><div class="metric-k">Plugins / Mods</div><div class="metric-v" id="stAddons">0 / 0</div></div>
+          <div class="metric"><div class="metric-k">OPs / Bans</div><div class="metric-v" id="stAdmin">0 / 0</div></div>
+        </section>
 
-      <!-- PLUGINS / MODS -->
-      <section id="tab-addons" class="section">
-        <div class="card">
-          <h2>Catálogo de Plugins y Mods (Virtual)</h2>
-          <div class="grid">
-            <div><label>Buscar (Modrinth)</label><input id="qAddon" placeholder="ej. LuckPerms, ViaVersion..." oninput="buscarCatalogo()" /></div>
-            <div><label>Tipo</label>
-              <select id="typeAddon" onchange="buscarCatalogo()">
-                <option value="all">Todos</option>
-                <option value="plugin">Plugins (Paper/Spigot)</option>
-                <option value="mod">Mods (Fabric/Forge)</option>
-              </select>
+        <!-- CREAR SERVIDOR -->
+        <section id="tab-crear" class="section active">
+          <div class="card">
+            <h2>Crear servidor</h2>
+            <p class="lead">
+              Crea una instancia lista dentro del panel (sin generar archivos ni carpetas en tu PC). Si no tenés idea de nombre, ya viene uno aleatorio.
+            </p>
+            <div class="grid">
+              <div>
+                <label>Nombre del servidor</label>
+                <div class="input-group">
+                  <input id="name" value="" placeholder="Nombre del server" />
+                  <button type="button" class="btn" onclick="asignarNombreAleatorio()" title="Generar nombre aleatorio">Aleatorio</button>
+                </div>
+              </div>
+              <div>
+                <label>Motor</label>
+                <select id="type">
+                  <option value="paper">Paper (Plugins)</option>
+                  <option value="vanilla">Vanilla (Oficial)</option>
+                </select>
+              </div>
+              <div>
+                <label>Versión</label>
+                <select id="ver">
+                  <option>1.21.4</option>
+                  <option>1.21.1</option>
+                  <option>1.20.4</option>
+                </select>
+              </div>
+              <div>
+                <label>RAM</label>
+                <select id="ram">
+                  <option>2G</option>
+                  <option selected>4G</option>
+                  <option>6G</option>
+                  <option>8G</option>
+                </select>
+              </div>
             </div>
-            <div><label>Carpeta destino</label>
-              <select id="destAddon">
-                <option value="plugins" selected>plugins</option>
-                <option value="mods">mods</option>
-              </select>
+            <div class="row">
+              <button class="btn btn-primary" onclick="crearServidor()">Crear servidor</button>
+              <button class="btn btn-err" onclick="borrarServidorActual()">Eliminar servidor actual</button>
             </div>
           </div>
-          <div class="row" style="margin-top:10px;">
-            <button class="btn btn-blue" onclick="buscarCatalogo()">🔍 Buscar</button>
-          </div>
-          <div class="catalog" id="catalog"></div>
-        </div>
-      </section>
+        </section>
 
-      <!-- CONSOLA & 24/7 -->
-      <section id="tab-consola" class="section">
-        <div class="card">
-          <h2>Consola Fantasma & Monitor 24/7</h2>
-          <div class="console" id="log">[GHOST HOST] Listo. Sin archivos en disco.</div>
-          <div class="row">
-            <input id="cmdInput" placeholder="Escribe un comando (ej. help, list, tps, stop)..." style="flex:1;min-width:220px;" onkeydown="if(event.key==='Enter')enviarComando()" />
-            <button class="btn btn-blue" onclick="enviarComando()">Enviar</button>
+        <!-- ADMINISTRAR SERVIDOR -->
+        <section id="tab-adminsrv" class="section">
+          <div class="card">
+            <h2>Control e información</h2>
+            <div class="row" style="margin-top:0;">
+              <button class="btn btn-ok" onclick="controlarServidor('iniciar')">Iniciar</button>
+              <button class="btn btn-warn" onclick="controlarServidor('reiniciar')">Reiniciar</button>
+              <button class="btn btn-err" onclick="controlarServidor('apagar')">Apagar</button>
+              <button class="btn" onclick="crearCarpetaVirtual()">Nueva carpeta</button>
+            </div>
+            <div class="info-bar">
+              <div class="info-cell"><span>Nombre</span><strong id="infoName">-</strong></div>
+              <div class="info-cell"><span>Motor</span><strong id="infoEngine">-</strong></div>
+              <div class="info-cell"><span>RAM</span><strong id="infoRam">-</strong></div>
+              <div class="info-cell"><span>Puerto</span><strong id="infoPort">-</strong></div>
+              <div class="info-cell"><span>TPS</span><strong id="infoTps">0.0</strong></div>
+            </div>
           </div>
-        </div>
-      </section>
 
-      <!-- OP / BAN / WL -->
-      <section id="tab-admin" class="section">
-        <div class="card">
-          <h2>OP, Ban y Whitelist</h2>
-          <div class="grid">
-            <div><label>Jugador</label><input id="admTarget" placeholder="ej. Steve" /></div>
-            <div><label>Acción</label><select id="admAct"><option value="op">OP Nivel 4</option><option value="ban">Banear</option><option value="wl">Whitelist</option></select></div>
-            <div><label>Motivo</label><input id="admReason" value="Reglas del servidor" /></div>
+          <div class="card">
+            <h2>Carpetas y archivos</h2>
+            <div class="row" style="margin-top:0;margin-bottom:12px;">
+              <div class="path-bar" id="explorerPath">/</div>
+              <button class="btn btn-sm" onclick="volverCarpeta()">Volver</button>
+              <button class="btn btn-sm" onclick="listarExplorador()">Actualizar</button>
+              <button class="btn btn-sm" onclick="irACarpeta('plugins')">plugins</button>
+              <button class="btn btn-sm" onclick="irACarpeta('mods')">mods</button>
+            </div>
+            <div id="explorerTable">Creá un servidor para administrar sus carpetas.</div>
           </div>
-          <div class="row"><button class="btn btn-green" onclick="guardarAdmin()">Guardar</button></div>
-          <div id="adminSummary" style="margin-top:12px;color:var(--muted);"></div>
-        </div>
-      </section>
+        </section>
 
-      <!-- PROPIEDADES -->
-      <section id="tab-config" class="section">
-        <div class="card">
-          <h2>server.properties</h2>
-          <div class="grid">
-            <div><label>MOTD</label><input id="motd" value="MINECRAFT HOSTING" /></div>
-            <div><label>Puerto</label><input id="port" value="25565" /></div>
-            <div><label>Online Mode</label><select id="online"><option value="false" selected>false</option><option value="true">true</option></select></div>
+        <!-- PLUGINS / MODS -->
+        <section id="tab-addons" class="section">
+          <div class="card">
+            <h2>Catálogo de plugins y mods</h2>
+            <div class="grid">
+              <div><label>Buscar (Modrinth)</label><input id="qAddon" placeholder="LuckPerms, ViaVersion, Sodium..." oninput="buscarCatalogo()" /></div>
+              <div>
+                <label>Tipo</label>
+                <select id="typeAddon" onchange="buscarCatalogo()">
+                  <option value="all">Todos</option>
+                  <option value="plugin">Plugins</option>
+                  <option value="mod">Mods</option>
+                </select>
+              </div>
+              <div>
+                <label>Carpeta destino</label>
+                <select id="destAddon">
+                  <option value="plugins" selected>plugins</option>
+                  <option value="mods">mods</option>
+                </select>
+              </div>
+            </div>
+            <div class="row"><button class="btn btn-primary" onclick="buscarCatalogo()">Buscar</button></div>
+            <div class="catalog" id="catalog"></div>
           </div>
-          <div class="row"><button class="btn btn-green" onclick="guardarProps()">Guardar</button></div>
-        </div>
-      </section>
+        </section>
+
+        <!-- CONSOLA & 24/7 -->
+        <section id="tab-consola" class="section">
+          <div class="card">
+            <h2>Consola y monitor 24/7</h2>
+            <div class="console" id="log">[HOST] Listo.</div>
+            <div class="row">
+              <input id="cmdInput" placeholder="Comando: help, list, tps, stop..." style="flex:1;min-width:220px;" onkeydown="if(event.key==='Enter')enviarComando()" />
+              <button class="btn btn-primary" onclick="enviarComando()">Enviar</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- OP / BAN / WL -->
+        <section id="tab-admin" class="section">
+          <div class="card">
+            <h2>OP, Ban y Whitelist</h2>
+            <div class="grid">
+              <div><label>Jugador</label><input id="admTarget" placeholder="Steve" /></div>
+              <div>
+                <label>Acción</label>
+                <select id="admAct">
+                  <option value="op">OP Nivel 4</option>
+                  <option value="ban">Banear</option>
+                  <option value="wl">Whitelist</option>
+                </select>
+              </div>
+              <div><label>Motivo</label><input id="admReason" value="Reglas del servidor" /></div>
+            </div>
+            <div class="row"><button class="btn btn-primary" onclick="guardarAdmin()">Guardar</button></div>
+            <p class="lead" id="adminSummary" style="margin-top:14px;margin-bottom:0;"></p>
+          </div>
+        </section>
+
+        <!-- PROPIEDADES -->
+        <section id="tab-config" class="section">
+          <div class="card">
+            <h2>server.properties</h2>
+            <div class="grid">
+              <div><label>MOTD</label><input id="motd" value="MINECRAFT HOSTING" /></div>
+              <div><label>Puerto</label><input id="port" value="25565" /></div>
+              <div>
+                <label>Online Mode</label>
+                <select id="online">
+                  <option value="false" selected>false</option>
+                  <option value="true">true</option>
+                </select>
+              </div>
+            </div>
+            <div class="row"><button class="btn btn-primary" onclick="guardarProps()">Guardar</button></div>
+          </div>
+        </section>
+      </main>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "mc_ghost_servers_v1";
+    const STORAGE_KEY = "mc_host_servers_v2";
+    const ADJ = ["Bruma", "Cobre", "Norte", "Aldea", "Ceniza", "Pilar", "Delta", "Rubi", "Sombra", "Fragua"];
+    const NOUN = ["SMP", "Craft", "Valley", "Realm", "Nexus", "Forge", "Peak", "Haven", "Core", "Outpost"];
     const POPULAR = ["luckperms", "viaversion", "worldedit", "vault", "essentials", "sodium", "lithium", "chunky"];
 
     let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"active":null,"servers":{}}');
@@ -239,13 +375,19 @@
       el.scrollTop = el.scrollHeight;
     };
 
-    function saveDb() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    function nombreAleatorio() {
+      const a = ADJ[Math.floor(Math.random() * ADJ.length)];
+      const n = NOUN[Math.floor(Math.random() * NOUN.length)];
+      const num = Math.floor(10 + Math.random() * 89);
+      return `${a}${n}${num}`;
     }
 
-    function getSrv() {
-      return db.active ? db.servers[db.active] : null;
+    function asignarNombreAleatorio() {
+      document.getElementById("name").value = nombreAleatorio();
     }
+
+    function saveDb() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    function getSrv() { return db.active ? db.servers[db.active] : null; }
 
     function getDirNode(srv, pathArr) {
       let node = srv.tree;
@@ -261,24 +403,16 @@
       return srv.tree.children[name];
     }
 
-    function crearServidorFantasma() {
-      const rawName = (document.getElementById("name").value || "GhostServerMC").trim();
-      const id = rawName.replace(/\s+/g, "_");
+    function crearServidor() {
+      const rawName = (document.getElementById("name").value || "").trim() || nombreAleatorio();
+      const id = rawName.replace(/\s+/g, "_") + "_" + Date.now().toString(36).slice(-3);
       const type = document.getElementById("type").value;
       const ver = document.getElementById("ver").value;
       const ram = document.getElementById("ram").value;
 
       db.servers[id] = {
-        name: rawName,
-        type,
-        ver,
-        ram,
-        state: "Apagado",
-        tps: 0,
-        ops: [],
-        bans: [],
-        wl: [],
-        installedIds: [],
+        name: rawName, type, ver, ram, state: "Apagado", tps: 0,
+        ops: [], bans: [], wl: [], installedIds: [],
         props: {
           motd: document.getElementById("motd").value,
           port: document.getElementById("port").value,
@@ -287,7 +421,7 @@
         tree: {
           kind: "dir",
           children: {
-            "Server.jar": { kind: "file", size: "48.2 MB (virtual)" },
+            "Server.jar": { kind: "file", size: "48.2 MB" },
             "eula.txt": { kind: "file", content: "eula=true\n" },
             "plugins": { kind: "dir", children: {} },
             "mods": { kind: "dir", children: {} },
@@ -301,7 +435,8 @@
       saveDb();
       syncSelectors();
       refresh();
-      log(`Servidor fantasma "${rawName}" creado en memoria del host (0 archivos en disco).`);
+      asignarNombreAleatorio();
+      log(`Servidor "${rawName}" creado en el panel.`);
     }
 
     function borrarServidorActual() {
@@ -315,19 +450,19 @@
       saveDb();
       syncSelectors();
       refresh();
-      log(`Servidor fantasma "${nombre}" eliminado.`);
+      log(`Servidor "${nombre}" eliminado.`);
     }
 
-    function cambiarGhost(id) {
+    function cambiarServidor(id) {
       db.active = id || null;
       currentPath = [];
       saveDb();
       refresh();
-      if (db.active) log(`Cambiado a servidor fantasma: ${db.servers[db.active].name}`);
+      if (db.active) log(`Servidor activo: ${db.servers[db.active].name}`);
     }
 
     function syncSelectors() {
-      const sel = document.getElementById("ghostSelect");
+      const sel = document.getElementById("srvSelect");
       const keys = Object.keys(db.servers);
       sel.innerHTML = keys.length
         ? keys.map(k => `<option value="${k}" ${k === db.active ? "selected" : ""}>${db.servers[k].name}</option>`).join("")
@@ -344,38 +479,23 @@
       }, 3000);
     }
 
-    function stopTickLoop() {
-      clearInterval(tickTimer);
-      tickTimer = null;
-    }
+    function stopTickLoop() { clearInterval(tickTimer); tickTimer = null; }
 
     function controlarServidor(accion) {
       const srv = getSrv();
-      if (!srv) return log("Crea un servidor fantasma primero.");
+      if (!srv) return log("Creá un servidor primero.");
       if (accion === "iniciar") {
-        srv.state = "Encendido";
-        srv.tps = "20.0";
-        startTickLoop();
-        log(`[${srv.name}] Starting Minecraft server (${srv.type} ${srv.ver}, ${srv.ram})... Done!`);
+        srv.state = "Encendido"; srv.tps = "20.0"; startTickLoop();
+        log(`[${srv.name}] Iniciando (${srv.type} ${srv.ver}, ${srv.ram})... Listo.`);
       } else if (accion === "reiniciar") {
         srv.state = "Reiniciando";
-        log(`[${srv.name}] Stopping server for restart...`);
-        setTimeout(() => {
-          srv.state = "Encendido";
-          srv.tps = "20.0";
-          startTickLoop();
-          saveDb();
-          refresh();
-          log(`[${srv.name}] Server restarted cleanly.`);
-        }, 900);
+        log(`[${srv.name}] Reiniciando...`);
+        setTimeout(() => { srv.state = "Encendido"; srv.tps = "20.0"; startTickLoop(); saveDb(); refresh(); log(`[${srv.name}] Reiniciado.`); }, 850);
       } else {
-        srv.state = "Apagado";
-        srv.tps = 0;
-        stopTickLoop();
-        log(`[${srv.name}] Stopping server. World saved.`);
+        srv.state = "Apagado"; srv.tps = 0; stopTickLoop();
+        log(`[${srv.name}] Detenido. Mundo guardado.`);
       }
-      saveDb();
-      refresh();
+      saveDb(); refresh();
     }
 
     function enviarComando() {
@@ -386,9 +506,9 @@
       const srv = getSrv();
       if (!srv) return log("No hay servidor activo.");
       if (cmd === "stop") return controlarServidor("apagar");
-      if (cmd === "tps") return log(`TPS actual: ${srv.state === "Encendido" ? srv.tps : "0.0 (Apagado)"}`);
-      if (cmd === "list") return log(`Jugadores conectados (simulado): 0/20`);
-      log(`> ${cmd} (ejecutado en ${srv.name})`);
+      if (cmd === "tps") return log(`TPS: ${srv.state === "Encendido" ? srv.tps : "0.0"}`);
+      if (cmd === "list") return log("Jugadores en línea: 0/20");
+      log(`> ${cmd}`);
     }
 
     function tab(id, btn) {
@@ -404,20 +524,14 @@
       const on = document.getElementById("toggle247").checked;
       document.getElementById("st247").textContent = on ? "ON" : "OFF";
       clearInterval(watchdogTimer);
-      if (!on) return log("Modo 24/7 pausado.");
+      if (!on) return log("24/7 pausado.");
       watchdogTimer = setInterval(() => {
         cycles++;
         const srv = getSrv();
         if (!srv) return;
         if (srv.state === "Apagado") {
-          srv.state = "Encendido";
-          srv.tps = "20.0";
-          startTickLoop();
-          saveDb();
-          refresh();
-          log(`24/7 #${cycles}: "${srv.name}" estaba apagado y se levantó automáticamente.`);
-        } else {
-          log(`24/7 #${cycles}: "${srv.name}" OK (TPS ${srv.tps}).`);
+          srv.state = "Encendido"; srv.tps = "20.0"; startTickLoop(); saveDb(); refresh();
+          log(`24/7 #${cycles}: "${srv.name}" encendido automáticamente.`);
         }
       }, 12000);
     }
@@ -428,7 +542,7 @@
       const box = document.getElementById("catalog");
       const srv = getSrv();
       const installed = new Set(srv?.installedIds || []);
-      box.innerHTML = "<div style='color:var(--muted)'>Cargando catálogo...</div>";
+      box.innerHTML = "<div class='lead'>Cargando...</div>";
       const facets = t === "plugin" ? `&facets=${encodeURIComponent('[["project_type:plugin"]]')}` : t === "mod" ? `&facets=${encodeURIComponent('[["project_type:mod"]]')}` : "";
       const query = q || POPULAR[cycles % POPULAR.length] || "luckperms";
       try {
@@ -438,75 +552,62 @@
           const isDone = installed.has(h.project_id);
           const folderAuto = h.project_type === "plugin" ? "plugins" : "mods";
           return `
-            <div class="item">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <strong>${h.title}</strong>
-                <span class="tag">${folderAuto}</span>
-              </div>
+            <div class="addon">
+              <div class="addon-head"><strong>${h.title}</strong><span class="tag">${folderAuto}</span></div>
               <small>${(h.description || "").slice(0, 95)}</small>
               <div class="row" style="margin-top:auto;">
-                <button class="btn btn-sm ${isDone ? "btn-downloaded" : "btn-green"}" ${isDone ? "disabled" : ""} onclick="instalarVirtual('${h.project_id}', '${h.slug.replace(/'/g, "")}', '${h.project_type}')">${isDone ? "Instalado" : "Instalar"}</button>
+                <button class="btn btn-sm ${isDone ? "btn-installed" : "btn-ok"}" ${isDone ? "disabled" : ""} onclick="instalarVirtual('${h.project_id}', '${h.slug.replace(/'/g, "")}', '${h.project_type}')">${isDone ? "Instalado" : "Instalar"}</button>
               </div>
             </div>
           `;
-        }).join("") || "Sin resultados.";
+        }).join("") || "<div class='lead'>Sin resultados.</div>";
       } catch {
-        box.innerHTML = "Error al consultar Modrinth.";
+        box.innerHTML = "<div class='lead'>No se pudo consultar Modrinth.</div>";
       }
     }
 
     function instalarVirtual(projectId, slug, projectType) {
       const srv = getSrv();
-      if (!srv) return log("Crea un servidor fantasma primero.");
+      if (!srv) return log("Creá un servidor primero.");
       const folder = projectType === "plugin" ? "plugins" : document.getElementById("destAddon").value;
       const dir = ensureDir(srv, folder);
-      const filename = `${slug}.jar`;
-      dir.children[filename] = { kind: "file", size: "Virtual JAR" };
+      dir.children[`${slug}.jar`] = { kind: "file", size: "JAR" };
       if (!srv.installedIds.includes(projectId)) srv.installedIds.push(projectId);
-      saveDb();
-      buscarCatalogo();
-      refresh();
-      log(`Instalado en /${folder}: ${filename}`);
+      saveDb(); buscarCatalogo(); refresh();
+      log(`Instalado en /${folder}: ${slug}.jar`);
     }
 
     function crearCarpetaVirtual() {
       const srv = getSrv();
-      if (!srv) return log("Crea un servidor fantasma primero.");
-      const name = prompt("Nombre de la nueva carpeta:");
+      if (!srv) return log("Creá un servidor primero.");
+      const name = prompt("Nombre de la carpeta:");
       if (!name) return;
-      const dir = getDirNode(srv, currentPath);
-      dir.children[name.trim()] = { kind: "dir", children: {} };
-      saveDb();
-      listarExplorador();
-      refresh();
+      getDirNode(srv, currentPath).children[name.trim()] = { kind: "dir", children: {} };
+      saveDb(); listarExplorador(); refresh();
     }
 
     function listarExplorador() {
       const container = document.getElementById("explorerTable");
       const crumb = document.getElementById("explorerPath");
       const srv = getSrv();
-      if (!srv) {
-        crumb.textContent = "Ruta: /";
-        container.innerHTML = "Crea un servidor fantasma para empezar.";
-        return;
-      }
-      crumb.textContent = "Ruta: /" + currentPath.join("/");
+      if (!srv) { crumb.textContent = "/"; container.innerHTML = "Creá un servidor para administrar sus carpetas."; return; }
+      crumb.textContent = "/" + currentPath.join("/");
       const dir = getDirNode(srv, currentPath);
       const entries = Object.entries(dir.children || {}).sort((a, b) =>
         a[1].kind === b[1].kind ? a[0].localeCompare(b[0]) : a[1].kind === "dir" ? -1 : 1
       );
-      if (!entries.length) return (container.innerHTML = "<div style='color:var(--muted);'>Carpeta vacía.</div>");
+      if (!entries.length) return (container.innerHTML = "<div class='lead'>Carpeta vacía.</div>");
       container.innerHTML = `
         <table>
           <thead><tr><th>Nombre</th><th>Tipo</th><th>Acciones</th></tr></thead>
           <tbody>
             ${entries.map(([name, info]) => `
               <tr>
-                <td>${info.kind === "dir" ? "📁" : "📄"} <strong>${name}</strong></td>
+                <td><strong>${name}</strong></td>
                 <td><span class="tag">${info.kind === "dir" ? "Carpeta" : "Archivo"}</span></td>
                 <td>
-                  ${info.kind === "dir" ? `<button class="btn btn-sm btn-blue" onclick="entrarCarpeta('${name.replace(/'/g, "\\'")}')">Abrir</button>` : ""}
-                  <button class="btn btn-sm btn-red" onclick="borrarEntrada('${name.replace(/'/g, "\\'")}')">Eliminar</button>
+                  ${info.kind === "dir" ? `<button class="btn btn-sm" onclick="entrarCarpeta('${name.replace(/'/g, "\\'")}')">Abrir</button>` : ""}
+                  <button class="btn btn-sm btn-err" onclick="borrarEntrada('${name.replace(/'/g, "\\'")}')">Eliminar</button>
                 </td>
               </tr>
             `).join("")}
@@ -516,74 +617,56 @@
     }
 
     function entrarCarpeta(name) { currentPath.push(name); listarExplorador(); }
-    function irACarpeta(name) {
-      const srv = getSrv();
-      if (!srv) return;
-      ensureDir(srv, name);
-      currentPath = [name];
-      saveDb();
-      listarExplorador();
-    }
+    function irACarpeta(name) { const srv = getSrv(); if (!srv) return; ensureDir(srv, name); currentPath = [name]; saveDb(); listarExplorador(); }
     function volverCarpeta() { if (currentPath.length) { currentPath.pop(); listarExplorador(); } }
-    function borrarEntrada(name) {
-      const srv = getSrv();
-      const dir = getDirNode(srv, currentPath);
-      delete dir.children[name];
-      saveDb();
-      listarExplorador();
-      refresh();
-    }
+    function borrarEntrada(name) { delete getDirNode(getSrv(), currentPath).children[name]; saveDb(); listarExplorador(); refresh(); }
 
     function guardarAdmin() {
       const srv = getSrv();
-      if (!srv) return log("Crea un servidor fantasma primero.");
+      if (!srv) return log("Creá un servidor primero.");
       const t = document.getElementById("admTarget").value.trim(); if (!t) return;
       const act = document.getElementById("admAct").value;
       if (act === "op") srv.ops = srv.ops.filter(x => x !== t).concat(t);
       if (act === "ban") srv.bans = srv.bans.filter(x => x !== t).concat(t);
       if (act === "wl") srv.wl = srv.wl.filter(x => x !== t).concat(t);
-      saveDb();
-      refresh();
-      log(`Guardado ${act.toUpperCase()}: ${t}`);
+      saveDb(); refresh(); log(`Guardado ${act.toUpperCase()}: ${t}`);
     }
 
     function guardarProps() {
       const srv = getSrv();
-      if (!srv) return log("Crea un servidor fantasma primero.");
+      if (!srv) return log("Creá un servidor primero.");
       srv.props = {
         motd: document.getElementById("motd").value,
         port: document.getElementById("port").value,
         online: document.getElementById("online").value
       };
-      saveDb();
-      refresh();
-      log("server.properties virtual guardado.");
+      saveDb(); refresh(); log("server.properties guardado.");
     }
 
     function refresh() {
       const srv = getSrv();
       if (!srv) {
         document.getElementById("srvTitle").textContent = "MINECRAFT HOSTING";
-        document.getElementById("stGhost").textContent = "Ninguno";
-        document.getElementById("jarBadge").textContent = "Ghost Core: Sin server";
-        document.getElementById("jarBadge").className = "tag tag-err";
-        document.getElementById("srvStateBadge").textContent = "Estado: Apagado";
-        document.getElementById("srvStateBadge").className = "tag tag-err";
+        document.getElementById("stSrv").textContent = "Ninguno";
+        document.getElementById("coreBadge").textContent = "Núcleo: Sin servidor";
+        document.getElementById("coreBadge").className = "pill pill-err";
+        document.getElementById("srvStateBadge").textContent = "Apagado";
+        document.getElementById("srvStateBadge").className = "pill pill-err";
         return;
       }
       const on = srv.state === "Encendido";
       document.getElementById("srvTitle").textContent = `MINECRAFT HOSTING — ${srv.name}`;
-      document.getElementById("stGhost").textContent = srv.name;
-      document.getElementById("jarBadge").textContent = "Ghost Core: Listo";
-      document.getElementById("jarBadge").className = "tag tag-ok";
-      document.getElementById("srvStateBadge").textContent = `Estado: ${srv.state}`;
-      document.getElementById("srvStateBadge").className = "tag " + (on ? "tag-ok" : "tag-err");
+      document.getElementById("stSrv").textContent = srv.name;
+      document.getElementById("coreBadge").textContent = `Núcleo: ${srv.type} ${srv.ver}`;
+      document.getElementById("coreBadge").className = "pill pill-ok";
+      document.getElementById("srvStateBadge").textContent = srv.state;
+      document.getElementById("srvStateBadge").className = "pill " + (on ? "pill-ok" : "pill-err");
 
       const p = Object.keys(srv.tree.children?.plugins?.children || {}).length;
       const m = Object.keys(srv.tree.children?.mods?.children || {}).length;
       document.getElementById("stAddons").textContent = `${p} / ${m}`;
       document.getElementById("stAdmin").textContent = `${srv.ops.length} / ${srv.bans.length}`;
-      document.getElementById("adminSummary").textContent = `OPs: ${srv.ops.join(", ") || "ninguno"} | Bans: ${srv.bans.join(", ") || "ninguno"} | WL: ${srv.wl.join(", ") || "ninguno"}`;
+      document.getElementById("adminSummary").textContent = `OPs: ${srv.ops.join(", ") || "ninguno"} · Bans: ${srv.bans.join(", ") || "ninguno"} · Whitelist: ${srv.wl.join(", ") || "ninguno"}`;
 
       document.getElementById("infoName").textContent = srv.name;
       document.getElementById("infoEngine").textContent = `${srv.type} ${srv.ver}`;
@@ -598,6 +681,7 @@
       if (document.getElementById("tab-adminsrv").classList.contains("active")) listarExplorador();
     }
 
+    asignarNombreAleatorio();
     syncSelectors();
     refresh();
     buscarCatalogo();
