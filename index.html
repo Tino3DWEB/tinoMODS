@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MINECRAFT HOSTING</title>
+  <title>MINECRAFT HOSTING — Ghost Host</title>
   <style>
     :root {
       --bg: #070a12; --sidebar: #0c1220; --panel: #11192c; --panel-2: #18233d;
@@ -64,7 +64,7 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: .86rem; }
     .breadcrumb { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); padding: 8px 12px; border-radius: 9px; font-family: Consolas, monospace; font-size: .85rem; }
-    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
     .info-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
     .info-box span { display: block; font-size: .72rem; color: var(--muted); text-transform: uppercase; }
     .info-box strong { font-size: .95rem; }
@@ -85,41 +85,40 @@
     <header class="topbar">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <strong id="srvTitle">MINECRAFT HOSTING</strong>
-        <span class="tag tag-err" id="jarBadge">Server.jar: Falta</span>
+        <span class="tag tag-err" id="jarBadge">Ghost Core: Sin server</span>
         <span class="tag tag-err" id="srvStateBadge">Estado: Apagado</span>
       </div>
       <div class="row" style="margin:0;">
         <label class="switch"><input type="checkbox" id="toggle247" onchange="toggle247()" /> 24/7 Activo</label>
-        <button class="btn btn-blue" onclick="vincular()">📂 Vincular Carpeta</button>
+        <select id="ghostSelect" onchange="cambiarGhost(this.value)" style="width:auto;padding:7px 10px;"></select>
       </div>
     </header>
 
     <div class="content">
       <div class="stats">
-        <div class="stat"><div class="stat-l">Server.jar</div><div class="stat-v" id="stJar">Falta</div></div>
+        <div class="stat"><div class="stat-l">Servidor Fantasma</div><div class="stat-v" id="stGhost">Ninguno</div></div>
         <div class="stat"><div class="stat-l">Modo 24/7</div><div class="stat-v" id="st247">OFF</div></div>
         <div class="stat"><div class="stat-l">Plugins / Mods</div><div class="stat-v" id="stAddons">0 / 0</div></div>
         <div class="stat"><div class="stat-l">OPs / Bans</div><div class="stat-v" id="stAdmin">0 / 0</div></div>
       </div>
 
-      <!-- CREAR SERVIDOR (SOLO GENERA .BAT) -->
+      <!-- CREAR SERVIDOR FANTASMA -->
       <section id="tab-crear" class="section active">
         <div class="card">
-          <h2>Crear Servidor por .BAT</h2>
+          <h2>Crear Servidor Fantasma (Sin descargar nada)</h2>
           <p style="color:var(--muted);margin:0 0 14px;">
-            No crea carpetas desde el navegador: descarga un <strong>.bat</strong> que, al abrirlo en Windows, crea solo la carpeta
-            en tu Escritorio con <code>plugins/</code>, <code>mods/</code>, <code>world/</code>, <code>backups/</code>,
-            <code>server.properties</code>, <code>eula.txt</code>, <code>Server.jar</code> y <code>iniciar.bat</code>.
+            Crea un servidor virtual guardado dentro del navegador (<code>localStorage</code>) con su árbol de carpetas,
+            <code>Server.jar</code> lógico, propiedades, OP/Ban/WL y consola simulada. No genera archivos en Windows.
           </p>
           <div class="grid">
-            <div><label>Nombre del servidor</label><input id="name" value="MiServerMC" /></div>
+            <div><label>Nombre del servidor</label><input id="name" value="GhostServerMC" /></div>
             <div><label>Motor</label><select id="type"><option value="paper">Paper (Plugins)</option><option value="vanilla">Vanilla (Oficial)</option></select></div>
             <div><label>Versión</label><select id="ver"><option>1.21.4</option><option>1.21.1</option><option>1.20.4</option></select></div>
             <div><label>RAM</label><select id="ram"><option>2G</option><option selected>4G</option><option>6G</option><option>8G</option></select></div>
           </div>
           <div class="row">
-            <button class="btn btn-green" onclick="descargarBatCreador()">⬇️ Descargar Crear_Servidor.bat</button>
-            <button class="btn btn-blue" onclick="vincular()">📂 Vincular carpeta ya creada</button>
+            <button class="btn btn-green" onclick="crearServidorFantasma()">👻 Crear Servidor Fantasma</button>
+            <button class="btn btn-red" onclick="borrarServidorActual()">🗑 Borrar Fantasma Actual</button>
           </div>
         </div>
       </section>
@@ -127,44 +126,41 @@
       <!-- ADMINISTRAR SERVIDOR -->
       <section id="tab-adminsrv" class="section">
         <div class="card">
-          <h2>Control e Información del Servidor</h2>
-          <p style="color:var(--muted);margin:0 0 10px;">
-            Ejecuta el <code>.bat</code> para generar la carpeta en tu Escritorio y luego pulsa <strong>Vincular Carpeta</strong> para ver aquí todas sus carpetas e información.
-          </p>
+          <h2>Control e Información del Servidor Fantasma</h2>
           <div class="row" style="margin-top:0;">
             <button class="btn btn-green" onclick="controlarServidor('iniciar')">▶ Iniciar Servidor</button>
             <button class="btn btn-amber" onclick="controlarServidor('reiniciar')">🔄 Reiniciar Servidor</button>
             <button class="btn btn-red" onclick="controlarServidor('apagar')">⛔ Apagar Servidor</button>
-            <button class="btn btn-blue" onclick="vincular()">📂 Vincular Carpeta</button>
+            <button class="btn btn-blue" onclick="crearCarpetaVirtual()">+ Nueva carpeta</button>
           </div>
-          <div class="info-grid" id="serverInfoGrid">
-            <div class="info-box"><span>Carpeta</span><strong id="infoName">Sin vincular</strong></div>
-            <div class="info-box"><span>MOTD</span><strong id="infoMotd">-</strong></div>
+          <div class="info-grid">
+            <div class="info-box"><span>Servidor</span><strong id="infoName">-</strong></div>
+            <div class="info-box"><span>Motor / Versión</span><strong id="infoEngine">-</strong></div>
+            <div class="info-box"><span>RAM</span><strong id="infoRam">-</strong></div>
             <div class="info-box"><span>Puerto</span><strong id="infoPort">-</strong></div>
-            <div class="info-box"><span>Online Mode</span><strong id="infoOnline">-</strong></div>
-            <div class="info-box"><span>Carpetas detectadas</span><strong id="infoDirs">0</strong></div>
+            <div class="info-box"><span>TPS Simulado</span><strong id="infoTps">0.0</strong></div>
           </div>
         </div>
 
         <div class="card">
-          <h2>Administrar Servidor — Carpetas y Archivos</h2>
+          <h2>Explorador Virtual de Carpetas y Archivos</h2>
           <div class="row" style="margin-top:0;margin-bottom:12px;">
-            <div class="breadcrumb" id="explorerPath">Ruta: / (Sin vincular)</div>
+            <div class="breadcrumb" id="explorerPath">Ruta: /</div>
             <button class="btn btn-sm" onclick="volverCarpeta()">⬅️ Volver</button>
             <button class="btn btn-sm btn-blue" onclick="listarExplorador()">↻ Actualizar</button>
-            <button class="btn btn-sm btn-green" onclick="irACarpeta('plugins')">📂 Ir a plugins</button>
-            <button class="btn btn-sm btn-green" onclick="irACarpeta('mods')">📂 Ir a mods</button>
+            <button class="btn btn-sm btn-green" onclick="irACarpeta('plugins')">📂 plugins</button>
+            <button class="btn btn-sm btn-green" onclick="irACarpeta('mods')">📂 mods</button>
           </div>
-          <div id="explorerTable">Vincula la carpeta creada por tu .bat para ver sus carpetas y archivos.</div>
+          <div id="explorerTable">Crea un servidor fantasma para empezar.</div>
         </div>
       </section>
 
       <!-- PLUGINS / MODS -->
       <section id="tab-addons" class="section">
         <div class="card">
-          <h2>Catálogo de Plugins y Mods</h2>
+          <h2>Catálogo de Plugins y Mods (Virtual)</h2>
           <div class="grid">
-            <div><label>Buscar (Modrinth)</label><input id="qAddon" placeholder="ej. LuckPerms, Essentials, Sodium..." oninput="buscarCatalogo()" /></div>
+            <div><label>Buscar (Modrinth)</label><input id="qAddon" placeholder="ej. LuckPerms, ViaVersion..." oninput="buscarCatalogo()" /></div>
             <div><label>Tipo</label>
               <select id="typeAddon" onchange="buscarCatalogo()">
                 <option value="all">Todos</option>
@@ -174,16 +170,13 @@
             </div>
             <div><label>Carpeta destino</label>
               <select id="destAddon">
-                <option value="plugins" selected>plugins (Plugins)</option>
-                <option value="mods">mods (Mods)</option>
+                <option value="plugins" selected>plugins</option>
+                <option value="mods">mods</option>
               </select>
             </div>
           </div>
           <div class="row" style="margin-top:10px;">
             <button class="btn btn-blue" onclick="buscarCatalogo()">🔍 Buscar</button>
-            <a class="btn btn-sm" target="_blank" href="https://www.spigotmc.org/resources/">SpigotMC</a>
-            <a class="btn btn-sm" target="_blank" href="https://hangar.papermc.io/">Hangar</a>
-            <button class="btn btn-sm" onclick="subirJarManual()">+ Subir .jar manual</button>
           </div>
           <div class="catalog" id="catalog"></div>
         </div>
@@ -192,8 +185,12 @@
       <!-- CONSOLA & 24/7 -->
       <section id="tab-consola" class="section">
         <div class="card">
-          <h2>Consola & Monitor 24/7</h2>
-          <div class="console" id="log">[MINECRAFT HOSTING] Listo. Descarga el .bat en Crear Servidor para crear tu server solo.</div>
+          <h2>Consola Fantasma & Monitor 24/7</h2>
+          <div class="console" id="log">[GHOST HOST] Listo. Sin archivos en disco.</div>
+          <div class="row">
+            <input id="cmdInput" placeholder="Escribe un comando (ej. help, list, tps, stop)..." style="flex:1;min-width:220px;" onkeydown="if(event.key==='Enter')enviarComando()" />
+            <button class="btn btn-blue" onclick="enviarComando()">Enviar</button>
+          </div>
         </div>
       </section>
 
@@ -227,9 +224,14 @@
   </div>
 
   <script>
-    let root = null, currentDir = null, pathStack = [], timer = null, cycles = 0;
-    let ops = [], bans = [], wl = [], installedIds = new Set();
+    const STORAGE_KEY = "mc_ghost_servers_v1";
     const POPULAR = ["luckperms", "viaversion", "worldedit", "vault", "essentials", "sodium", "lithium", "chunky"];
+
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"active":null,"servers":{}}');
+    let currentPath = [];
+    let tickTimer = null;
+    let watchdogTimer = null;
+    let cycles = 0;
 
     const log = (m) => {
       const el = document.getElementById("log");
@@ -237,116 +239,156 @@
       el.scrollTop = el.scrollHeight;
     };
 
-    function setSrvState(state, ok = false) {
-      const b = document.getElementById("srvStateBadge");
-      b.textContent = "Estado: " + state;
-      b.className = "tag " + (ok ? "tag-ok" : "tag-err");
+    function saveDb() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     }
 
-    function descargarBatCreador() {
-      const name = (document.getElementById("name").value || "MiServerMC").trim().replace(/[\\/:*?"<>|]/g, "_");
+    function getSrv() {
+      return db.active ? db.servers[db.active] : null;
+    }
+
+    function getDirNode(srv, pathArr) {
+      let node = srv.tree;
+      for (const seg of pathArr) {
+        if (!node.children || node.children[seg]?.kind !== "dir") return null;
+        node = node.children[seg];
+      }
+      return node;
+    }
+
+    function ensureDir(srv, name) {
+      srv.tree.children[name] = srv.tree.children[name] || { kind: "dir", children: {} };
+      return srv.tree.children[name];
+    }
+
+    function crearServidorFantasma() {
+      const rawName = (document.getElementById("name").value || "GhostServerMC").trim();
+      const id = rawName.replace(/\s+/g, "_");
       const type = document.getElementById("type").value;
       const ver = document.getElementById("ver").value;
       const ram = document.getElementById("ram").value;
-      const motd = document.getElementById("motd").value;
-      const port = document.getElementById("port").value;
-      const online = document.getElementById("online").value;
-      const auto247 = document.getElementById("toggle247").checked;
 
-      const psDownload = type === "paper"
-        ? [
-            "$ua = 'MinecraftHosting/1.0 (local@localhost)'",
-            `$ver = '${ver}'`,
-            "$url = ''",
-            "try {",
-            "  $b = Invoke-RestMethod -Headers @{ 'User-Agent' = $ua } \"https://fill.papermc.io/v3/projects/paper/versions/$ver/builds\"",
-            "  $pick = $b | Where-Object { $_.channel -eq 'STABLE' } | Select-Object -First 1",
-            "  if (-not $pick) { $pick = $b | Select-Object -First 1 }",
-            "  if ($pick -and $pick.downloads.'server:default'.url) { $url = $pick.downloads.'server:default'.url }",
-            "} catch {}",
-            "if (-not $url) {",
-            "  try {",
-            "    $d = Invoke-RestMethod \"https://api.papermc.io/v2/projects/paper/versions/$ver\"",
-            "    $build = $d.builds[-1]",
-            "    $url = \"https://api.papermc.io/v2/projects/paper/versions/$ver/builds/$build/downloads/paper-$ver-$build.jar\"",
-            "  } catch {}",
-            "}",
-            "if (-not $url) { exit 1 }",
-            "Invoke-WebRequest -Headers @{ 'User-Agent' = $ua } -Uri $url -OutFile 'Server.jar'"
-          ].join("; ")
-        : [
-            `$ver = '${ver}'`,
-            "$m = Invoke-RestMethod 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'",
-            "$v = $m.versions | Where-Object { $_.id -eq $ver } | Select-Object -First 1",
-            "$vd = Invoke-RestMethod $v.url",
-            "Invoke-WebRequest -Uri $vd.downloads.server.url -OutFile 'Server.jar'"
-          ].join("; ");
-
-      const iniciarLines = auto247
-        ? [
-            "@echo off",
-            `title ${name} - 24/7`,
-            "cd /d \"%~dp0\"",
-            ":loop",
-            `java -Xmx${ram} -Xms${ram} -jar Server.jar nogui`,
-            "echo Reiniciando en 8 segundos...",
-            "timeout /t 8 /nobreak >nul",
-            "goto loop"
-          ]
-        : [
-            "@echo off",
-            `title ${name}`,
-            "cd /d \"%~dp0\"",
-            `java -Xmx${ram} -Xms${ram} -jar Server.jar nogui`,
-            "pause"
-          ];
-
-      const bat = [
-        "@echo off",
-        `title Creando ${name}`,
-        `set "SRV=%USERPROFILE%\\Desktop\\${name}"`,
-        `mkdir "%SRV%\\plugins" "%SRV%\\mods" "%SRV%\\world" "%SRV%\\backups" 2>nul`,
-        `> "%SRV%\\eula.txt" echo eula=true`,
-        `(`,
-        `  echo motd=${motd}`,
-        `  echo server-port=${port}`,
-        `  echo max-players=20`,
-        `  echo online-mode=${online}`,
-        `)> "%SRV%\\server.properties"`,
-        `for %%F in (ops.json banned-players.json banned-ips.json whitelist.json) do if not exist "%SRV%\\%%F" > "%SRV%\\%%F" echo []`,
-        `cd /d "%SRV%"`,
-        `where java >nul 2>&1`,
-        `if errorlevel 1 (echo Instala Java 21 desde https://adoptium.net/ & pause & exit /b 1)`,
-        `if not exist Server.jar powershell -NoProfile -ExecutionPolicy Bypass -Command "${psDownload}"`,
-        `(`,
-        ...iniciarLines.map(l => `  echo ${l}`),
-        `)> "%SRV%\\iniciar.bat"`,
-        `explorer "%SRV%"`,
-        `echo Servidor creado en %SRV%. Ahora vincula esa carpeta en Administrar Servidor.`,
-        `pause`
-      ].join("\r\n") + "\r\n";
-
-      const blob = new Blob([bat], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `Crear_${name}.bat`;
-      a.click();
-      log(`Descargado Crear_${name}.bat. Ábrelo en Windows para crear el servidor solo.`);
+      db.servers[id] = {
+        name: rawName,
+        type,
+        ver,
+        ram,
+        state: "Apagado",
+        tps: 0,
+        ops: [],
+        bans: [],
+        wl: [],
+        installedIds: [],
+        props: {
+          motd: document.getElementById("motd").value,
+          port: document.getElementById("port").value,
+          online: document.getElementById("online").value
+        },
+        tree: {
+          kind: "dir",
+          children: {
+            "Server.jar": { kind: "file", size: "48.2 MB (virtual)" },
+            "eula.txt": { kind: "file", content: "eula=true\n" },
+            "plugins": { kind: "dir", children: {} },
+            "mods": { kind: "dir", children: {} },
+            "world": { kind: "dir", children: { "level.dat": { kind: "file", size: "4 KB" } } },
+            "backups": { kind: "dir", children: {} }
+          }
+        }
+      };
+      db.active = id;
+      currentPath = [];
+      saveDb();
+      syncSelectors();
+      refresh();
+      log(`Servidor fantasma "${rawName}" creado en memoria del host (0 archivos en disco).`);
     }
 
-    async function controlarServidor(accion) {
-      if (!root) return log("Vincula primero la carpeta creada por tu .bat.");
+    function borrarServidorActual() {
+      if (!db.active) return;
+      const nombre = db.servers[db.active]?.name || db.active;
+      delete db.servers[db.active];
+      const keys = Object.keys(db.servers);
+      db.active = keys[0] || null;
+      currentPath = [];
+      stopTickLoop();
+      saveDb();
+      syncSelectors();
+      refresh();
+      log(`Servidor fantasma "${nombre}" eliminado.`);
+    }
+
+    function cambiarGhost(id) {
+      db.active = id || null;
+      currentPath = [];
+      saveDb();
+      refresh();
+      if (db.active) log(`Cambiado a servidor fantasma: ${db.servers[db.active].name}`);
+    }
+
+    function syncSelectors() {
+      const sel = document.getElementById("ghostSelect");
+      const keys = Object.keys(db.servers);
+      sel.innerHTML = keys.length
+        ? keys.map(k => `<option value="${k}" ${k === db.active ? "selected" : ""}>${db.servers[k].name}</option>`).join("")
+        : `<option value="">Sin servidores</option>`;
+    }
+
+    function startTickLoop() {
+      stopTickLoop();
+      tickTimer = setInterval(() => {
+        const srv = getSrv();
+        if (!srv || srv.state !== "Encendido") return;
+        srv.tps = (19.6 + Math.random() * 0.4).toFixed(1);
+        document.getElementById("infoTps").textContent = srv.tps;
+      }, 3000);
+    }
+
+    function stopTickLoop() {
+      clearInterval(tickTimer);
+      tickTimer = null;
+    }
+
+    function controlarServidor(accion) {
+      const srv = getSrv();
+      if (!srv) return log("Crea un servidor fantasma primero.");
       if (accion === "iniciar") {
-        setSrvState("Encendido", true);
-        log("INICIAR: abre iniciar.bat dentro de la carpeta vinculada.");
+        srv.state = "Encendido";
+        srv.tps = "20.0";
+        startTickLoop();
+        log(`[${srv.name}] Starting Minecraft server (${srv.type} ${srv.ver}, ${srv.ram})... Done!`);
       } else if (accion === "reiniciar") {
-        setSrvState("Reiniciando...", true);
-        log("REINICIAR: escribe 'stop' en la consola de Minecraft y vuelve a abrir iniciar.bat.");
-        setTimeout(() => setSrvState("Encendido", true), 1500);
+        srv.state = "Reiniciando";
+        log(`[${srv.name}] Stopping server for restart...`);
+        setTimeout(() => {
+          srv.state = "Encendido";
+          srv.tps = "20.0";
+          startTickLoop();
+          saveDb();
+          refresh();
+          log(`[${srv.name}] Server restarted cleanly.`);
+        }, 900);
       } else {
-        setSrvState("Apagado", false);
-        log("APAGAR: escribe 'stop' en la consola de Minecraft para guardar el mundo.");
+        srv.state = "Apagado";
+        srv.tps = 0;
+        stopTickLoop();
+        log(`[${srv.name}] Stopping server. World saved.`);
       }
+      saveDb();
+      refresh();
+    }
+
+    function enviarComando() {
+      const inp = document.getElementById("cmdInput");
+      const cmd = inp.value.trim();
+      if (!cmd) return;
+      inp.value = "";
+      const srv = getSrv();
+      if (!srv) return log("No hay servidor activo.");
+      if (cmd === "stop") return controlarServidor("apagar");
+      if (cmd === "tps") return log(`TPS actual: ${srv.state === "Encendido" ? srv.tps : "0.0 (Apagado)"}`);
+      if (cmd === "list") return log(`Jugadores conectados (simulado): 0/20`);
+      log(`> ${cmd} (ejecutado en ${srv.name})`);
     }
 
     function tab(id, btn) {
@@ -358,75 +400,34 @@
       if (id === "adminsrv") listarExplorador();
     }
 
-    async function writeFile(dir, name, content) {
-      const fh = await dir.getFileHandle(name, { create: true });
-      const w = await fh.createWritable();
-      await w.write(content);
-      await w.close();
-    }
-
-    async function readJson(dir, name) {
-      try {
-        const fh = await dir.getFileHandle(name);
-        const t = await (await fh.getFile()).text();
-        return t.trim() ? JSON.parse(t) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    async function leerProperties(dir) {
-      const info = { motd: "-", port: "-", online: "-" };
-      try {
-        const fh = await dir.getFileHandle("server.properties");
-        const txt = await (await fh.getFile()).text();
-        for (const line of txt.split(/\r?\n/)) {
-          if (line.startsWith("motd=")) info.motd = line.slice(5);
-          if (line.startsWith("server-port=")) info.port = line.slice(12);
-          if (line.startsWith("online-mode=")) info.online = line.slice(12);
-        }
-      } catch {}
-      return info;
-    }
-
-    async function existeServerJar(dir) {
-      if (!dir) return false;
-      try { await dir.getFileHandle("Server.jar"); return true; } catch {}
-      try { await dir.getFileHandle("server.jar"); return true; } catch {}
-      return false;
-    }
-
-    async function vincular() {
-      if (!window.showDirectoryPicker) return log("Usa Chrome o Edge.");
-      try {
-        root = await window.showDirectoryPicker({ mode: "readwrite" });
-        currentDir = root;
-        pathStack = [];
-        document.getElementById("srvTitle").textContent = "MINECRAFT HOSTING — " + root.name;
-        await refresh();
-        await listarExplorador();
-        log("Carpeta vinculada: " + root.name);
-      } catch {}
-    }
-
     function toggle247() {
       const on = document.getElementById("toggle247").checked;
       document.getElementById("st247").textContent = on ? "ON" : "OFF";
-      clearInterval(timer);
+      clearInterval(watchdogTimer);
       if (!on) return log("Modo 24/7 pausado.");
-      timer = setInterval(async () => {
+      watchdogTimer = setInterval(() => {
         cycles++;
-        if (!root) return log(`24/7 #${cycles}: vincula la carpeta.`);
-        await refresh();
-        if (await existeServerJar(root)) log(`24/7 #${cycles}: Server.jar OK.`);
-        else log(`24/7 #${cycles}: falta Server.jar.`);
-      }, 15000);
+        const srv = getSrv();
+        if (!srv) return;
+        if (srv.state === "Apagado") {
+          srv.state = "Encendido";
+          srv.tps = "20.0";
+          startTickLoop();
+          saveDb();
+          refresh();
+          log(`24/7 #${cycles}: "${srv.name}" estaba apagado y se levantó automáticamente.`);
+        } else {
+          log(`24/7 #${cycles}: "${srv.name}" OK (TPS ${srv.tps}).`);
+        }
+      }, 12000);
     }
 
     async function buscarCatalogo() {
       const q = document.getElementById("qAddon").value.trim();
       const t = document.getElementById("typeAddon").value;
       const box = document.getElementById("catalog");
+      const srv = getSrv();
+      const installed = new Set(srv?.installedIds || []);
       box.innerHTML = "<div style='color:var(--muted)'>Cargando catálogo...</div>";
       const facets = t === "plugin" ? `&facets=${encodeURIComponent('[["project_type:plugin"]]')}` : t === "mod" ? `&facets=${encodeURIComponent('[["project_type:mod"]]')}` : "";
       const query = q || POPULAR[cycles % POPULAR.length] || "luckperms";
@@ -434,7 +435,7 @@
         const res = await fetch(`https://api.modrinth.com/v2/search?query=${encodeURIComponent(query)}&limit=12${facets}`);
         const data = await res.json();
         box.innerHTML = data.hits.map(h => {
-          const isDone = installedIds.has(h.project_id);
+          const isDone = installed.has(h.project_id);
           const folderAuto = h.project_type === "plugin" ? "plugins" : "mods";
           return `
             <div class="item">
@@ -444,8 +445,7 @@
               </div>
               <small>${(h.description || "").slice(0, 95)}</small>
               <div class="row" style="margin-top:auto;">
-                <button id="btn-${h.project_id}" class="btn btn-sm ${isDone ? "btn-downloaded" : "btn-green"}" ${isDone ? "disabled" : ""} onclick="instalarModrinth('${h.project_id}', '${h.slug}', '${h.project_type}')">${isDone ? "Descargado" : "Instalar"}</button>
-                <a class="btn btn-sm" target="_blank" href="https://modrinth.com/${h.project_type}/${h.slug}">Ver</a>
+                <button class="btn btn-sm ${isDone ? "btn-downloaded" : "btn-green"}" ${isDone ? "disabled" : ""} onclick="instalarVirtual('${h.project_id}', '${h.slug.replace(/'/g, "")}', '${h.project_type}')">${isDone ? "Instalado" : "Instalar"}</button>
               </div>
             </div>
           `;
@@ -455,64 +455,58 @@
       }
     }
 
-    async function instalarModrinth(projectId, slug, projectType) {
-      if (!root) return log("Vincula la carpeta del servidor antes de instalar.");
-      const btn = document.getElementById("btn-" + projectId);
+    function instalarVirtual(projectId, slug, projectType) {
+      const srv = getSrv();
+      if (!srv) return log("Crea un servidor fantasma primero.");
       const folder = projectType === "plugin" ? "plugins" : document.getElementById("destAddon").value;
-      if (btn) { btn.textContent = "Descargando..."; btn.disabled = true; }
-      try {
-        const vers = await (await fetch(`https://api.modrinth.com/v2/project/${projectId}/version`)).json();
-        const ver = vers.find(v => v.files && v.files.some(f => f.filename.endsWith(".jar")));
-        const file = ver?.files?.find(f => f.filename.endsWith(".jar"));
-        if (!file) { if (btn) { btn.textContent = "Instalar"; btn.disabled = false; } return log(`${slug} sin .jar directo.`); }
-        const buf = await (await fetch(file.url)).arrayBuffer();
-        const dir = await root.getDirectoryHandle(folder, { create: true });
-        await writeFile(dir, file.filename, buf);
-        installedIds.add(projectId);
-        if (btn) { btn.textContent = "Descargado"; btn.className = "btn btn-sm btn-downloaded"; btn.disabled = true; }
-        await refresh();
-        log(`Descargado en /${folder}: ${file.filename}`);
-      } catch {
-        if (btn) { btn.textContent = "Instalar"; btn.disabled = false; }
-        log(`No se pudo descargar ${slug} directo.`);
-      }
+      const dir = ensureDir(srv, folder);
+      const filename = `${slug}.jar`;
+      dir.children[filename] = { kind: "file", size: "Virtual JAR" };
+      if (!srv.installedIds.includes(projectId)) srv.installedIds.push(projectId);
+      saveDb();
+      buscarCatalogo();
+      refresh();
+      log(`Instalado en /${folder}: ${filename}`);
     }
 
-    async function subirJarManual() {
-      if (!root) return log("Vincula la carpeta primero.");
-      const folder = document.getElementById("destAddon").value;
-      const [fh] = await window.showOpenFilePicker({ types: [{ description: "JAR", accept: { "application/java-archive": [".jar"] } }] });
-      const f = await fh.getFile();
-      const dir = await root.getDirectoryHandle(folder, { create: true });
-      await writeFile(dir, f.name, await f.arrayBuffer());
-      await refresh();
-      log(`Subido a /${folder}: ${f.name}`);
+    function crearCarpetaVirtual() {
+      const srv = getSrv();
+      if (!srv) return log("Crea un servidor fantasma primero.");
+      const name = prompt("Nombre de la nueva carpeta:");
+      if (!name) return;
+      const dir = getDirNode(srv, currentPath);
+      dir.children[name.trim()] = { kind: "dir", children: {} };
+      saveDb();
+      listarExplorador();
+      refresh();
     }
 
-    async function listarExplorador() {
+    function listarExplorador() {
       const container = document.getElementById("explorerTable");
       const crumb = document.getElementById("explorerPath");
-      if (!root || !currentDir) {
-        crumb.textContent = "Ruta: / (Sin vincular)";
-        container.innerHTML = "Vincula la carpeta creada por tu .bat para ver sus carpetas y archivos.";
+      const srv = getSrv();
+      if (!srv) {
+        crumb.textContent = "Ruta: /";
+        container.innerHTML = "Crea un servidor fantasma para empezar.";
         return;
       }
-      crumb.textContent = "Ruta: /" + pathStack.map(p => p.name).join("/");
-      const items = [];
-      for await (const entry of currentDir.values()) items.push({ name: entry.name, kind: entry.kind });
-      items.sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "directory" ? -1 : 1));
-      if (!items.length) return (container.innerHTML = "<div style='color:var(--muted);'>Carpeta vacía.</div>");
+      crumb.textContent = "Ruta: /" + currentPath.join("/");
+      const dir = getDirNode(srv, currentPath);
+      const entries = Object.entries(dir.children || {}).sort((a, b) =>
+        a[1].kind === b[1].kind ? a[0].localeCompare(b[0]) : a[1].kind === "dir" ? -1 : 1
+      );
+      if (!entries.length) return (container.innerHTML = "<div style='color:var(--muted);'>Carpeta vacía.</div>");
       container.innerHTML = `
         <table>
           <thead><tr><th>Nombre</th><th>Tipo</th><th>Acciones</th></tr></thead>
           <tbody>
-            ${items.map(i => `
+            ${entries.map(([name, info]) => `
               <tr>
-                <td>${i.kind === "directory" ? "📁" : "📄"} <strong>${i.name}</strong></td>
-                <td><span class="tag">${i.kind === "directory" ? "Carpeta" : "Archivo"}</span></td>
+                <td>${info.kind === "dir" ? "📁" : "📄"} <strong>${name}</strong></td>
+                <td><span class="tag">${info.kind === "dir" ? "Carpeta" : "Archivo"}</span></td>
                 <td>
-                  ${i.kind === "directory" ? `<button class="btn btn-sm btn-blue" onclick="entrarCarpeta('${i.name.replace(/'/g, "\\'")}')">Abrir</button>` : ""}
-                  <button class="btn btn-sm btn-red" onclick="borrarEntrada('${i.name.replace(/'/g, "\\'")}', '${i.kind}')">Eliminar</button>
+                  ${info.kind === "dir" ? `<button class="btn btn-sm btn-blue" onclick="entrarCarpeta('${name.replace(/'/g, "\\'")}')">Abrir</button>` : ""}
+                  <button class="btn btn-sm btn-red" onclick="borrarEntrada('${name.replace(/'/g, "\\'")}')">Eliminar</button>
                 </td>
               </tr>
             `).join("")}
@@ -521,84 +515,91 @@
       `;
     }
 
-    async function entrarCarpeta(name) {
-      const next = await currentDir.getDirectoryHandle(name);
-      pathStack.push({ name, handle: currentDir });
-      currentDir = next;
-      await listarExplorador();
+    function entrarCarpeta(name) { currentPath.push(name); listarExplorador(); }
+    function irACarpeta(name) {
+      const srv = getSrv();
+      if (!srv) return;
+      ensureDir(srv, name);
+      currentPath = [name];
+      saveDb();
+      listarExplorador();
+    }
+    function volverCarpeta() { if (currentPath.length) { currentPath.pop(); listarExplorador(); } }
+    function borrarEntrada(name) {
+      const srv = getSrv();
+      const dir = getDirNode(srv, currentPath);
+      delete dir.children[name];
+      saveDb();
+      listarExplorador();
+      refresh();
     }
 
-    async function irACarpeta(name) {
-      if (!root) return log("Vincula la carpeta primero.");
-      const target = await root.getDirectoryHandle(name, { create: true });
-      pathStack = [{ name, handle: root }];
-      currentDir = target;
-      await listarExplorador();
-    }
-
-    async function volverCarpeta() {
-      if (!pathStack.length) return;
-      currentDir = pathStack.pop().handle;
-      await listarExplorador();
-    }
-
-    async function borrarEntrada(name, kind) {
-      await currentDir.removeEntry(name, { recursive: kind === "directory" });
-      log(`Eliminado: ${name}`);
-      await listarExplorador();
-      await refresh();
-    }
-
-    async function guardarAdmin() {
-      if (!root) return log("Vincula la carpeta primero.");
+    function guardarAdmin() {
+      const srv = getSrv();
+      if (!srv) return log("Crea un servidor fantasma primero.");
       const t = document.getElementById("admTarget").value.trim(); if (!t) return;
       const act = document.getElementById("admAct").value;
-      if (act === "op") { ops = ops.filter(x => x.name !== t).concat({ name: t, level: 4 }); await writeFile(root, "ops.json", JSON.stringify(ops, null, 2)); }
-      if (act === "ban") { bans = bans.filter(x => x.name !== t).concat({ name: t, reason: document.getElementById("admReason").value }); await writeFile(root, "banned-players.json", JSON.stringify(bans, null, 2)); }
-      if (act === "wl") { wl = wl.filter(x => x.name !== t).concat({ name: t }); await writeFile(root, "whitelist.json", JSON.stringify(wl, null, 2)); }
-      await refresh();
+      if (act === "op") srv.ops = srv.ops.filter(x => x !== t).concat(t);
+      if (act === "ban") srv.bans = srv.bans.filter(x => x !== t).concat(t);
+      if (act === "wl") srv.wl = srv.wl.filter(x => x !== t).concat(t);
+      saveDb();
+      refresh();
       log(`Guardado ${act.toUpperCase()}: ${t}`);
     }
 
-    async function guardarProps() {
-      if (!root) return log("Vincula la carpeta primero.");
-      await writeFile(root, "server.properties", `motd=${document.getElementById("motd").value}\nserver-port=${document.getElementById("port").value}\nonline-mode=${document.getElementById("online").value}\n`);
-      log("server.properties guardado.");
+    function guardarProps() {
+      const srv = getSrv();
+      if (!srv) return log("Crea un servidor fantasma primero.");
+      srv.props = {
+        motd: document.getElementById("motd").value,
+        port: document.getElementById("port").value,
+        online: document.getElementById("online").value
+      };
+      saveDb();
+      refresh();
+      log("server.properties virtual guardado.");
     }
 
-    async function refresh() {
-      if (!root) return;
-      ops = await readJson(root, "ops.json");
-      bans = await readJson(root, "banned-players.json");
-      wl = await readJson(root, "whitelist.json");
-      const ok = await existeServerJar(root);
-      document.getElementById("stJar").textContent = ok ? "OK" : "Falta";
-      const badge = document.getElementById("jarBadge");
-      badge.textContent = ok ? "Server.jar: OK" : "Server.jar: Falta";
-      badge.className = "tag " + (ok ? "tag-ok" : "tag-err");
-
-      let p = 0, m = 0, dirs = 0;
-      for await (const e of root.values()) if (e.kind === "directory") dirs++;
-      for (const f of ["plugins", "mods"]) {
-        try {
-          const d = await root.getDirectoryHandle(f);
-          for await (const e of d.values()) if (e.kind === "file") f === "plugins" ? p++ : m++;
-        } catch {}
+    function refresh() {
+      const srv = getSrv();
+      if (!srv) {
+        document.getElementById("srvTitle").textContent = "MINECRAFT HOSTING";
+        document.getElementById("stGhost").textContent = "Ninguno";
+        document.getElementById("jarBadge").textContent = "Ghost Core: Sin server";
+        document.getElementById("jarBadge").className = "tag tag-err";
+        document.getElementById("srvStateBadge").textContent = "Estado: Apagado";
+        document.getElementById("srvStateBadge").className = "tag tag-err";
+        return;
       }
+      const on = srv.state === "Encendido";
+      document.getElementById("srvTitle").textContent = `MINECRAFT HOSTING — ${srv.name}`;
+      document.getElementById("stGhost").textContent = srv.name;
+      document.getElementById("jarBadge").textContent = "Ghost Core: Listo";
+      document.getElementById("jarBadge").className = "tag tag-ok";
+      document.getElementById("srvStateBadge").textContent = `Estado: ${srv.state}`;
+      document.getElementById("srvStateBadge").className = "tag " + (on ? "tag-ok" : "tag-err");
+
+      const p = Object.keys(srv.tree.children?.plugins?.children || {}).length;
+      const m = Object.keys(srv.tree.children?.mods?.children || {}).length;
       document.getElementById("stAddons").textContent = `${p} / ${m}`;
-      document.getElementById("stAdmin").textContent = `${ops.length} / ${bans.length}`;
-      document.getElementById("adminSummary").textContent = `OPs: ${ops.map(x=>x.name).join(", ") || "ninguno"} | Bans: ${bans.map(x=>x.name).join(", ") || "ninguno"} | WL: ${wl.map(x=>x.name).join(", ") || "ninguno"}`;
+      document.getElementById("stAdmin").textContent = `${srv.ops.length} / ${srv.bans.length}`;
+      document.getElementById("adminSummary").textContent = `OPs: ${srv.ops.join(", ") || "ninguno"} | Bans: ${srv.bans.join(", ") || "ninguno"} | WL: ${srv.wl.join(", ") || "ninguno"}`;
 
-      const props = await leerProperties(root);
-      document.getElementById("infoName").textContent = root.name;
-      document.getElementById("infoMotd").textContent = props.motd;
-      document.getElementById("infoPort").textContent = props.port;
-      document.getElementById("infoOnline").textContent = props.online;
-      document.getElementById("infoDirs").textContent = String(dirs);
+      document.getElementById("infoName").textContent = srv.name;
+      document.getElementById("infoEngine").textContent = `${srv.type} ${srv.ver}`;
+      document.getElementById("infoRam").textContent = srv.ram;
+      document.getElementById("infoPort").textContent = srv.props.port;
+      document.getElementById("infoTps").textContent = on ? srv.tps : "0.0";
 
-      if (document.getElementById("tab-adminsrv").classList.contains("active")) await listarExplorador();
+      document.getElementById("motd").value = srv.props.motd;
+      document.getElementById("port").value = srv.props.port;
+      document.getElementById("online").value = srv.props.online;
+
+      if (document.getElementById("tab-adminsrv").classList.contains("active")) listarExplorador();
     }
 
+    syncSelectors();
+    refresh();
     buscarCatalogo();
   </script>
 </body>
