@@ -97,7 +97,7 @@
       cursor: pointer; transition: border-color .15s, background .15s, opacity .15s;
     }
     .btn:hover:not(:disabled) { border-color: #3a4661; background: #1e2536; }
-    .btn:disabled { opacity: .65; cursor: default; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn-ok { background: rgba(34,181,115,.16); border-color: rgba(34,181,115,.45); color: #7ae2b0; }
     .btn-warn { background: rgba(224,159,62,.16); border-color: rgba(224,159,62,.45); color: #f3c882; }
@@ -111,6 +111,7 @@
     }
     .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
     .pill-ok { color: #6ee7b7; border-color: rgba(34,181,115,.35); background: rgba(34,181,115,.1); }
+    .pill-warn { color: #f3c882; border-color: rgba(224,159,62,.35); background: rgba(224,159,62,.12); }
     .pill-err { color: #fca5a5; border-color: rgba(224,82,82,.35); background: rgba(224,82,82,.1); }
 
     .toggle {
@@ -125,6 +126,12 @@
     .info-cell { background: var(--bg); border: 1px solid var(--line-soft); border-radius: 8px; padding: 10px 12px; }
     .info-cell span { display: block; font-size: .7rem; text-transform: uppercase; color: var(--muted); }
     .info-cell strong { display: block; margin-top: 3px; font-size: .92rem; }
+
+    .action-feed {
+      margin-top: 12px; padding: 10px 14px; border-radius: 8px;
+      border: 1px solid var(--line-soft); background: var(--bg);
+      font-family: "JetBrains Mono", Consolas, monospace; font-size: .83rem; color: #c7d4ea;
+    }
 
     .path-bar {
       flex: 1; min-width: 220px; background: var(--bg); border: 1px solid var(--line);
@@ -201,7 +208,7 @@
           <div class="card">
             <h2>Crear servidor</h2>
             <p class="lead">
-              Crea una instancia lista dentro del panel (sin generar archivos ni carpetas en tu PC). Si no tenés idea de nombre, ya viene uno aleatorio.
+              Crea una instancia lista dentro del panel con su dominio <code>.net</code> (por ejemplo, <code>pepe11.net</code>). Si no tenés idea de nombre, ya viene uno aleatorio.
             </p>
             <div class="grid">
               <div>
@@ -248,12 +255,15 @@
           <div class="card">
             <h2>Control e información</h2>
             <div class="row" style="margin-top:0;">
-              <button class="btn btn-ok" onclick="controlarServidor('iniciar')">Iniciar</button>
-              <button class="btn btn-warn" onclick="controlarServidor('reiniciar')">Reiniciar</button>
-              <button class="btn btn-err" onclick="controlarServidor('apagar')">Apagar</button>
+              <button class="btn btn-ok" id="btnIniciar" onclick="controlarServidor('iniciar')">Iniciar</button>
+              <button class="btn btn-warn" id="btnReiniciar" onclick="controlarServidor('reiniciar')">Reiniciar</button>
+              <button class="btn btn-err" id="btnApagar" onclick="controlarServidor('apagar')">Apagar</button>
+              <button class="btn" onclick="copiarIp()">Copiar IP .net</button>
               <button class="btn" onclick="crearCarpetaVirtual()">Nueva carpeta</button>
             </div>
+            <div class="action-feed" id="actionFeed">Estado: esperando acción...</div>
             <div class="info-bar">
+              <div class="info-cell"><span>IP de conexión</span><strong id="infoIp">-</strong></div>
               <div class="info-cell"><span>Nombre</span><strong id="infoName">-</strong></div>
               <div class="info-cell"><span>Motor</span><strong id="infoEngine">-</strong></div>
               <div class="info-cell"><span>RAM</span><strong id="infoRam">-</strong></div>
@@ -308,7 +318,7 @@
             <h2>Consola y monitor 24/7</h2>
             <div class="console" id="log">[HOST] Listo.</div>
             <div class="row">
-              <input id="cmdInput" placeholder="Comando: help, list, tps, stop..." style="flex:1;min-width:220px;" onkeydown="if(event.key==='Enter')enviarComando()" />
+              <input id="cmdInput" placeholder="Comando: help, list, tps, ip, stop..." style="flex:1;min-width:220px;" onkeydown="if(event.key==='Enter')enviarComando()" />
               <button class="btn btn-primary" onclick="enviarComando()">Enviar</button>
             </div>
           </div>
@@ -358,7 +368,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "mc_host_servers_v2";
+    const STORAGE_KEY = "mc_host_servers_v3";
     const ADJ = ["Bruma", "Cobre", "Norte", "Aldea", "Ceniza", "Pilar", "Delta", "Rubi", "Sombra", "Fragua"];
     const NOUN = ["SMP", "Craft", "Valley", "Realm", "Nexus", "Forge", "Peak", "Haven", "Core", "Outpost"];
     const POPULAR = ["luckperms", "viaversion", "worldedit", "vault", "essentials", "sodium", "lithium", "chunky"];
@@ -367,19 +377,41 @@
     let currentPath = [];
     let tickTimer = null;
     let watchdogTimer = null;
+    let busyAction = false;
     let cycles = 0;
 
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const log = (m) => {
       const el = document.getElementById("log");
       el.textContent += `\n[${new Date().toLocaleTimeString()}] ${m}`;
       el.scrollTop = el.scrollHeight;
     };
 
+    function setActionFeed(txt) {
+      document.getElementById("actionFeed").textContent = txt;
+    }
+
+    function setControlButtonsDisabled(disabled) {
+      ["btnIniciar", "btnReiniciar", "btnApagar"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disabled;
+      });
+    }
+
     function nombreAleatorio() {
       const a = ADJ[Math.floor(Math.random() * ADJ.length)];
       const n = NOUN[Math.floor(Math.random() * NOUN.length)];
       const num = Math.floor(10 + Math.random() * 89);
       return `${a}${n}${num}`;
+    }
+
+    function generarIpNet(rawName) {
+      const base = rawName.toLowerCase().replace(/[^a-z0-9]/g, "") || "server";
+      const candidate = `${base}.net`;
+      const used = new Set(Object.values(db.servers).map((s) => s.ip));
+      if (!used.has(candidate)) return candidate;
+      const suffix = Math.floor(10 + Math.random() * 89);
+      return `${base}${suffix}.net`;
     }
 
     function asignarNombreAleatorio() {
@@ -406,12 +438,13 @@
     function crearServidor() {
       const rawName = (document.getElementById("name").value || "").trim() || nombreAleatorio();
       const id = rawName.replace(/\s+/g, "_") + "_" + Date.now().toString(36).slice(-3);
+      const ip = generarIpNet(rawName);
       const type = document.getElementById("type").value;
       const ver = document.getElementById("ver").value;
       const ram = document.getElementById("ram").value;
 
       db.servers[id] = {
-        name: rawName, type, ver, ram, state: "Apagado", tps: 0,
+        name: rawName, ip, type, ver, ram, state: "Apagado", tps: 0,
         ops: [], bans: [], wl: [], installedIds: [],
         props: {
           motd: document.getElementById("motd").value,
@@ -436,7 +469,7 @@
       syncSelectors();
       refresh();
       asignarNombreAleatorio();
-      log(`Servidor "${rawName}" creado en el panel.`);
+      log(`Servidor "${rawName}" creado con IP ${ip}.`);
     }
 
     function borrarServidorActual() {
@@ -458,14 +491,14 @@
       currentPath = [];
       saveDb();
       refresh();
-      if (db.active) log(`Servidor activo: ${db.servers[db.active].name}`);
+      if (db.active) log(`Servidor activo: ${db.servers[db.active].name} (${db.servers[db.active].ip})`);
     }
 
     function syncSelectors() {
       const sel = document.getElementById("srvSelect");
       const keys = Object.keys(db.servers);
       sel.innerHTML = keys.length
-        ? keys.map(k => `<option value="${k}" ${k === db.active ? "selected" : ""}>${db.servers[k].name}</option>`).join("")
+        ? keys.map(k => `<option value="${k}" ${k === db.active ? "selected" : ""}>${db.servers[k].name} (${db.servers[k].ip})</option>`).join("")
         : `<option value="">Sin servidores</option>`;
     }
 
@@ -481,21 +514,84 @@
 
     function stopTickLoop() { clearInterval(tickTimer); tickTimer = null; }
 
-    function controlarServidor(accion) {
+    function setBadgeState(label, mode) {
+      const badge = document.getElementById("srvStateBadge");
+      badge.textContent = label;
+      badge.className = "pill " + (mode === "ok" ? "pill-ok" : mode === "warn" ? "pill-warn" : "pill-err");
+    }
+
+    async function controlarServidor(accion) {
       const srv = getSrv();
       if (!srv) return log("Creá un servidor primero.");
-      if (accion === "iniciar") {
-        srv.state = "Encendido"; srv.tps = "20.0"; startTickLoop();
-        log(`[${srv.name}] Iniciando (${srv.type} ${srv.ver}, ${srv.ram})... Listo.`);
-      } else if (accion === "reiniciar") {
-        srv.state = "Reiniciando";
-        log(`[${srv.name}] Reiniciando...`);
-        setTimeout(() => { srv.state = "Encendido"; srv.tps = "20.0"; startTickLoop(); saveDb(); refresh(); log(`[${srv.name}] Reiniciado.`); }, 850);
-      } else {
-        srv.state = "Apagado"; srv.tps = 0; stopTickLoop();
-        log(`[${srv.name}] Detenido. Mundo guardado.`);
+      if (busyAction) return;
+      busyAction = true;
+      setControlButtonsDisabled(true);
+
+      try {
+        if (accion === "iniciar") {
+          srv.state = "Iniciando";
+          setBadgeState("Iniciando...", "warn");
+          setActionFeed("Iniciando...");
+          log("Iniciando...");
+          await sleep(900);
+
+          srv.state = "Encendido";
+          srv.tps = "20.0";
+          startTickLoop();
+          setActionFeed("SERVIDOR INICIADO");
+          log("SERVIDOR INICIADO");
+        } else if (accion === "reiniciar") {
+          stopTickLoop();
+          srv.state = "Reiniciando";
+          setBadgeState("Reiniciando...", "warn");
+          setActionFeed("Reiniciando...");
+          log("Reiniciando...");
+          await sleep(800);
+
+          setActionFeed("Servidor Reiniciado");
+          log("Servidor Reiniciado");
+          await sleep(700);
+
+          setActionFeed("volviendo a iniciar Servidor...");
+          log("volviendo a iniciar Servidor...");
+          await sleep(850);
+
+          srv.state = "Encendido";
+          srv.tps = "20.0";
+          startTickLoop();
+          setActionFeed("Server iniciado");
+          log("Server iniciado");
+        } else {
+          stopTickLoop();
+          srv.state = "Apagando";
+          setBadgeState("Apagando...", "warn");
+          setActionFeed("Apagando...");
+          log("Apagando...");
+          await sleep(850);
+
+          srv.state = "Apagado";
+          srv.tps = 0;
+          setActionFeed("Servidor apagado");
+          log("Servidor apagado");
+        }
+        saveDb();
+        refresh();
+      } finally {
+        busyAction = false;
+        setControlButtonsDisabled(false);
       }
-      saveDb(); refresh();
+    }
+
+    async function copiarIp() {
+      const srv = getSrv();
+      if (!srv) return log("Creá un servidor primero.");
+      try {
+        await navigator.clipboard.writeText(srv.ip);
+        setActionFeed(`IP copiada: ${srv.ip}`);
+        log(`IP copiada al portapapeles: ${srv.ip}`);
+      } catch {
+        log(`IP del servidor: ${srv.ip}`);
+      }
     }
 
     function enviarComando() {
@@ -507,6 +603,7 @@
       if (!srv) return log("No hay servidor activo.");
       if (cmd === "stop") return controlarServidor("apagar");
       if (cmd === "tps") return log(`TPS: ${srv.state === "Encendido" ? srv.tps : "0.0"}`);
+      if (cmd === "ip") return log(`IP: ${srv.ip}:${srv.props.port}`);
       if (cmd === "list") return log("Jugadores en línea: 0/20");
       log(`> ${cmd}`);
     }
@@ -528,10 +625,10 @@
       watchdogTimer = setInterval(() => {
         cycles++;
         const srv = getSrv();
-        if (!srv) return;
+        if (!srv || busyAction) return;
         if (srv.state === "Apagado") {
-          srv.state = "Encendido"; srv.tps = "20.0"; startTickLoop(); saveDb(); refresh();
-          log(`24/7 #${cycles}: "${srv.name}" encendido automáticamente.`);
+          controlarServidor("iniciar");
+          log(`24/7 #${cycles}: levantando "${srv.name}" (${srv.ip}).`);
         }
       }, 12000);
     }
@@ -650,17 +747,16 @@
         document.getElementById("stSrv").textContent = "Ninguno";
         document.getElementById("coreBadge").textContent = "Núcleo: Sin servidor";
         document.getElementById("coreBadge").className = "pill pill-err";
-        document.getElementById("srvStateBadge").textContent = "Apagado";
-        document.getElementById("srvStateBadge").className = "pill pill-err";
+        setBadgeState("Apagado", "err");
         return;
       }
       const on = srv.state === "Encendido";
+      const transition = srv.state === "Iniciando" || srv.state === "Reiniciando" || srv.state === "Apagando";
       document.getElementById("srvTitle").textContent = `MINECRAFT HOSTING — ${srv.name}`;
       document.getElementById("stSrv").textContent = srv.name;
       document.getElementById("coreBadge").textContent = `Núcleo: ${srv.type} ${srv.ver}`;
       document.getElementById("coreBadge").className = "pill pill-ok";
-      document.getElementById("srvStateBadge").textContent = srv.state;
-      document.getElementById("srvStateBadge").className = "pill " + (on ? "pill-ok" : "pill-err");
+      setBadgeState(srv.state, on ? "ok" : transition ? "warn" : "err");
 
       const p = Object.keys(srv.tree.children?.plugins?.children || {}).length;
       const m = Object.keys(srv.tree.children?.mods?.children || {}).length;
@@ -668,6 +764,7 @@
       document.getElementById("stAdmin").textContent = `${srv.ops.length} / ${srv.bans.length}`;
       document.getElementById("adminSummary").textContent = `OPs: ${srv.ops.join(", ") || "ninguno"} · Bans: ${srv.bans.join(", ") || "ninguno"} · Whitelist: ${srv.wl.join(", ") || "ninguno"}`;
 
+      document.getElementById("infoIp").textContent = srv.ip;
       document.getElementById("infoName").textContent = srv.name;
       document.getElementById("infoEngine").textContent = `${srv.type} ${srv.ver}`;
       document.getElementById("infoRam").textContent = srv.ram;
