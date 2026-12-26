@@ -8,7 +8,7 @@
     :root {
       --bg: #070a12; --sidebar: #0c1220; --panel: #11192c; --panel-2: #18233d;
       --border: #243356; --text: #eef2ff; --muted: #8ea0c4; --accent: #3b82f6;
-      --green: #10b981; --red: #ef4444; --purple: #8b5cf6; --cyan: #06b6d4;
+      --green: #10b981; --green-dark: #065f46; --red: #ef4444; --cyan: #06b6d4;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
     body {
@@ -23,8 +23,9 @@
     .logo { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, var(--green), var(--cyan)); color: #051018; display: grid; place-items: center; font-weight: 900; }
     .nav-btn {
       width: 100%; text-align: left; background: none; border: 1px solid transparent;
-      color: var(--muted); padding: 9px 12px; border-radius: 9px; cursor: pointer; font-weight: 600; margin-bottom: 4px;
+      color: var(--muted); padding: 10px 12px; border-radius: 9px; cursor: pointer; font-weight: 600; margin-bottom: 4px;
     }
+    .nav-btn:hover { background: var(--panel-2); color: var(--text); }
     .nav-btn.active { background: rgba(59,130,246,.22); color: #dbeafe; border-color: rgba(59,130,246,.4); }
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
@@ -43,8 +44,12 @@
     input, select { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
     .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
     .btn { padding: 9px 14px; border-radius: 9px; border: 1px solid var(--border); font-weight: 600; cursor: pointer; color: #fff; background: var(--panel-2); text-decoration: none; font-size: .86rem; }
+    .btn:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn:disabled { cursor: default; opacity: .9; }
     .btn-green { background: var(--green); border-color: transparent; }
+    .btn-downloaded { background: var(--green-dark); border-color: var(--green); color: #a7f3d0; }
     .btn-blue { background: var(--accent); border-color: transparent; }
+    .btn-red { background: rgba(239,68,68,.18); border-color: rgba(239,68,68,.45); color: #fca5a5; }
     .btn-sm { padding: 6px 10px; font-size: .78rem; }
     .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--panel-2); color: #93c5fd; font-size: .75rem; border: 1px solid var(--border); }
     .tag-ok { background: rgba(16,185,129,.16); color: #6ee7b7; border-color: rgba(16,185,129,.35); }
@@ -57,12 +62,14 @@
     .item small { color: var(--muted); line-height: 1.35; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: .86rem; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); padding: 8px 12px; border-radius: 9px; font-family: Consolas, monospace; font-size: .85rem; }
   </style>
 </head>
 <body>
   <aside class="sidebar">
     <div class="brand"><span class="logo">M</span><span>MINECRAFT HOSTING</span></div>
     <button class="nav-btn active" onclick="tab('crear', this)">🚀 Crear Servidor</button>
+    <button class="nav-btn" onclick="tab('adminsrv', this)">📁 Administrar Servidor</button>
     <button class="nav-btn" onclick="tab('addons', this)">🧩 Plugins / Mods</button>
     <button class="nav-btn" onclick="tab('consola', this)">⌨️ Consola & 24/7</button>
     <button class="nav-btn" onclick="tab('admin', this)">🛡️ OP / Ban / WL</button>
@@ -85,30 +92,55 @@
       <div class="stats">
         <div class="stat"><div class="stat-l">server.jar</div><div class="stat-v" id="stJar">Falta</div></div>
         <div class="stat"><div class="stat-l">Modo 24/7</div><div class="stat-v" id="st247">OFF</div></div>
-        <div class="stat"><div class="stat-l">Instalados</div><div class="stat-v" id="stAddons">0 / 0</div></div>
+        <div class="stat"><div class="stat-l">Plugins / Mods</div><div class="stat-v" id="stAddons">0 / 0</div></div>
         <div class="stat"><div class="stat-l">OPs / Bans</div><div class="stat-v" id="stAdmin">0 / 0</div></div>
       </div>
 
+      <!-- CREAR SERVIDOR -->
       <section id="tab-crear" class="section active">
         <div class="card">
-          <h2>Crear Servidor Limpio (Sin Bloqueo CORS)</h2>
-          <p style="color:var(--muted);margin:0 0 14px;">Crea la carpeta vacía de plugins/mods en tu disco y genera <code>instalar_jar.bat</code> adentro para descargar <code>server.jar</code> sin CORS.</p>
+          <h2>Crear Servidor Limpio (Con Instalador .jar incluido)</h2>
+          <p style="color:var(--muted);margin:0 0 14px;">
+            Crea la carpeta del servidor con <code>plugins/</code>, <code>mods/</code>, <code>world/</code>, <code>backups/</code>,
+            <code>eula.txt</code>, <code>server.properties</code>, JSONs de administración e incluye automáticamente <code>instalar_jar.bat</code>
+            y <code>iniciar.bat</code> para bajar e iniciar <code>server.jar</code> sin bloqueos CORS.
+          </p>
           <div class="grid">
-            <div><label>Nombre</label><input id="name" value="MiServerMC" /></div>
-            <div><label>Motor</label><select id="type"><option value="paper">Paper</option><option value="vanilla">Vanilla</option></select></div>
+            <div><label>Nombre de la carpeta</label><input id="name" value="MiServerMC" /></div>
+            <div><label>Motor</label><select id="type"><option value="paper">Paper (Plugins)</option><option value="vanilla">Vanilla (Oficial)</option></select></div>
             <div><label>Versión</label><select id="ver"><option>1.21.4</option><option>1.21.1</option><option>1.20.4</option></select></div>
             <div><label>RAM</label><select id="ram"><option>2G</option><option selected>4G</option><option>6G</option><option>8G</option></select></div>
           </div>
           <div class="row">
-            <button class="btn btn-green" onclick="crearServidor()">⚡ Crear Carpeta Limpia</button>
-            <button class="btn btn-blue" onclick="generarInstaladorJar()">⬇️ Generar instalar_jar.bat en carpeta</button>
+            <button class="btn btn-green" onclick="crearServidor()">⚡ Crear Carpeta + Instalador .jar</button>
+            <button class="btn btn-blue" onclick="generarInstaladorJar()">🔄 Regenerar instalar_jar.bat</button>
           </div>
         </div>
       </section>
 
+      <!-- ADMINISTRAR SERVIDOR (EXPLORADOR DE CARPETAS Y ARCHIVOS) -->
+      <section id="tab-adminsrv" class="section">
+        <div class="card">
+          <h2>Administrar Servidor — Carpetas y Archivos</h2>
+          <p style="color:var(--muted);margin:0 0 12px;">
+            Explora todas las carpetas de tu servidor (<code>plugins</code>, <code>mods</code>, <code>world</code>, <code>backups</code>)
+            y borra cualquier plugin, mod o archivo desde aquí.
+          </p>
+          <div class="row" style="margin-top:0;margin-bottom:12px;">
+            <div class="breadcrumb" id="explorerPath">Ruta: / (Sin vincular)</div>
+            <button class="btn btn-sm" onclick="volverCarpeta()">⬅️ Volver</button>
+            <button class="btn btn-sm btn-blue" onclick="listarExplorador()">↻ Actualizar</button>
+            <button class="btn btn-sm btn-green" onclick="irACarpeta('plugins')">📂 Ir a plugins</button>
+            <button class="btn btn-sm btn-green" onclick="irACarpeta('mods')">📂 Ir a mods</button>
+          </div>
+          <div id="explorerTable">Vincula o crea una carpeta de servidor para ver sus archivos.</div>
+        </div>
+      </section>
+
+      <!-- PLUGINS / MODS -->
       <section id="tab-addons" class="section">
         <div class="card">
-          <h2>Catálogo de Plugins y Mods (Estilo Aternos)</h2>
+          <h2>Catálogo de Plugins y Mods</h2>
           <div class="grid">
             <div><label>Buscar (Modrinth)</label><input id="qAddon" placeholder="ej. LuckPerms, Essentials, Sodium..." oninput="buscarCatalogo()" /></div>
             <div><label>Tipo</label>
@@ -118,10 +150,10 @@
                 <option value="mod">Mods (Fabric/Forge)</option>
               </select>
             </div>
-            <div><label>Destino</label>
+            <div><label>Carpeta destino</label>
               <select id="destAddon">
-                <option value="plugins">/plugins</option>
-                <option value="mods">/mods</option>
+                <option value="plugins" selected>plugins (Plugins)</option>
+                <option value="mods">mods (Mods)</option>
               </select>
             </div>
           </div>
@@ -133,13 +165,9 @@
           </div>
           <div class="catalog" id="catalog"></div>
         </div>
-
-        <div class="card">
-          <h2>Archivos Instalados en Tu Servidor</h2>
-          <div id="installedList">Vincula una carpeta para verlos.</div>
-        </div>
       </section>
 
+      <!-- CONSOLA & 24/7 -->
       <section id="tab-consola" class="section">
         <div class="card">
           <h2>Consola & Monitor 24/7</h2>
@@ -147,6 +175,7 @@
         </div>
       </section>
 
+      <!-- OP / BAN / WL -->
       <section id="tab-admin" class="section">
         <div class="card">
           <h2>OP, Ban y Whitelist</h2>
@@ -160,6 +189,7 @@
         </div>
       </section>
 
+      <!-- PROPIEDADES -->
       <section id="tab-config" class="section">
         <div class="card">
           <h2>server.properties</h2>
@@ -175,24 +205,41 @@
   </div>
 
   <script>
-    let root = null, timer = null, cycles = 0, ops = [], bans = [], wl = [];
+    let root = null, currentDir = null, pathStack = [], timer = null, cycles = 0;
+    let ops = [], bans = [], wl = [];
+    let installedIds = new Set(); // guarda project_id ya descargados en esta sesión
     const POPULAR = ["luckperms", "viaversion", "worldedit", "vault", "essentials", "sodium", "lithium", "chunky"];
 
-    const log = (m) => { const el = document.getElementById("log"); el.textContent += `\n[${new Date().toLocaleTimeString()}] ${m}`; el.scrollTop = el.scrollHeight; };
+    const log = (m) => {
+      const el = document.getElementById("log");
+      el.textContent += `\n[${new Date().toLocaleTimeString()}] ${m}`;
+      el.scrollTop = el.scrollHeight;
+    };
+
     function tab(id, btn) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.getElementById("tab-" + id).classList.add("active");
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
       if (id === "addons" && !document.getElementById("catalog").innerHTML) buscarCatalogo();
+      if (id === "adminsrv") listarExplorador();
     }
 
     async function writeFile(dir, name, content) {
       const fh = await dir.getFileHandle(name, { create: true });
-      const w = await fh.createWritable(); await w.write(content); await w.close();
+      const w = await fh.createWritable();
+      await w.write(content);
+      await w.close();
     }
+
     async function readJson(dir, name) {
-      try { const fh = await dir.getFileHandle(name); const t = await (await fh.getFile()).text(); return t.trim() ? JSON.parse(t) : []; } catch { return []; }
+      try {
+        const fh = await dir.getFileHandle(name);
+        const t = await (await fh.getFile()).text();
+        return t.trim() ? JSON.parse(t) : [];
+      } catch {
+        return [];
+      }
     }
 
     async function obtenerUrlJar() {
@@ -214,11 +261,11 @@
       try {
         const url = await obtenerUrlJar();
         const ram = document.getElementById("ram").value;
-        const bat = `@echo off\r\npowershell -Command "Invoke-WebRequest -Uri '${url}' -OutFile 'server.jar'"\r\n(echo @echo off\r\necho java -Xmx${ram} -Xms${ram} -jar server.jar nogui\r\necho pause)> iniciar.bat\r\necho Listo. Ya puedes ejecutar iniciar.bat\r\npause\r\n`;
+        const bat = `@echo off\r\necho Descargando server.jar...\r\npowershell -Command "Invoke-WebRequest -Uri '${url}' -OutFile 'server.jar'"\r\n(echo @echo off\r\necho java -Xmx${ram} -Xms${ram} -jar server.jar nogui\r\necho pause)> iniciar.bat\r\necho Listo! Ya puedes abrir iniciar.bat\r\npause\r\n`;
         await writeFile(target, "instalar_jar.bat", bat);
-        log("Creado instalar_jar.bat dentro de la carpeta (evita CORS). Ejecútalo una vez en Windows.");
+        log("instalar_jar.bat creado dentro de la carpeta del servidor.");
       } catch {
-        log("No se pudo resolver la URL del jar.");
+        log("No se pudo resolver la URL oficial del jar.");
       }
     }
 
@@ -226,16 +273,19 @@
       if (!window.showDirectoryPicker) return log("Usa Chrome o Edge.");
       try {
         const parent = await window.showDirectoryPicker({ mode: "readwrite" });
-        const srv = await parent.getDirectoryHandle(document.getElementById("name").value.trim() || "MiServerMC", { create: true });
+        const srvName = document.getElementById("name").value.trim() || "MiServerMC";
+        const srv = await parent.getDirectoryHandle(srvName, { create: true });
         for (const d of ["plugins", "mods", "world", "backups"]) await srv.getDirectoryHandle(d, { create: true });
         await writeFile(srv, "eula.txt", "eula=true\n");
         await writeFile(srv, "server.properties", `motd=${motd.value}\nserver-port=${port.value}\nonline-mode=${online.value}\n`);
         for (const j of ["ops.json", "banned-players.json", "banned-ips.json", "whitelist.json"]) await writeFile(srv, j, "[]");
         root = srv;
+        currentDir = srv;
+        pathStack = [];
         document.getElementById("srvTitle").textContent = "MINECRAFT HOSTING — " + srv.name;
         await generarInstaladorJar(srv);
         await refresh();
-        log("Carpeta limpia creada. Abre instalar_jar.bat en tu carpeta para bajar server.jar sin CORS.");
+        log(`Carpeta "${srvName}" creada con instalar_jar.bat listo en su interior.`);
       } catch {
         log("Creación cancelada.");
       }
@@ -245,8 +295,11 @@
       if (!window.showDirectoryPicker) return log("Usa Chrome o Edge.");
       try {
         root = await window.showDirectoryPicker({ mode: "readwrite" });
+        currentDir = root;
+        pathStack = [];
         document.getElementById("srvTitle").textContent = "MINECRAFT HOSTING — " + root.name;
         await refresh();
+        await listarExplorador();
         log("Carpeta vinculada: " + root.name);
       } catch {}
     }
@@ -259,11 +312,12 @@
       timer = setInterval(async () => {
         cycles++;
         if (!root) return log(`24/7 #${cycles}: vincula la carpeta.`);
-        try { await root.getFileHandle("server.jar"); log(`24/7 #${cycles}: server.jar presente.`); }
-        catch { log(`24/7 #${cycles}: falta server.jar (ejecuta instalar_jar.bat en la carpeta).`); }
+        try { await root.getFileHandle("server.jar"); log(`24/7 #${cycles}: server.jar OK.`); }
+        catch { log(`24/7 #${cycles}: falta server.jar (ejecuta instalar_jar.bat en tu carpeta).`); }
       }, 15000);
     }
 
+    // --- CATÁLOGO DE PLUGINS Y MODS ---
     async function buscarCatalogo() {
       const q = document.getElementById("qAddon").value.trim();
       const t = document.getElementById("typeAddon").value;
@@ -274,35 +328,61 @@
       try {
         const res = await fetch(`https://api.modrinth.com/v2/search?query=${encodeURIComponent(query)}&limit=12${facets}`);
         const data = await res.json();
-        box.innerHTML = data.hits.map(h => `
-          <div class="item">
-            <strong>${h.title}</strong>
-            <small>${(h.description || "").slice(0, 95)}</small>
-            <div class="row" style="margin-top:auto;">
-              <button class="btn btn-green btn-sm" onclick="instalarModrinth('${h.project_id}', '${h.slug}')">Instalar</button>
-              <a class="btn btn-sm" target="_blank" href="https://modrinth.com/${h.project_type}/${h.slug}">Ver</a>
+        box.innerHTML = data.hits.map(h => {
+          const isDone = installedIds.has(h.project_id);
+          const folderAuto = h.project_type === "plugin" ? "plugins" : "mods";
+          return `
+            <div class="item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong>${h.title}</strong>
+                <span class="tag">${folderAuto}</span>
+              </div>
+              <small>${(h.description || "").slice(0, 95)}</small>
+              <div class="row" style="margin-top:auto;">
+                <button
+                  id="btn-${h.project_id}"
+                  class="btn btn-sm ${isDone ? "btn-downloaded" : "btn-green"}"
+                  ${isDone ? "disabled" : ""}
+                  onclick="instalarModrinth('${h.project_id}', '${h.slug}', '${h.project_type}')"
+                >${isDone ? "Descargado" : "Instalar"}</button>
+                <a class="btn btn-sm" target="_blank" href="https://modrinth.com/${h.project_type}/${h.slug}">Ver</a>
+              </div>
             </div>
-          </div>
-        `).join("") || "Sin resultados.";
+          `;
+        }).join("") || "Sin resultados.";
       } catch {
         box.innerHTML = "Error al consultar Modrinth.";
       }
     }
 
-    async function instalarModrinth(projectId, slug) {
+    async function instalarModrinth(projectId, slug, projectType) {
       if (!root) return log("Vincula la carpeta del servidor antes de instalar.");
-      const folder = document.getElementById("destAddon").value;
+      const btn = document.getElementById("btn-" + projectId);
+      const selectedDest = document.getElementById("destAddon").value;
+      // Si es plugin siempre prioriza la carpeta plugins
+      const folder = projectType === "plugin" ? "plugins" : selectedDest;
+      if (btn) { btn.textContent = "Descargando..."; btn.disabled = true; }
       try {
         const vers = await (await fetch(`https://api.modrinth.com/v2/project/${projectId}/version`)).json();
         const ver = vers.find(v => v.files && v.files.some(f => f.filename.endsWith(".jar")));
         const file = ver?.files?.find(f => f.filename.endsWith(".jar"));
-        if (!file) return log(`${slug} no tiene .jar directo en Modrinth.`);
+        if (!file) {
+          if (btn) { btn.textContent = "Instalar"; btn.disabled = false; }
+          return log(`${slug} no tiene .jar directo en Modrinth.`);
+        }
         const buf = await (await fetch(file.url)).arrayBuffer();
         const dir = await root.getDirectoryHandle(folder, { create: true });
         await writeFile(dir, file.filename, buf);
+        installedIds.add(projectId);
+        if (btn) {
+          btn.textContent = "Descargado";
+          btn.className = "btn btn-sm btn-downloaded";
+          btn.disabled = true;
+        }
         await refresh();
-        log(`Instalado en /${folder}: ${file.filename}`);
+        log(`Descargado en /${folder}: ${file.filename}`);
       } catch {
+        if (btn) { btn.textContent = "Instalar"; btn.disabled = false; }
         log(`No se pudo descargar ${slug} directo (prueba subirlo manual).`);
       }
     }
@@ -318,6 +398,78 @@
       log(`Subido a /${folder}: ${f.name}`);
     }
 
+    // --- ADMINISTRAR SERVIDOR (EXPLORADOR DE ARCHIVOS Y CARPETAS) ---
+    async function listarExplorador() {
+      const container = document.getElementById("explorerTable");
+      const crumb = document.getElementById("explorerPath");
+      if (!root || !currentDir) {
+        crumb.textContent = "Ruta: / (Sin vincular)";
+        container.innerHTML = "Vincula o crea una carpeta de servidor para ver sus archivos.";
+        return;
+      }
+      crumb.textContent = "Ruta: /" + pathStack.map(p => p.name).join("/");
+      const items = [];
+      for await (const entry of currentDir.values()) {
+        items.push({ name: entry.name, kind: entry.kind, handle: entry });
+      }
+      items.sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "directory" ? -1 : 1));
+      if (!items.length) {
+        container.innerHTML = "<div style='color:var(--muted);padding:8px 0;'>Esta carpeta está vacía.</div>";
+        return;
+      }
+      container.innerHTML = `
+        <table>
+          <thead><tr><th>Nombre</th><th>Tipo</th><th>Acciones</th></tr></thead>
+          <tbody>
+            ${items.map(i => `
+              <tr>
+                <td>${i.kind === "directory" ? "📁" : "📄"} <strong>${i.name}</strong></td>
+                <td><span class="tag">${i.kind === "directory" ? "Carpeta" : "Archivo"}</span></td>
+                <td>
+                  ${i.kind === "directory"
+                    ? `<button class="btn btn-sm btn-blue" onclick="entrarCarpeta('${i.name.replace(/'/g, "\\'")}')">Abrir</button>`
+                    : ``}
+                  <button class="btn btn-sm btn-red" onclick="borrarEntrada('${i.name.replace(/'/g, "\\'")}', '${i.kind}')">Eliminar</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function entrarCarpeta(name) {
+      if (!currentDir) return;
+      const next = await currentDir.getDirectoryHandle(name);
+      pathStack.push({ name, handle: currentDir });
+      currentDir = next;
+      await listarExplorador();
+    }
+
+    async function irACarpeta(name) {
+      if (!root) return log("Vincula la carpeta primero.");
+      const target = await root.getDirectoryHandle(name, { create: true });
+      pathStack = [{ name, handle: root }];
+      currentDir = target;
+      await listarExplorador();
+    }
+
+    async function volverCarpeta() {
+      if (!pathStack.length) return;
+      const prev = pathStack.pop();
+      currentDir = prev.handle;
+      await listarExplorador();
+    }
+
+    async function borrarEntrada(name, kind) {
+      if (!currentDir) return;
+      await currentDir.removeEntry(name, { recursive: kind === "directory" });
+      log(`Eliminado: ${name}`);
+      await listarExplorador();
+      await refresh();
+    }
+
+    // --- ADMIN (OP / BAN / WL) ---
     async function guardarAdmin() {
       if (!root) return log("Vincula la carpeta primero.");
       const t = document.getElementById("admTarget").value.trim(); if (!t) return;
@@ -325,7 +477,8 @@
       if (act === "op") { ops = ops.filter(x => x.name !== t).concat({ name: t, level: 4 }); await writeFile(root, "ops.json", JSON.stringify(ops, null, 2)); }
       if (act === "ban") { bans = bans.filter(x => x.name !== t).concat({ name: t, reason: admReason.value }); await writeFile(root, "banned-players.json", JSON.stringify(bans, null, 2)); }
       if (act === "wl") { wl = wl.filter(x => x.name !== t).concat({ name: t }); await writeFile(root, "whitelist.json", JSON.stringify(wl, null, 2)); }
-      await refresh(); log(`Guardado ${act.toUpperCase()}: ${t}`);
+      await refresh();
+      log(`Guardado ${act.toUpperCase()}: ${t}`);
     }
 
     async function guardarProps() {
@@ -336,25 +489,29 @@
 
     async function refresh() {
       if (!root) return;
-      ops = await readJson(root, "ops.json"); bans = await readJson(root, "banned-players.json"); wl = await readJson(root, "whitelist.json");
-      let ok = false; try { await root.getFileHandle("server.jar"); ok = true; } catch {}
+      ops = await readJson(root, "ops.json");
+      bans = await readJson(root, "banned-players.json");
+      wl = await readJson(root, "whitelist.json");
+      let ok = false;
+      try { await root.getFileHandle("server.jar"); ok = true; } catch {}
       document.getElementById("stJar").textContent = ok ? "OK" : "Falta";
       const badge = document.getElementById("jarBadge");
       badge.textContent = ok ? "server.jar: OK" : "server.jar: Falta";
       badge.className = "tag " + (ok ? "tag-ok" : "tag-err");
 
-      let p = 0, m = 0, rows = "";
+      let p = 0, m = 0;
       for (const f of ["plugins", "mods"]) {
         try {
           const d = await root.getDirectoryHandle(f);
-          for await (const e of d.values()) if (e.kind === "file") { f === "plugins" ? p++ : m++; rows += `<tr><td>/${f}</td><td>${e.name}</td></tr>`; }
+          for await (const e of d.values()) if (e.kind === "file") f === "plugins" ? p++ : m++;
         } catch {}
       }
       document.getElementById("stAddons").textContent = `${p} / ${m}`;
       document.getElementById("stAdmin").textContent = `${ops.length} / ${bans.length}`;
-      document.getElementById("installedList").innerHTML = rows ? `<table>${rows}</table>` : "Sin plugins ni mods.";
       document.getElementById("adminSummary").textContent = `OPs: ${ops.map(x=>x.name).join(", ") || "ninguno"} | Bans: ${bans.map(x=>x.name).join(", ") || "ninguno"} | WL: ${wl.map(x=>x.name).join(", ") || "ninguno"}`;
+      if (document.getElementById("tab-adminsrv").classList.contains("active")) await listarExplorador();
     }
+
     buscarCatalogo();
   </script>
 </body>
