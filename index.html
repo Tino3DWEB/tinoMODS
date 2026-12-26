@@ -80,7 +80,7 @@
     <header class="topbar">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <strong id="srvTitle">MINECRAFT HOSTING</strong>
-        <span class="tag tag-err" id="jarBadge">server.jar: Falta</span>
+        <span class="tag tag-err" id="jarBadge">Server.jar: Falta</span>
       </div>
       <div class="row" style="margin:0;">
         <label class="switch"><input type="checkbox" id="toggle247" onchange="toggle247()" /> 24/7 Activo</label>
@@ -90,7 +90,7 @@
 
     <div class="content">
       <div class="stats">
-        <div class="stat"><div class="stat-l">server.jar</div><div class="stat-v" id="stJar">Falta</div></div>
+        <div class="stat"><div class="stat-l">Server.jar</div><div class="stat-v" id="stJar">Falta</div></div>
         <div class="stat"><div class="stat-l">Modo 24/7</div><div class="stat-v" id="st247">OFF</div></div>
         <div class="stat"><div class="stat-l">Plugins / Mods</div><div class="stat-v" id="stAddons">0 / 0</div></div>
         <div class="stat"><div class="stat-l">OPs / Bans</div><div class="stat-v" id="stAdmin">0 / 0</div></div>
@@ -99,11 +99,11 @@
       <!-- CREAR SERVIDOR -->
       <section id="tab-crear" class="section active">
         <div class="card">
-          <h2>Crear Servidor Limpio (Con Instalador .jar incluido)</h2>
+          <h2>Crear Servidor Limpio</h2>
           <p style="color:var(--muted);margin:0 0 14px;">
             Crea la carpeta del servidor con <code>plugins/</code>, <code>mods/</code>, <code>world/</code>, <code>backups/</code>,
             <code>eula.txt</code>, <code>server.properties</code>, JSONs de administración e incluye automáticamente <code>instalar_jar.bat</code>
-            y <code>iniciar.bat</code> para bajar e iniciar <code>server.jar</code> sin bloqueos CORS.
+            y <code>iniciar.bat</code> para bajar e iniciar <code>Server.jar</code> sin bloqueos CORS.
           </p>
           <div class="grid">
             <div><label>Nombre de la carpeta</label><input id="name" value="MiServerMC" /></div>
@@ -112,9 +112,7 @@
             <div><label>RAM</label><select id="ram"><option>2G</option><option selected>4G</option><option>6G</option><option>8G</option></select></div>
           </div>
           <div class="row">
-            <button class="btn btn-green" onclick="crearServidor()">⚡ Crear Carpeta + Instalador .jar</button>
-            <button class="btn btn-blue" onclick="generarInstaladorJar()">🔄 Regenerar instalar_jar.bat</button>
-            <button class="btn btn-sm" onclick="refresh()">↻ Comprobar server.jar</button>
+            <button class="btn btn-green" onclick="crearServidor()">⚡ Crear Carpeta + Server.jar</button>
           </div>
         </div>
       </section>
@@ -280,19 +278,19 @@
       const bat = [
         "@echo off",
         "cd /d \"%~dp0\"",
-        `echo Descargando server.jar (${type} ${ver})...`,
+        `echo Descargando Server.jar (${type} ${ver})...`,
         url
-          ? `curl -fSL "${safeUrl}" -o server.jar || powershell -NoProfile -Command "Invoke-WebRequest -Uri '${safeUrl}' -OutFile 'server.jar'"`
-          : `echo Abre ${safeUrl} para obtener la ultima build de Paper y guardarla como server.jar`,
-        "if not exist server.jar (echo ERROR: No se descargo server.jar & pause & exit /b 1)",
-        `(echo @echo off & echo cd /d "%%~dp0" & echo java -Xmx${ram} -Xms${ram} -jar server.jar nogui & echo pause)> iniciar.bat`,
+          ? `curl -fSL "${safeUrl}" -o Server.jar || powershell -NoProfile -Command "Invoke-WebRequest -Uri '${safeUrl}' -OutFile 'Server.jar'"`
+          : `echo Abre ${safeUrl} para obtener la ultima build de Paper y guardarla como Server.jar`,
+        "if not exist Server.jar (echo ERROR: No se descargo Server.jar & pause & exit /b 1)",
+        `(echo @echo off & echo cd /d "%%~dp0" & echo java -Xmx${ram} -Xms${ram} -jar Server.jar nogui & echo pause)> iniciar.bat`,
         "echo Listo! Ya puedes abrir iniciar.bat",
         "pause"
       ].join("\r\n") + "\r\n";
 
       if (target) {
         await writeFile(target, "instalar_jar.bat", bat);
-        log("instalar_jar.bat guardado dentro de la carpeta del servidor. Ejecútalo para generar server.jar.");
+        log("instalar_jar.bat guardado dentro de la carpeta del servidor. Ejecútalo para generar Server.jar.");
       } else {
         descargarBatFallback("instalar_jar.bat", bat);
         log("instalar_jar.bat descargado. Muévelo a tu carpeta del servidor y ejecútalo.");
@@ -319,7 +317,7 @@
         document.getElementById("srvTitle").textContent = "MINECRAFT HOSTING — " + srv.name;
         await generarInstaladorJar(srv);
         await refresh();
-        log(`Carpeta "${srvName}" creada. Abre instalar_jar.bat dentro de ella para generar server.jar.`);
+        log(`Carpeta "${srvName}" creada. Abre instalar_jar.bat dentro de ella para generar Server.jar.`);
       } catch {
         log("Creación cancelada.");
       }
@@ -347,8 +345,8 @@
         cycles++;
         if (!root) return log(`24/7 #${cycles}: vincula la carpeta.`);
         await refresh();
-        try { await root.getFileHandle("server.jar"); log(`24/7 #${cycles}: server.jar OK.`); }
-        catch { log(`24/7 #${cycles}: falta server.jar (ejecuta instalar_jar.bat en tu carpeta).`); }
+        try { await root.getFileHandle("Server.jar"); log(`24/7 #${cycles}: Server.jar OK.`); }
+        catch { log(`24/7 #${cycles}: falta Server.jar (ejecuta instalar_jar.bat en tu carpeta).`); }
       }, 15000);
     }
 
@@ -528,10 +526,10 @@
       bans = await readJson(root, "banned-players.json");
       wl = await readJson(root, "whitelist.json");
       let ok = false;
-      try { await root.getFileHandle("server.jar"); ok = true; } catch {}
+      try { await root.getFileHandle("Server.jar"); ok = true; } catch {}
       document.getElementById("stJar").textContent = ok ? "OK" : "Falta";
       const badge = document.getElementById("jarBadge");
-      badge.textContent = ok ? "server.jar: OK" : "server.jar: Falta";
+      badge.textContent = ok ? "Server.jar: OK" : "Server.jar: Falta";
       badge.className = "tag " + (ok ? "tag-ok" : "tag-err");
 
       let p = 0, m = 0;
