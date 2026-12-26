@@ -25,7 +25,6 @@
 
     .app { display: flex; min-height: 100vh; }
 
-    /* Sidebar */
     .sidebar {
       width: 244px; flex-shrink: 0; background: var(--surface);
       border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 16px 12px;
@@ -49,7 +48,6 @@
     .nav-btn:hover { background: var(--surface-2); color: var(--text); }
     .nav-btn.active { background: var(--surface-2); color: var(--text); border-color: var(--line); font-weight: 600; }
 
-    /* Main */
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
       height: 58px; background: var(--surface); border-bottom: 1px solid var(--line);
@@ -62,7 +60,6 @@
     .section { display: none; }
     .section.active { display: block; }
 
-    /* Metrics strip */
     .metrics {
       display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr));
       background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
@@ -73,7 +70,6 @@
     .metric-k { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
     .metric-v { font-size: 1.15rem; font-weight: 700; margin-top: 5px; }
 
-    /* Cards & forms */
     .card {
       background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
       padding: 20px 22px; margin-bottom: 18px;
@@ -131,6 +127,11 @@
       margin-top: 12px; padding: 10px 14px; border-radius: 8px;
       border: 1px solid var(--line-soft); background: var(--bg);
       font-family: "JetBrains Mono", Consolas, monospace; font-size: .83rem; color: #c7d4ea;
+    }
+
+    .ping-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 8px;
+      border: 1px solid var(--line-soft); background: var(--bg); font-size: .85rem; line-height: 1.5;
     }
 
     .path-bar {
@@ -208,7 +209,7 @@
           <div class="card">
             <h2>Crear servidor</h2>
             <p class="lead">
-              Crea una instancia lista dentro del panel con su dominio <code>.net</code> (por ejemplo, <code>pepe11.net</code>). Si no tenés idea de nombre, ya viene uno aleatorio.
+              Crea una instancia en el panel con su dominio <code>.net</code>. Recordá que el cliente real de Minecraft no puede conectarse a un dominio <code>.net</code> local sin un servidor Java + túnel/DNS externo.
             </p>
             <div class="grid">
               <div>
@@ -259,6 +260,7 @@
               <button class="btn btn-warn" id="btnReiniciar" onclick="controlarServidor('reiniciar')">Reiniciar</button>
               <button class="btn btn-err" id="btnApagar" onclick="controlarServidor('apagar')">Apagar</button>
               <button class="btn" onclick="copiarIp()">Copiar IP .net</button>
+              <button class="btn" onclick="descargarPuenteLocal()">Puente localhost.bat</button>
               <button class="btn" onclick="crearCarpetaVirtual()">Nueva carpeta</button>
             </div>
             <div class="action-feed" id="actionFeed">Estado: esperando acción...</div>
@@ -270,6 +272,16 @@
               <div class="info-cell"><span>Puerto</span><strong id="infoPort">-</strong></div>
               <div class="info-cell"><span>TPS</span><strong id="infoTps">0.0</strong></div>
             </div>
+          </div>
+
+          <div class="card">
+            <h2>Resolver IP .net (Ping interno)</h2>
+            <p class="lead">Probá si una IP registrada existe en este host. Si querés entrar desde Minecraft real, usá <code>localhost:25565</code> con un servidor Java activo.</p>
+            <div class="input-group">
+              <input id="pingInput" placeholder="ej. probando.net" onkeydown="if(event.key==='Enter')resolverIpNet()" />
+              <button class="btn btn-primary" onclick="resolverIpNet()">Probar IP</button>
+            </div>
+            <div class="ping-box" id="pingResult">Sin consulta todavía.</div>
           </div>
 
           <div class="card">
@@ -368,7 +380,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "mc_host_servers_v3";
+    const STORAGE_KEY = "mc_host_servers_v4";
     const ADJ = ["Bruma", "Cobre", "Norte", "Aldea", "Ceniza", "Pilar", "Delta", "Rubi", "Sombra", "Fragua"];
     const NOUN = ["SMP", "Craft", "Valley", "Realm", "Nexus", "Forge", "Peak", "Haven", "Core", "Outpost"];
     const POPULAR = ["luckperms", "viaversion", "worldedit", "vault", "essentials", "sodium", "lithium", "chunky"];
@@ -387,9 +399,7 @@
       el.scrollTop = el.scrollHeight;
     };
 
-    function setActionFeed(txt) {
-      document.getElementById("actionFeed").textContent = txt;
-    }
+    function setActionFeed(txt) { document.getElementById("actionFeed").textContent = txt; }
 
     function setControlButtonsDisabled(disabled) {
       ["btnIniciar", "btnReiniciar", "btnApagar"].forEach((id) => {
@@ -414,10 +424,7 @@
       return `${base}${suffix}.net`;
     }
 
-    function asignarNombreAleatorio() {
-      document.getElementById("name").value = nombreAleatorio();
-    }
-
+    function asignarNombreAleatorio() { document.getElementById("name").value = nombreAleatorio(); }
     function saveDb() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
     function getSrv() { return db.active ? db.servers[db.active] : null; }
 
@@ -465,10 +472,7 @@
       };
       db.active = id;
       currentPath = [];
-      saveDb();
-      syncSelectors();
-      refresh();
-      asignarNombreAleatorio();
+      saveDb(); syncSelectors(); refresh(); asignarNombreAleatorio();
       log(`Servidor "${rawName}" creado con IP ${ip}.`);
     }
 
@@ -480,17 +484,14 @@
       db.active = keys[0] || null;
       currentPath = [];
       stopTickLoop();
-      saveDb();
-      syncSelectors();
-      refresh();
+      saveDb(); syncSelectors(); refresh();
       log(`Servidor "${nombre}" eliminado.`);
     }
 
     function cambiarServidor(id) {
       db.active = id || null;
       currentPath = [];
-      saveDb();
-      refresh();
+      saveDb(); refresh();
       if (db.active) log(`Servidor activo: ${db.servers[db.active].name} (${db.servers[db.active].ip})`);
     }
 
@@ -574,8 +575,7 @@
           setActionFeed("Servidor apagado");
           log("Servidor apagado");
         }
-        saveDb();
-        refresh();
+        saveDb(); refresh();
       } finally {
         busyAction = false;
         setControlButtonsDisabled(false);
@@ -588,10 +588,44 @@
       try {
         await navigator.clipboard.writeText(srv.ip);
         setActionFeed(`IP copiada: ${srv.ip}`);
-        log(`IP copiada al portapapeles: ${srv.ip}`);
+        log(`IP copiada: ${srv.ip}`);
       } catch {
         log(`IP del servidor: ${srv.ip}`);
       }
+    }
+
+    function resolverIpNet() {
+      const q = (document.getElementById("pingInput").value || "").trim().toLowerCase();
+      const box = document.getElementById("pingResult");
+      if (!q) return (box.textContent = "Ingresá una IP .net para probar.");
+      const match = Object.values(db.servers).find((s) => s.ip.toLowerCase() === q);
+      if (!match) {
+        box.innerHTML = `<span class="pill pill-err">No encontrada</span> — <code>${q}</code> no existe en este host. En el cliente real de Minecraft tampoco resolverá sin un registro DNS apuntando a un servidor activo.`;
+        return;
+      }
+      const pingMs = match.state === "Encendido" ? Math.floor(14 + Math.random() * 25) : null;
+      box.innerHTML = match.state === "Encendido"
+        ? `<span class="pill pill-ok">Responde en panel</span> · <strong>${match.name}</strong> (${match.ip}:${match.props.port}) · ${match.type} ${match.ver} · Ping sim: ${pingMs} ms · <em>Nota: para entrar desde Minecraft real necesitás túnel/DNS externo.</em>`
+        : `<span class="pill pill-err">Apagado</span> · <strong>${match.name}</strong> (${match.ip}) existe, pero está apagado.`;
+    }
+
+    function descargarPuenteLocal() {
+      const srv = getSrv();
+      if (!srv) return log("Creá un servidor primero.");
+      const bat = [
+        "@echo off",
+        `title Puente local - ${srv.name}`,
+        `echo IP registrada en panel: ${srv.ip}`,
+        `echo Conecta tu cliente real de Minecraft a: localhost:${srv.props.port}`,
+        `java -Xmx${srv.ram} -Xms${srv.ram} -jar Server.jar nogui`,
+        "pause"
+      ].join("\r\n") + "\r\n";
+      const blob = new Blob([bat], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `puente_${srv.name.replace(/\s+/g, "_")}.bat`;
+      a.click();
+      log(`Descargado puente local para ${srv.name} (localhost:${srv.props.port}).`);
     }
 
     function enviarComando() {
@@ -770,6 +804,9 @@
       document.getElementById("infoRam").textContent = srv.ram;
       document.getElementById("infoPort").textContent = srv.props.port;
       document.getElementById("infoTps").textContent = on ? srv.tps : "0.0";
+
+      const pingInp = document.getElementById("pingInput");
+      if (pingInp && !pingInp.value) pingInp.value = srv.ip;
 
       document.getElementById("motd").value = srv.props.motd;
       document.getElementById("port").value = srv.props.port;
