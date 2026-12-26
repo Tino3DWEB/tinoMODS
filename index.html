@@ -81,7 +81,7 @@
     <header class="topbar">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <strong id="srvTitle">MINECRAFT HOSTING</strong>
-        <span class="tag tag-err" id="batBadge">iniciar.bat: Falta</span>
+        <span class="tag tag-err" id="jarBadge">Server.jar: Falta</span>
         <span class="tag tag-err" id="srvStateBadge">Estado: Apagado</span>
       </div>
       <div class="row" style="margin:0;">
@@ -92,7 +92,7 @@
 
     <div class="content">
       <div class="stats">
-        <div class="stat"><div class="stat-l">Arranque</div><div class="stat-v" id="stBat">Falta</div></div>
+        <div class="stat"><div class="stat-l">Server.jar</div><div class="stat-v" id="stJar">Falta</div></div>
         <div class="stat"><div class="stat-l">Modo 24/7</div><div class="stat-v" id="st247">OFF</div></div>
         <div class="stat"><div class="stat-l">Plugins / Mods</div><div class="stat-v" id="stAddons">0 / 0</div></div>
         <div class="stat"><div class="stat-l">OPs / Bans</div><div class="stat-v" id="stAdmin">0 / 0</div></div>
@@ -104,8 +104,8 @@
           <h2>Crear Servidor Limpio</h2>
           <p style="color:var(--muted);margin:0 0 14px;">
             Crea la carpeta del servidor con <code>plugins/</code>, <code>mods/</code>, <code>world/</code>, <code>backups/</code>,
-            <code>eula.txt</code>, <code>server.properties</code>, JSONs de administración y un único archivo <code>iniciar.bat</code>
-            corregido (al abrirlo en Windows, verifica Java, descarga el núcleo del servidor automáticamente si falta y prende el server).
+            <code>eula.txt</code>, <code>server.properties</code>, JSONs de administración y <code>iniciar.bat</code>
+            (descarga el núcleo automáticamente desde PaperMC Fill v3 / Mojang como <code>Server.jar</code> y arranca el servidor).
           </p>
           <div class="grid">
             <div><label>Nombre de la carpeta</label><input id="name" value="MiServerMC" /></div>
@@ -114,7 +114,7 @@
             <div><label>RAM</label><select id="ram"><option>2G</option><option selected>4G</option><option>6G</option><option>8G</option></select></div>
           </div>
           <div class="row">
-            <button class="btn btn-green" onclick="crearServidor()">⚡ Crear Carpeta + iniciar.bat</button>
+            <button class="btn btn-green" onclick="crearServidor()">⚡ Crear Carpeta + Server.jar</button>
           </div>
         </div>
       </section>
@@ -124,7 +124,7 @@
         <div class="card">
           <h2>Control del Servidor</h2>
           <p style="color:var(--muted);margin:0 0 10px;">
-            Inicia, reinicia o apaga tu servidor. (Asegúrate de tener la carpeta vinculada con <code>iniciar.bat</code>).
+            Inicia, reinicia o apaga tu servidor. Usa <strong>Reparar iniciar.bat</strong> si ya tenías una carpeta creada.
           </p>
           <div class="row" style="margin-top:0;">
             <button class="btn btn-green" onclick="controlarServidor('iniciar')">▶ Iniciar Servidor</button>
@@ -282,10 +282,10 @@
       }
     }
 
-    async function existeIniciarBat(dir) {
+    async function existeServerJar(dir) {
       if (!dir) return false;
-      try { await dir.getFileHandle("iniciar.bat"); return true; } catch {}
-      try { await dir.getFileHandle("INICIAR.BAT"); return true; } catch {}
+      try { await dir.getFileHandle("Server.jar"); return true; } catch {}
+      try { await dir.getFileHandle("server.jar"); return true; } catch {}
       return false;
     }
 
@@ -293,6 +293,19 @@
       const type = document.getElementById("type").value;
       const ver = document.getElementById("ver").value;
       if (type === "paper") {
+        // Intenta Fill v3 (actual) y cae a v2 si responde
+        try {
+          const r3 = await fetch(`https://fill.papermc.io/v3/projects/paper/versions/${ver}/builds`, {
+            headers: { "User-Agent": "MinecraftHosting/1.0 (local@localhost)" }
+          });
+          if (r3.ok) {
+            const builds = await r3.json();
+            const pick = builds.find(b => b.channel === "STABLE") || builds[0];
+            const url3 = pick?.downloads?.["server:default"]?.url;
+            if (url3) return url3;
+          }
+        } catch {}
+
         const d = await (await fetch(`https://api.papermc.io/v2/projects/paper/versions/${ver}`)).json();
         const b = d.builds[d.builds.length - 1];
         return `https://api.papermc.io/v2/projects/paper/versions/${ver}/builds/${b}/downloads/paper-${ver}-${b}.jar`;
@@ -313,18 +326,39 @@
       try {
         url = await obtenerUrlJar();
       } catch {
-        log("No se pudo obtener la URL en vivo; se usará el enlace de PaperMC.");
+        url = "";
       }
 
-      const downloadLines = url
+      // Script PowerShell embebido en iniciar.bat para resolver PaperMC Fill v3 / v2 o Mojang directo y guardar Server.jar
+      const psResolver = type === "paper"
         ? [
-            `echo Descargando nucleo del servidor ${type} ${ver}...`,
-            `curl -fSL "${url}" -o server.jar`,
-            `if errorlevel 1 powershell -NoProfile -Command "Invoke-WebRequest -Uri '${url}' -OutFile 'server.jar'"`
-          ]
+            "$ua = 'MinecraftHosting/1.0 (local@localhost)'",
+            `$ver = '${ver}'`,
+            "$url = ''",
+            "try {",
+            "  $b = Invoke-RestMethod -Headers @{ 'User-Agent' = $ua } \"https://fill.papermc.io/v3/projects/paper/versions/$ver/builds\"",
+            "  $pick = $b | Where-Object { $_.channel -eq 'STABLE' } | Select-Object -First 1",
+            "  if (-not $pick) { $pick = $b | Select-Object -First 1 }",
+            "  if ($pick -and $pick.downloads.'server:default'.url) { $url = $pick.downloads.'server:default'.url }",
+            "} catch {}",
+            "if (-not $url) {",
+            "  try {",
+            "    $d = Invoke-RestMethod \"https://api.papermc.io/v2/projects/paper/versions/$ver\"",
+            "    $build = $d.builds[-1]",
+            "    $url = \"https://api.papermc.io/v2/projects/paper/versions/$ver/builds/$build/downloads/paper-$ver-$build.jar\"",
+            "  } catch {}",
+            "}",
+            url ? `if (-not $url) { $url = '${url}' }` : "",
+            "if (-not $url) { exit 1 }",
+            "Invoke-WebRequest -Headers @{ 'User-Agent' = $ua } -Uri $url -OutFile 'Server.jar'"
+          ].filter(Boolean).join("; ")
         : [
-            `echo No se obtuvo la URL automatica. Descarga Paper ${ver} en https://papermc.io/downloads y guardalo como server.jar`
-          ];
+            `$ver = '${ver}'`,
+            "$m = Invoke-RestMethod 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'",
+            "$v = $m.versions | Where-Object { $_.id -eq $ver } | Select-Object -First 1",
+            "$vd = Invoke-RestMethod $v.url",
+            "Invoke-WebRequest -Uri $vd.downloads.server.url -OutFile 'Server.jar'"
+          ].join("; ");
 
       const bat = [
         "@echo off",
@@ -337,16 +371,18 @@
         "  pause",
         "  exit /b 1",
         ")",
-        "if exist server.jar goto start_server",
-        ...downloadLines,
-        "if not exist server.jar (",
-        "  echo ERROR: No se pudo descargar server.jar.",
+        "if exist server.jar if not exist Server.jar ren server.jar Server.jar",
+        "if exist Server.jar goto start_server",
+        `echo Descargando Server.jar (${type} ${ver})...`,
+        `powershell -NoProfile -ExecutionPolicy Bypass -Command "${psResolver}"`,
+        "if not exist Server.jar (",
+        "  echo ERROR: No se pudo descargar Server.jar.",
         "  pause",
         "  exit /b 1",
         ")",
         ":start_server",
         `echo Iniciando servidor con ${ram} de RAM...`,
-        `java -Xmx${ram} -Xms${ram} -jar server.jar nogui`,
+        `java -Xmx${ram} -Xms${ram} -jar Server.jar nogui`,
         "echo.",
         "echo El servidor se ha detenido.",
         "pause"
@@ -354,7 +390,7 @@
 
       await writeFile(target, "iniciar.bat", bat);
       await refresh();
-      log("iniciar.bat creado/reparado correctamente. Dale doble clic en tu carpeta para prender el servidor.");
+      log("iniciar.bat actualizado: descargará y ejecutará Server.jar automáticamente.");
     }
 
     async function crearServidor() {
@@ -377,7 +413,7 @@
         document.getElementById("srvTitle").textContent = "MINECRAFT HOSTING — " + srv.name;
         await crearIniciarBat(srv);
         await refresh();
-        log(`Carpeta "${srvName}" lista. Abre iniciar.bat para prender el servidor.`);
+        log(`Carpeta "${srvName}" lista. Abre iniciar.bat para bajar Server.jar y prender el servidor.`);
       } catch {
         log("Creación cancelada.");
       }
@@ -405,8 +441,8 @@
         cycles++;
         if (!root) return log(`24/7 #${cycles}: vincula la carpeta.`);
         await refresh();
-        if (await existeIniciarBat(root)) log(`24/7 #${cycles}: iniciar.bat OK.`);
-        else log(`24/7 #${cycles}: falta iniciar.bat.`);
+        if (await existeServerJar(root)) log(`24/7 #${cycles}: Server.jar OK.`);
+        else log(`24/7 #${cycles}: falta Server.jar (abre iniciar.bat).`);
       }, 15000);
     }
 
@@ -585,10 +621,10 @@
       ops = await readJson(root, "ops.json");
       bans = await readJson(root, "banned-players.json");
       wl = await readJson(root, "whitelist.json");
-      const ok = await existeIniciarBat(root);
-      document.getElementById("stBat").textContent = ok ? "OK" : "Falta";
-      const badge = document.getElementById("batBadge");
-      badge.textContent = ok ? "iniciar.bat: OK" : "iniciar.bat: Falta";
+      const ok = await existeServerJar(root);
+      document.getElementById("stJar").textContent = ok ? "OK" : "Falta";
+      const badge = document.getElementById("jarBadge");
+      badge.textContent = ok ? "Server.jar: OK" : "Server.jar: Falta";
       badge.className = "tag " + (ok ? "tag-ok" : "tag-err");
 
       let p = 0, m = 0;
