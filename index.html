@@ -102,8 +102,8 @@
           <h2>Crear Servidor Limpio</h2>
           <p style="color:var(--muted);margin:0 0 14px;">
             Crea la carpeta del servidor con <code>plugins/</code>, <code>mods/</code>, <code>world/</code>, <code>backups/</code>,
-            <code>eula.txt</code>, <code>server.properties</code>, JSONs de administración e incluye automáticamente <code>instalar_jar.bat</code>
-            y <code>iniciar.bat</code> para bajar e iniciar <code>Server.jar</code> sin bloqueos CORS.
+            <code>eula.txt</code>, <code>server.properties</code>, JSONs de administración, <code>iniciar.bat</code>
+            y descarga <code>Server.jar</code> directamente en la carpeta.
           </p>
           <div class="grid">
             <div><label>Nombre de la carpeta</label><input id="name" value="MiServerMC" /></div>
@@ -241,6 +241,13 @@
       }
     }
 
+    async function existeServerJar(dir) {
+      if (!dir) return false;
+      try { await dir.getFileHandle("Server.jar"); return true; } catch {}
+      try { await dir.getFileHandle("server.jar"); return true; } catch {}
+      return false;
+    }
+
     async function obtenerUrlJar() {
       const type = document.getElementById("type").value;
       const ver = document.getElementById("ver").value;
@@ -255,45 +262,46 @@
       return vd.downloads.server.url;
     }
 
-    function descargarBatFallback(filename, content) {
-      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-    }
-
-    async function generarInstaladorJar(target = root) {
+    async function instalarServerJar(target = root) {
+      if (!target) return log("Vincula la carpeta primero.");
       const ram = document.getElementById("ram").value;
       const type = document.getElementById("type").value;
       const ver = document.getElementById("ver").value;
+
+      const iniciarBat = [
+        "@echo off",
+        "cd /d \"%~dp0\"",
+        `java -Xmx${ram} -Xms${ram} -jar Server.jar nogui`,
+        "pause"
+      ].join("\r\n") + "\r\n";
+      await writeFile(target, "iniciar.bat", iniciarBat);
+
       let url = "";
       try {
         url = await obtenerUrlJar();
+        log(`Descargando Server.jar (${type} ${ver})...`);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const buf = await res.arrayBuffer();
+        await writeFile(target, "Server.jar", buf);
+        log("Server.jar descargado y guardado correctamente en la carpeta.");
+        return;
       } catch {
-        log("No se pudo resolver la URL oficial del jar; se usará el respaldo de PaperMC.");
-      }
-
-      const safeUrl = url || `https://api.papermc.io/v2/projects/paper/versions/${ver}`;
-      const bat = [
-        "@echo off",
-        "cd /d \"%~dp0\"",
-        `echo Descargando Server.jar (${type} ${ver})...`,
-        url
-          ? `curl -fSL "${safeUrl}" -o Server.jar || powershell -NoProfile -Command "Invoke-WebRequest -Uri '${safeUrl}' -OutFile 'Server.jar'"`
-          : `echo Abre ${safeUrl} para obtener la ultima build de Paper y guardarla como Server.jar`,
-        "if not exist Server.jar (echo ERROR: No se descargo Server.jar & pause & exit /b 1)",
-        `(echo @echo off & echo cd /d "%%~dp0" & echo java -Xmx${ram} -Xms${ram} -jar Server.jar nogui & echo pause)> iniciar.bat`,
-        "echo Listo! Ya puedes abrir iniciar.bat",
-        "pause"
-      ].join("\r\n") + "\r\n";
-
-      if (target) {
-        await writeFile(target, "instalar_jar.bat", bat);
-        log("instalar_jar.bat guardado dentro de la carpeta del servidor. Ejecútalo para generar Server.jar.");
-      } else {
-        descargarBatFallback("instalar_jar.bat", bat);
-        log("instalar_jar.bat descargado. Muévelo a tu carpeta del servidor y ejecútalo.");
+        // Fallback sin renombrar el jar: el script descarga directamente Server.jar
+        const safeUrl = url || `https://api.papermc.io/v2/projects/paper/versions/${ver}`;
+        const bat = [
+          "@echo off",
+          "cd /d \"%~dp0\"",
+          `echo Descargando Server.jar (${type} ${ver})...`,
+          url
+            ? `curl -fSL "${safeUrl}" -o Server.jar || powershell -NoProfile -Command "Invoke-WebRequest -Uri '${safeUrl}' -OutFile 'Server.jar'"`
+            : `echo Abre ${safeUrl} y guarda el archivo como Server.jar`,
+          "if not exist Server.jar (echo ERROR: No se pudo descargar Server.jar & pause & exit /b 1)",
+          "echo Listo! Server.jar descargado. Ya puedes abrir iniciar.bat",
+          "pause"
+        ].join("\r\n") + "\r\n";
+        await writeFile(target, "Server.jar.bat", bat);
+        log("El navegador bloqueó la descarga directa. Se creó Server.jar.bat en tu carpeta: ábrelo para bajar Server.jar.");
       }
     }
 
@@ -315,9 +323,9 @@
         currentDir = srv;
         pathStack = [];
         document.getElementById("srvTitle").textContent = "MINECRAFT HOSTING — " + srv.name;
-        await generarInstaladorJar(srv);
+        await instalarServerJar(srv);
         await refresh();
-        log(`Carpeta "${srvName}" creada. Abre instalar_jar.bat dentro de ella para generar Server.jar.`);
+        log(`Carpeta "${srvName}" lista.`);
       } catch {
         log("Creación cancelada.");
       }
@@ -345,8 +353,8 @@
         cycles++;
         if (!root) return log(`24/7 #${cycles}: vincula la carpeta.`);
         await refresh();
-        try { await root.getFileHandle("Server.jar"); log(`24/7 #${cycles}: Server.jar OK.`); }
-        catch { log(`24/7 #${cycles}: falta Server.jar (ejecuta instalar_jar.bat en tu carpeta).`); }
+        if (await existeServerJar(root)) log(`24/7 #${cycles}: Server.jar OK.`);
+        else log(`24/7 #${cycles}: falta Server.jar.`);
       }, 15000);
     }
 
@@ -525,8 +533,7 @@
       ops = await readJson(root, "ops.json");
       bans = await readJson(root, "banned-players.json");
       wl = await readJson(root, "whitelist.json");
-      let ok = false;
-      try { await root.getFileHandle("Server.jar"); ok = true; } catch {}
+      const ok = await existeServerJar(root);
       document.getElementById("stJar").textContent = ok ? "OK" : "Falta";
       const badge = document.getElementById("jarBadge");
       badge.textContent = ok ? "Server.jar: OK" : "Server.jar: Falta";
