@@ -64,6 +64,10 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: .86rem; }
     .breadcrumb { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 1px solid var(--border); padding: 8px 12px; border-radius: 9px; font-family: Consolas, monospace; font-size: .85rem; }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+    .info-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .info-box span { display: block; font-size: .72rem; color: var(--muted); text-transform: uppercase; }
+    .info-box strong { font-size: .95rem; }
   </style>
 </head>
 <body>
@@ -98,48 +102,52 @@
         <div class="stat"><div class="stat-l">OPs / Bans</div><div class="stat-v" id="stAdmin">0 / 0</div></div>
       </div>
 
-      <!-- CREAR SERVIDOR -->
+      <!-- CREAR SERVIDOR (SOLO GENERA .BAT) -->
       <section id="tab-crear" class="section active">
         <div class="card">
-          <h2>Crear Servidor Limpio</h2>
+          <h2>Crear Servidor por .BAT</h2>
           <p style="color:var(--muted);margin:0 0 14px;">
-            Crea la carpeta del servidor con <code>plugins/</code>, <code>mods/</code>, <code>world/</code>, <code>backups/</code>,
-            <code>eula.txt</code>, <code>server.properties</code>, JSONs de administración y <code>iniciar.bat</code>
-            (descarga el núcleo automáticamente desde PaperMC Fill v3 / Mojang como <code>Server.jar</code> y arranca el servidor).
+            No crea carpetas desde el navegador: descarga un <strong>.bat</strong> que, al abrirlo en Windows, crea solo la carpeta
+            en tu Escritorio con <code>plugins/</code>, <code>mods/</code>, <code>world/</code>, <code>backups/</code>,
+            <code>server.properties</code>, <code>eula.txt</code>, <code>Server.jar</code> y <code>iniciar.bat</code>.
           </p>
           <div class="grid">
-            <div><label>Nombre de la carpeta</label><input id="name" value="MiServerMC" /></div>
+            <div><label>Nombre del servidor</label><input id="name" value="MiServerMC" /></div>
             <div><label>Motor</label><select id="type"><option value="paper">Paper (Plugins)</option><option value="vanilla">Vanilla (Oficial)</option></select></div>
             <div><label>Versión</label><select id="ver"><option>1.21.4</option><option>1.21.1</option><option>1.20.4</option></select></div>
             <div><label>RAM</label><select id="ram"><option>2G</option><option selected>4G</option><option>6G</option><option>8G</option></select></div>
           </div>
           <div class="row">
-            <button class="btn btn-green" onclick="crearServidor()">⚡ Crear Carpeta + Server.jar</button>
+            <button class="btn btn-green" onclick="descargarBatCreador()">⬇️ Descargar Crear_Servidor.bat</button>
+            <button class="btn btn-blue" onclick="vincular()">📂 Vincular carpeta ya creada</button>
           </div>
         </div>
       </section>
 
-      <!-- ADMINISTRAR SERVIDOR (CONTROLES + EXPLORADOR DE CARPETAS Y ARCHIVOS) -->
+      <!-- ADMINISTRAR SERVIDOR -->
       <section id="tab-adminsrv" class="section">
         <div class="card">
-          <h2>Control del Servidor</h2>
+          <h2>Control e Información del Servidor</h2>
           <p style="color:var(--muted);margin:0 0 10px;">
-            Inicia, reinicia o apaga tu servidor. Usa <strong>Reparar iniciar.bat</strong> si ya tenías una carpeta creada.
+            Ejecuta el <code>.bat</code> para generar la carpeta en tu Escritorio y luego pulsa <strong>Vincular Carpeta</strong> para ver aquí todas sus carpetas e información.
           </p>
           <div class="row" style="margin-top:0;">
             <button class="btn btn-green" onclick="controlarServidor('iniciar')">▶ Iniciar Servidor</button>
             <button class="btn btn-amber" onclick="controlarServidor('reiniciar')">🔄 Reiniciar Servidor</button>
             <button class="btn btn-red" onclick="controlarServidor('apagar')">⛔ Apagar Servidor</button>
-            <button class="btn btn-blue" onclick="crearIniciarBat(root)">🛠 Reparar iniciar.bat</button>
+            <button class="btn btn-blue" onclick="vincular()">📂 Vincular Carpeta</button>
+          </div>
+          <div class="info-grid" id="serverInfoGrid">
+            <div class="info-box"><span>Carpeta</span><strong id="infoName">Sin vincular</strong></div>
+            <div class="info-box"><span>MOTD</span><strong id="infoMotd">-</strong></div>
+            <div class="info-box"><span>Puerto</span><strong id="infoPort">-</strong></div>
+            <div class="info-box"><span>Online Mode</span><strong id="infoOnline">-</strong></div>
+            <div class="info-box"><span>Carpetas detectadas</span><strong id="infoDirs">0</strong></div>
           </div>
         </div>
 
         <div class="card">
           <h2>Administrar Servidor — Carpetas y Archivos</h2>
-          <p style="color:var(--muted);margin:0 0 12px;">
-            Explora todas las carpetas de tu servidor (<code>plugins</code>, <code>mods</code>, <code>world</code>, <code>backups</code>)
-            y borra cualquier plugin, mod o archivo desde aquí.
-          </p>
           <div class="row" style="margin-top:0;margin-bottom:12px;">
             <div class="breadcrumb" id="explorerPath">Ruta: / (Sin vincular)</div>
             <button class="btn btn-sm" onclick="volverCarpeta()">⬅️ Volver</button>
@@ -147,7 +155,7 @@
             <button class="btn btn-sm btn-green" onclick="irACarpeta('plugins')">📂 Ir a plugins</button>
             <button class="btn btn-sm btn-green" onclick="irACarpeta('mods')">📂 Ir a mods</button>
           </div>
-          <div id="explorerTable">Vincula o crea una carpeta de servidor para ver sus archivos.</div>
+          <div id="explorerTable">Vincula la carpeta creada por tu .bat para ver sus carpetas y archivos.</div>
         </div>
       </section>
 
@@ -185,7 +193,7 @@
       <section id="tab-consola" class="section">
         <div class="card">
           <h2>Consola & Monitor 24/7</h2>
-          <div class="console" id="log">[MINECRAFT HOSTING] Listo.</div>
+          <div class="console" id="log">[MINECRAFT HOSTING] Listo. Descarga el .bat en Crear Servidor para crear tu server solo.</div>
         </div>
       </section>
 
@@ -220,9 +228,7 @@
 
   <script>
     let root = null, currentDir = null, pathStack = [], timer = null, cycles = 0;
-    let ops = [], bans = [], wl = [];
-    let installedIds = new Set();
-    let srvState = "Apagado";
+    let ops = [], bans = [], wl = [], installedIds = new Set();
     const POPULAR = ["luckperms", "viaversion", "worldedit", "vault", "essentials", "sodium", "lithium", "chunky"];
 
     const log = (m) => {
@@ -232,27 +238,114 @@
     };
 
     function setSrvState(state, ok = false) {
-      srvState = state;
       const b = document.getElementById("srvStateBadge");
       b.textContent = "Estado: " + state;
       b.className = "tag " + (ok ? "tag-ok" : "tag-err");
     }
 
+    function descargarBatCreador() {
+      const name = (document.getElementById("name").value || "MiServerMC").trim().replace(/[\\/:*?"<>|]/g, "_");
+      const type = document.getElementById("type").value;
+      const ver = document.getElementById("ver").value;
+      const ram = document.getElementById("ram").value;
+      const motd = document.getElementById("motd").value;
+      const port = document.getElementById("port").value;
+      const online = document.getElementById("online").value;
+      const auto247 = document.getElementById("toggle247").checked;
+
+      const psDownload = type === "paper"
+        ? [
+            "$ua = 'MinecraftHosting/1.0 (local@localhost)'",
+            `$ver = '${ver}'`,
+            "$url = ''",
+            "try {",
+            "  $b = Invoke-RestMethod -Headers @{ 'User-Agent' = $ua } \"https://fill.papermc.io/v3/projects/paper/versions/$ver/builds\"",
+            "  $pick = $b | Where-Object { $_.channel -eq 'STABLE' } | Select-Object -First 1",
+            "  if (-not $pick) { $pick = $b | Select-Object -First 1 }",
+            "  if ($pick -and $pick.downloads.'server:default'.url) { $url = $pick.downloads.'server:default'.url }",
+            "} catch {}",
+            "if (-not $url) {",
+            "  try {",
+            "    $d = Invoke-RestMethod \"https://api.papermc.io/v2/projects/paper/versions/$ver\"",
+            "    $build = $d.builds[-1]",
+            "    $url = \"https://api.papermc.io/v2/projects/paper/versions/$ver/builds/$build/downloads/paper-$ver-$build.jar\"",
+            "  } catch {}",
+            "}",
+            "if (-not $url) { exit 1 }",
+            "Invoke-WebRequest -Headers @{ 'User-Agent' = $ua } -Uri $url -OutFile 'Server.jar'"
+          ].join("; ")
+        : [
+            `$ver = '${ver}'`,
+            "$m = Invoke-RestMethod 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'",
+            "$v = $m.versions | Where-Object { $_.id -eq $ver } | Select-Object -First 1",
+            "$vd = Invoke-RestMethod $v.url",
+            "Invoke-WebRequest -Uri $vd.downloads.server.url -OutFile 'Server.jar'"
+          ].join("; ");
+
+      const iniciarLines = auto247
+        ? [
+            "@echo off",
+            `title ${name} - 24/7`,
+            "cd /d \"%~dp0\"",
+            ":loop",
+            `java -Xmx${ram} -Xms${ram} -jar Server.jar nogui`,
+            "echo Reiniciando en 8 segundos...",
+            "timeout /t 8 /nobreak >nul",
+            "goto loop"
+          ]
+        : [
+            "@echo off",
+            `title ${name}`,
+            "cd /d \"%~dp0\"",
+            `java -Xmx${ram} -Xms${ram} -jar Server.jar nogui`,
+            "pause"
+          ];
+
+      const bat = [
+        "@echo off",
+        `title Creando ${name}`,
+        `set "SRV=%USERPROFILE%\\Desktop\\${name}"`,
+        `mkdir "%SRV%\\plugins" "%SRV%\\mods" "%SRV%\\world" "%SRV%\\backups" 2>nul`,
+        `> "%SRV%\\eula.txt" echo eula=true`,
+        `(`,
+        `  echo motd=${motd}`,
+        `  echo server-port=${port}`,
+        `  echo max-players=20`,
+        `  echo online-mode=${online}`,
+        `)> "%SRV%\\server.properties"`,
+        `for %%F in (ops.json banned-players.json banned-ips.json whitelist.json) do if not exist "%SRV%\\%%F" > "%SRV%\\%%F" echo []`,
+        `cd /d "%SRV%"`,
+        `where java >nul 2>&1`,
+        `if errorlevel 1 (echo Instala Java 21 desde https://adoptium.net/ & pause & exit /b 1)`,
+        `if not exist Server.jar powershell -NoProfile -ExecutionPolicy Bypass -Command "${psDownload}"`,
+        `(`,
+        ...iniciarLines.map(l => `  echo ${l}`),
+        `)> "%SRV%\\iniciar.bat"`,
+        `explorer "%SRV%"`,
+        `echo Servidor creado en %SRV%. Ahora vincula esa carpeta en Administrar Servidor.`,
+        `pause`
+      ].join("\r\n") + "\r\n";
+
+      const blob = new Blob([bat], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Crear_${name}.bat`;
+      a.click();
+      log(`Descargado Crear_${name}.bat. Ábrelo en Windows para crear el servidor solo.`);
+    }
+
     async function controlarServidor(accion) {
-      if (!root) {
-        log("Primero vincula la carpeta del servidor para usar los controles.");
-        return;
-      }
+      if (!root) return log("Vincula primero la carpeta creada por tu .bat.");
       if (accion === "iniciar") {
         setSrvState("Encendido", true);
-        log("Solicitud de INICIO enviada. Ejecuta iniciar.bat en tu carpeta para abrir la consola de Minecraft.");
+        log("INICIAR: abre iniciar.bat dentro de la carpeta vinculada.");
       } else if (accion === "reiniciar") {
         setSrvState("Reiniciando...", true);
-        log("Solicitud de REINICIO enviada. Escribe 'stop' en la consola de Minecraft y vuelve a abrir iniciar.bat.");
+        log("REINICIAR: escribe 'stop' en la consola de Minecraft y vuelve a abrir iniciar.bat.");
         setTimeout(() => setSrvState("Encendido", true), 1500);
-      } else if (accion === "apagar") {
+      } else {
         setSrvState("Apagado", false);
-        log("Solicitud de APAGADO enviada. Escribe 'stop' en la ventana negra del servidor para cerrarlo guardando el mundo.");
+        log("APAGAR: escribe 'stop' en la consola de Minecraft para guardar el mundo.");
       }
     }
 
@@ -282,141 +375,25 @@
       }
     }
 
+    async function leerProperties(dir) {
+      const info = { motd: "-", port: "-", online: "-" };
+      try {
+        const fh = await dir.getFileHandle("server.properties");
+        const txt = await (await fh.getFile()).text();
+        for (const line of txt.split(/\r?\n/)) {
+          if (line.startsWith("motd=")) info.motd = line.slice(5);
+          if (line.startsWith("server-port=")) info.port = line.slice(12);
+          if (line.startsWith("online-mode=")) info.online = line.slice(12);
+        }
+      } catch {}
+      return info;
+    }
+
     async function existeServerJar(dir) {
       if (!dir) return false;
       try { await dir.getFileHandle("Server.jar"); return true; } catch {}
       try { await dir.getFileHandle("server.jar"); return true; } catch {}
       return false;
-    }
-
-    async function obtenerUrlJar() {
-      const type = document.getElementById("type").value;
-      const ver = document.getElementById("ver").value;
-      if (type === "paper") {
-        // Intenta Fill v3 (actual) y cae a v2 si responde
-        try {
-          const r3 = await fetch(`https://fill.papermc.io/v3/projects/paper/versions/${ver}/builds`, {
-            headers: { "User-Agent": "MinecraftHosting/1.0 (local@localhost)" }
-          });
-          if (r3.ok) {
-            const builds = await r3.json();
-            const pick = builds.find(b => b.channel === "STABLE") || builds[0];
-            const url3 = pick?.downloads?.["server:default"]?.url;
-            if (url3) return url3;
-          }
-        } catch {}
-
-        const d = await (await fetch(`https://api.papermc.io/v2/projects/paper/versions/${ver}`)).json();
-        const b = d.builds[d.builds.length - 1];
-        return `https://api.papermc.io/v2/projects/paper/versions/${ver}/builds/${b}/downloads/paper-${ver}-${b}.jar`;
-      }
-      const m = await (await fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")).json();
-      const v = m.versions.find(x => x.id === ver);
-      const vd = await (await fetch(v.url)).json();
-      return vd.downloads.server.url;
-    }
-
-    async function crearIniciarBat(target = root) {
-      if (!target) return log("Vincula la carpeta primero.");
-      const ram = document.getElementById("ram").value;
-      const type = document.getElementById("type").value;
-      const ver = document.getElementById("ver").value;
-
-      let url = "";
-      try {
-        url = await obtenerUrlJar();
-      } catch {
-        url = "";
-      }
-
-      // Script PowerShell embebido en iniciar.bat para resolver PaperMC Fill v3 / v2 o Mojang directo y guardar Server.jar
-      const psResolver = type === "paper"
-        ? [
-            "$ua = 'MinecraftHosting/1.0 (local@localhost)'",
-            `$ver = '${ver}'`,
-            "$url = ''",
-            "try {",
-            "  $b = Invoke-RestMethod -Headers @{ 'User-Agent' = $ua } \"https://fill.papermc.io/v3/projects/paper/versions/$ver/builds\"",
-            "  $pick = $b | Where-Object { $_.channel -eq 'STABLE' } | Select-Object -First 1",
-            "  if (-not $pick) { $pick = $b | Select-Object -First 1 }",
-            "  if ($pick -and $pick.downloads.'server:default'.url) { $url = $pick.downloads.'server:default'.url }",
-            "} catch {}",
-            "if (-not $url) {",
-            "  try {",
-            "    $d = Invoke-RestMethod \"https://api.papermc.io/v2/projects/paper/versions/$ver\"",
-            "    $build = $d.builds[-1]",
-            "    $url = \"https://api.papermc.io/v2/projects/paper/versions/$ver/builds/$build/downloads/paper-$ver-$build.jar\"",
-            "  } catch {}",
-            "}",
-            url ? `if (-not $url) { $url = '${url}' }` : "",
-            "if (-not $url) { exit 1 }",
-            "Invoke-WebRequest -Headers @{ 'User-Agent' = $ua } -Uri $url -OutFile 'Server.jar'"
-          ].filter(Boolean).join("; ")
-        : [
-            `$ver = '${ver}'`,
-            "$m = Invoke-RestMethod 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'",
-            "$v = $m.versions | Where-Object { $_.id -eq $ver } | Select-Object -First 1",
-            "$vd = Invoke-RestMethod $v.url",
-            "Invoke-WebRequest -Uri $vd.downloads.server.url -OutFile 'Server.jar'"
-          ].join("; ");
-
-      const bat = [
-        "@echo off",
-        "title MINECRAFT HOSTING",
-        "cd /d \"%~dp0\"",
-        "where java >nul 2>&1",
-        "if errorlevel 1 (",
-        "  echo ERROR: Java no esta instalado o no esta en el PATH.",
-        "  echo Instala Java 21 desde https://adoptium.net/ y vuelve a abrir iniciar.bat.",
-        "  pause",
-        "  exit /b 1",
-        ")",
-        "if exist server.jar if not exist Server.jar ren server.jar Server.jar",
-        "if exist Server.jar goto start_server",
-        `echo Descargando Server.jar (${type} ${ver})...`,
-        `powershell -NoProfile -ExecutionPolicy Bypass -Command "${psResolver}"`,
-        "if not exist Server.jar (",
-        "  echo ERROR: No se pudo descargar Server.jar.",
-        "  pause",
-        "  exit /b 1",
-        ")",
-        ":start_server",
-        `echo Iniciando servidor con ${ram} de RAM...`,
-        `java -Xmx${ram} -Xms${ram} -jar Server.jar nogui`,
-        "echo.",
-        "echo El servidor se ha detenido.",
-        "pause"
-      ].join("\r\n") + "\r\n";
-
-      await writeFile(target, "iniciar.bat", bat);
-      await refresh();
-      log("iniciar.bat actualizado: descargará y ejecutará Server.jar automáticamente.");
-    }
-
-    async function crearServidor() {
-      if (!window.showDirectoryPicker) return log("Usa Chrome o Edge.");
-      try {
-        const parent = await window.showDirectoryPicker({ mode: "readwrite" });
-        const srvName = document.getElementById("name").value.trim() || "MiServerMC";
-        const srv = await parent.getDirectoryHandle(srvName, { create: true });
-        for (const d of ["plugins", "mods", "world", "backups"]) await srv.getDirectoryHandle(d, { create: true });
-        await writeFile(srv, "eula.txt", "eula=true\n");
-        await writeFile(
-          srv,
-          "server.properties",
-          `motd=${document.getElementById("motd").value}\nserver-port=${document.getElementById("port").value}\nonline-mode=${document.getElementById("online").value}\n`
-        );
-        for (const j of ["ops.json", "banned-players.json", "banned-ips.json", "whitelist.json"]) await writeFile(srv, j, "[]");
-        root = srv;
-        currentDir = srv;
-        pathStack = [];
-        document.getElementById("srvTitle").textContent = "MINECRAFT HOSTING — " + srv.name;
-        await crearIniciarBat(srv);
-        await refresh();
-        log(`Carpeta "${srvName}" lista. Abre iniciar.bat para bajar Server.jar y prender el servidor.`);
-      } catch {
-        log("Creación cancelada.");
-      }
     }
 
     async function vincular() {
@@ -442,7 +419,7 @@
         if (!root) return log(`24/7 #${cycles}: vincula la carpeta.`);
         await refresh();
         if (await existeServerJar(root)) log(`24/7 #${cycles}: Server.jar OK.`);
-        else log(`24/7 #${cycles}: falta Server.jar (abre iniciar.bat).`);
+        else log(`24/7 #${cycles}: falta Server.jar.`);
       }, 15000);
     }
 
@@ -467,12 +444,7 @@
               </div>
               <small>${(h.description || "").slice(0, 95)}</small>
               <div class="row" style="margin-top:auto;">
-                <button
-                  id="btn-${h.project_id}"
-                  class="btn btn-sm ${isDone ? "btn-downloaded" : "btn-green"}"
-                  ${isDone ? "disabled" : ""}
-                  onclick="instalarModrinth('${h.project_id}', '${h.slug}', '${h.project_type}')"
-                >${isDone ? "Descargado" : "Instalar"}</button>
+                <button id="btn-${h.project_id}" class="btn btn-sm ${isDone ? "btn-downloaded" : "btn-green"}" ${isDone ? "disabled" : ""} onclick="instalarModrinth('${h.project_id}', '${h.slug}', '${h.project_type}')">${isDone ? "Descargado" : "Instalar"}</button>
                 <a class="btn btn-sm" target="_blank" href="https://modrinth.com/${h.project_type}/${h.slug}">Ver</a>
               </div>
             </div>
@@ -486,31 +458,23 @@
     async function instalarModrinth(projectId, slug, projectType) {
       if (!root) return log("Vincula la carpeta del servidor antes de instalar.");
       const btn = document.getElementById("btn-" + projectId);
-      const selectedDest = document.getElementById("destAddon").value;
-      const folder = projectType === "plugin" ? "plugins" : selectedDest;
+      const folder = projectType === "plugin" ? "plugins" : document.getElementById("destAddon").value;
       if (btn) { btn.textContent = "Descargando..."; btn.disabled = true; }
       try {
         const vers = await (await fetch(`https://api.modrinth.com/v2/project/${projectId}/version`)).json();
         const ver = vers.find(v => v.files && v.files.some(f => f.filename.endsWith(".jar")));
         const file = ver?.files?.find(f => f.filename.endsWith(".jar"));
-        if (!file) {
-          if (btn) { btn.textContent = "Instalar"; btn.disabled = false; }
-          return log(`${slug} no tiene .jar directo en Modrinth.`);
-        }
+        if (!file) { if (btn) { btn.textContent = "Instalar"; btn.disabled = false; } return log(`${slug} sin .jar directo.`); }
         const buf = await (await fetch(file.url)).arrayBuffer();
         const dir = await root.getDirectoryHandle(folder, { create: true });
         await writeFile(dir, file.filename, buf);
         installedIds.add(projectId);
-        if (btn) {
-          btn.textContent = "Descargado";
-          btn.className = "btn btn-sm btn-downloaded";
-          btn.disabled = true;
-        }
+        if (btn) { btn.textContent = "Descargado"; btn.className = "btn btn-sm btn-downloaded"; btn.disabled = true; }
         await refresh();
         log(`Descargado en /${folder}: ${file.filename}`);
       } catch {
         if (btn) { btn.textContent = "Instalar"; btn.disabled = false; }
-        log(`No se pudo descargar ${slug} directo (prueba subirlo manual).`);
+        log(`No se pudo descargar ${slug} directo.`);
       }
     }
 
@@ -530,19 +494,14 @@
       const crumb = document.getElementById("explorerPath");
       if (!root || !currentDir) {
         crumb.textContent = "Ruta: / (Sin vincular)";
-        container.innerHTML = "Vincula o crea una carpeta de servidor para ver sus archivos.";
+        container.innerHTML = "Vincula la carpeta creada por tu .bat para ver sus carpetas y archivos.";
         return;
       }
       crumb.textContent = "Ruta: /" + pathStack.map(p => p.name).join("/");
       const items = [];
-      for await (const entry of currentDir.values()) {
-        items.push({ name: entry.name, kind: entry.kind, handle: entry });
-      }
+      for await (const entry of currentDir.values()) items.push({ name: entry.name, kind: entry.kind });
       items.sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "directory" ? -1 : 1));
-      if (!items.length) {
-        container.innerHTML = "<div style='color:var(--muted);padding:8px 0;'>Esta carpeta está vacía.</div>";
-        return;
-      }
+      if (!items.length) return (container.innerHTML = "<div style='color:var(--muted);'>Carpeta vacía.</div>");
       container.innerHTML = `
         <table>
           <thead><tr><th>Nombre</th><th>Tipo</th><th>Acciones</th></tr></thead>
@@ -552,9 +511,7 @@
                 <td>${i.kind === "directory" ? "📁" : "📄"} <strong>${i.name}</strong></td>
                 <td><span class="tag">${i.kind === "directory" ? "Carpeta" : "Archivo"}</span></td>
                 <td>
-                  ${i.kind === "directory"
-                    ? `<button class="btn btn-sm btn-blue" onclick="entrarCarpeta('${i.name.replace(/'/g, "\\'")}')">Abrir</button>`
-                    : ``}
+                  ${i.kind === "directory" ? `<button class="btn btn-sm btn-blue" onclick="entrarCarpeta('${i.name.replace(/'/g, "\\'")}')">Abrir</button>` : ""}
                   <button class="btn btn-sm btn-red" onclick="borrarEntrada('${i.name.replace(/'/g, "\\'")}', '${i.kind}')">Eliminar</button>
                 </td>
               </tr>
@@ -565,7 +522,6 @@
     }
 
     async function entrarCarpeta(name) {
-      if (!currentDir) return;
       const next = await currentDir.getDirectoryHandle(name);
       pathStack.push({ name, handle: currentDir });
       currentDir = next;
@@ -582,13 +538,11 @@
 
     async function volverCarpeta() {
       if (!pathStack.length) return;
-      const prev = pathStack.pop();
-      currentDir = prev.handle;
+      currentDir = pathStack.pop().handle;
       await listarExplorador();
     }
 
     async function borrarEntrada(name, kind) {
-      if (!currentDir) return;
       await currentDir.removeEntry(name, { recursive: kind === "directory" });
       log(`Eliminado: ${name}`);
       await listarExplorador();
@@ -608,11 +562,7 @@
 
     async function guardarProps() {
       if (!root) return log("Vincula la carpeta primero.");
-      await writeFile(
-        root,
-        "server.properties",
-        `motd=${document.getElementById("motd").value}\nserver-port=${document.getElementById("port").value}\nonline-mode=${document.getElementById("online").value}\n`
-      );
+      await writeFile(root, "server.properties", `motd=${document.getElementById("motd").value}\nserver-port=${document.getElementById("port").value}\nonline-mode=${document.getElementById("online").value}\n`);
       log("server.properties guardado.");
     }
 
@@ -627,7 +577,8 @@
       badge.textContent = ok ? "Server.jar: OK" : "Server.jar: Falta";
       badge.className = "tag " + (ok ? "tag-ok" : "tag-err");
 
-      let p = 0, m = 0;
+      let p = 0, m = 0, dirs = 0;
+      for await (const e of root.values()) if (e.kind === "directory") dirs++;
       for (const f of ["plugins", "mods"]) {
         try {
           const d = await root.getDirectoryHandle(f);
@@ -637,6 +588,14 @@
       document.getElementById("stAddons").textContent = `${p} / ${m}`;
       document.getElementById("stAdmin").textContent = `${ops.length} / ${bans.length}`;
       document.getElementById("adminSummary").textContent = `OPs: ${ops.map(x=>x.name).join(", ") || "ninguno"} | Bans: ${bans.map(x=>x.name).join(", ") || "ninguno"} | WL: ${wl.map(x=>x.name).join(", ") || "ninguno"}`;
+
+      const props = await leerProperties(root);
+      document.getElementById("infoName").textContent = root.name;
+      document.getElementById("infoMotd").textContent = props.motd;
+      document.getElementById("infoPort").textContent = props.port;
+      document.getElementById("infoOnline").textContent = props.online;
+      document.getElementById("infoDirs").textContent = String(dirs);
+
       if (document.getElementById("tab-adminsrv").classList.contains("active")) await listarExplorador();
     }
 
