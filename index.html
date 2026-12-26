@@ -3,156 +3,376 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MC Host Manager</title>
+  <title>AetherHost — Panel de Servidor Minecraft</title>
   <style>
     :root {
-      --bg: #0d1117;
-      --panel: #161b22;
-      --border: #30363d;
+      --bg: #0b0e14;
+      --sidebar: #111622;
+      --panel: #151b2a;
+      --panel-2: #1b2336;
+      --border: #253047;
       --text: #e6edf3;
-      --muted: #8b949e;
-      --green: #238636;
-      --green-h: #2ea043;
-      --blue: #1f6feb;
-      --red: #da3633;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-h: #2563eb;
+      --green: #10b981;
+      --green-h: #059669;
+      --red: #ef4444;
+      --yellow: #f59e0b;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
-    .app { max-width: 860px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 1.7rem; }
-    .sub { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.15rem; padding: 6px 8px 18px;
+      border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 3px;
+      background: linear-gradient(135deg, var(--green), var(--accent));
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    }
+    .nav-btn {
+      width: 100%; text-align: left; background: transparent; border: none;
+      color: var(--muted); padding: 10px 12px; border-radius: 8px;
+      cursor: pointer; font-size: 0.92rem; font-weight: 600;
+      display: flex; align-items: center; gap: 10px; margin-bottom: 4px;
+      transition: 0.15s;
+    }
+    .nav-btn:hover { background: var(--panel-2); color: var(--text); }
+    .nav-btn.active { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .sidebar-foot {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
+      font-size: 0.8rem; color: var(--muted);
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: rgba(239, 68, 68, 0.15); color: #fca5a5;
+    }
+    .status-pill.linked { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 62px; background: var(--sidebar); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+    }
+    .srv-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+
+    .content { padding: 22px 24px; max-width: 1060px; width: 100%; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Cards & Grids */
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-value { font-size: 1.25rem; font-weight: 700; margin-top: 6px; }
+
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 16px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 20px; margin-bottom: 18px;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; padding: 9px 10px; border-radius: 6px;
-      border: 1px solid var(--border); background: #0d1117; color: var(--text);
+    .card h2 { margin: 0 0 6px; font-size: 1.1rem; }
+    .card p.desc { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
     }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-    button {
-      padding: 10px 16px; border: none; border-radius: 6px;
-      color: #fff; font-weight: 600; cursor: pointer;
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.92rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 16px; border-radius: 8px; border: 1px solid transparent;
+      font-weight: 600; font-size: 0.88rem; cursor: pointer; color: #fff;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
     }
     .btn-green { background: var(--green); }
     .btn-green:hover { background: var(--green-h); }
-    .btn-blue { background: var(--blue); }
-    .btn-gray { background: #30363d; }
+    .btn-blue { background: var(--accent); }
+    .btn-blue:hover { background: var(--accent-h); }
+    .btn-dark { background: var(--panel-2); border-color: var(--border); color: var(--text); }
+    .btn-dark:hover { background: #24304a; }
+    .btn-red { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+    /* Console */
     .console {
-      background: #010409; border: 1px solid var(--border); border-radius: 8px;
-      padding: 12px; font-family: Consolas, monospace; font-size: 0.85rem;
-      min-height: 150px; max-height: 260px; overflow-y: auto; white-space: pre-wrap;
-      color: #7ee787;
+      background: #05070b; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; font-family: Consolas, "Courier New", monospace; font-size: 0.84rem;
+      min-height: 220px; max-height: 360px; overflow-y: auto; white-space: pre-wrap;
+      line-height: 1.5; color: #94a3b8;
     }
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 999px;
-      font-size: 0.75rem; background: #21262d; color: var(--muted); margin-left: 8px;
+    .console .ok { color: #34d399; }
+    .console .info { color: #60a5fa; }
+    .console .warn { color: #fbbf24; }
+
+    /* File Table */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .empty { color: var(--muted); font-size: 0.88rem; padding: 14px 0; }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem;
+      background: var(--panel-2); color: #93c5fd; border: 1px solid var(--border);
     }
-    .addon-list { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
-    .addon-list div { padding: 4px 0; border-bottom: 1px solid #21262d; }
+
+    @media (max-width: 780px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <h1>MC Host Manager <span class="badge" id="folderStatus">Sin carpeta vinculada</span></h1>
-    <p class="sub">Crea la carpeta limpia de tu servidor en el Escritorio y gestiona su configuración, plugins y mods desde aquí.</p>
-
-    <!-- CREAR SERVIDOR -->
-    <div class="card">
-      <div class="grid">
-        <div>
-          <label>Nombre del servidor</label>
-          <input id="srvName" value="MiServerMC" placeholder="ej. CloverSMP" />
-        </div>
-        <div>
-          <label>Motor</label>
-          <select id="srvType">
-            <option value="paper">Paper (Plugins)</option>
-            <option value="vanilla">Vanilla (Oficial)</option>
-          </select>
-        </div>
-        <div>
-          <label>Versión</label>
-          <select id="srvVersion">
-            <option value="1.21.4">1.21.4</option>
-            <option value="1.21.1">1.21.1</option>
-            <option value="1.20.4">1.20.4</option>
-          </select>
-        </div>
-        <div>
-          <label>RAM asignada</label>
-          <select id="srvRam">
-            <option value="2G">2 GB</option>
-            <option value="4G" selected>4 GB</option>
-            <option value="6G">6 GB</option>
-            <option value="8G">8 GB</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row">
-        <button class="btn-green" onclick="descargarCreador()">Crear Servidor (en el Escritorio)</button>
-        <button class="btn-blue" onclick="vincularCarpeta()">Abrir / Vincular carpeta del servidor</button>
-      </div>
+  <!-- Barra Lateral -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <span>AetherHost</span>
     </div>
 
-    <!-- GESTIONAR CARPETA VINCULADA -->
-    <div class="card">
-      <div class="grid">
-        <div>
-          <label>MOTD (descripción)</label>
-          <input id="propMotd" value="Mi Servidor creado con MC Host" />
-        </div>
-        <div>
-          <label>Puerto</label>
-          <input id="propPort" value="25565" />
-        </div>
-        <div>
-          <label>Máx. jugadores</label>
-          <input id="propMax" value="20" />
-        </div>
-        <div>
-          <label>Modo online (solo premium)</label>
-          <select id="propOnline">
-            <option value="false">false (No premium)</option>
-            <option value="true">true (Premium)</option>
-          </select>
-        </div>
-      </div>
+    <button class="nav-btn active" onclick="showTab('crear', this)">➕ Crear Servidor</button>
+    <button class="nav-btn" onclick="showTab('consola', this)">⌨️ Consola</button>
+    <button class="nav-btn" onclick="showTab('plugins', this)">🧩 Plugins / Mods</button>
+    <button class="nav-btn" onclick="showTab('config', this)">⚙️ server.properties</button>
 
-      <div class="row">
-        <button class="btn-blue" onclick="guardarProperties()">Guardar server.properties</button>
-        <button class="btn-gray" onclick="agregarJar('plugins')">+ Agregar Plugin (.jar)</button>
-        <button class="btn-gray" onclick="agregarJar('mods')">+ Agregar Mod (.jar)</button>
-        <button class="btn-gray" onclick="listarContenido()">Actualizar lista</button>
+    <div class="sidebar-foot">
+      <div style="margin-bottom: 8px;">Carpeta local:</div>
+      <div class="status-pill" id="sideStatus">
+        <span class="status-dot"></span>
+        <span id="sideStatusText">Sin vincular</span>
       </div>
-      <div class="addon-list" id="addonList">Vincula la carpeta de tu servidor para ver y editar sus archivos aquí.</div>
     </div>
+  </aside>
 
-    <!-- CONSOLA / LOG -->
-    <div class="card">
-      <label>Registro de acciones</label>
-      <div class="console" id="console">[Listo] Pulsa "Crear Servidor" para generar la carpeta limpia en tu Escritorio.
-[Nota] Una vez creada, usa "Abrir / Vincular carpeta del servidor" para editar server.properties y subir plugins o mods desde esta página.</div>
+  <!-- Contenido Principal -->
+  <div class="main">
+    <header class="topbar">
+      <div class="srv-title">
+        <span id="headerSrvName">Nuevo Servidor</span>
+        <span class="tag" id="headerEngine">Paper 1.21.4</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-dark" onclick="vincularCarpeta()">📂 Vincular Carpeta</button>
+        <button class="btn btn-green" onclick="showTabByName('crear')">+ Crear Servidor</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Métricas -->
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Motor / Versión</div>
+          <div class="stat-value" id="statEngine">Paper 1.21.4</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">RAM Asignada</div>
+          <div class="stat-value" id="statRam">4 GB</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Plugins instalados</div>
+          <div class="stat-value" id="statPlugins">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Mods instalados</div>
+          <div class="stat-value" id="statMods">0</div>
+        </div>
+      </div>
+
+      <!-- TAB: CREAR SERVIDOR -->
+      <section id="tab-crear" class="section active">
+        <div class="card">
+          <h2>Crear Servidor Limpio en el Escritorio</h2>
+          <p class="desc">
+            Genera una carpeta funcional en tu <strong>Escritorio</strong> con <code>server.jar</code>,
+            <code>eula.txt</code> aceptado, <code>server.properties</code>, <code>iniciar.bat</code>
+            y las carpetas <code>plugins/</code>, <code>mods/</code> y <code>world/</code> totalmente vacías.
+          </p>
+
+          <div class="form-grid">
+            <div>
+              <label>Nombre de la carpeta</label>
+              <input id="srvName" value="MiServerMC" oninput="syncPreview()" />
+            </div>
+            <div>
+              <label>Software</label>
+              <select id="srvType" onchange="syncPreview()">
+                <option value="paper">Paper (Plugins)</option>
+                <option value="vanilla">Vanilla (Oficial)</option>
+              </select>
+            </div>
+            <div>
+              <label>Versión de Minecraft</label>
+              <select id="srvVersion" onchange="syncPreview()">
+                <option value="1.21.4">1.21.4</option>
+                <option value="1.21.1">1.21.1</option>
+                <option value="1.20.4">1.20.4</option>
+              </select>
+            </div>
+            <div>
+              <label>Memoria RAM</label>
+              <select id="srvRam" onchange="syncPreview()">
+                <option value="2G">2 GB</option>
+                <option value="4G" selected>4 GB</option>
+                <option value="6G">6 GB</option>
+                <option value="8G">8 GB</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <button class="btn btn-green" onclick="crearServidorBat()">🚀 Crear Servidor</button>
+            <button class="btn btn-dark" onclick="vincularCarpeta()">📂 Ya tengo la carpeta, vincularla</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CONSOLA -->
+      <section id="tab-consola" class="section">
+        <div class="card">
+          <h2>Consola y Registro</h2>
+          <p class="desc">Registro de acciones realizadas desde este panel. Para encender el servidor en Windows, abre <code>iniciar.bat</code> dentro de tu carpeta.</p>
+          <div class="console" id="console">[AetherHost] Panel listo.
+[Info] Pulsa "Crear Servidor" para generar tu carpeta limpia en el Escritorio.</div>
+          <div class="row">
+            <button class="btn btn-dark" onclick="limpiarConsola()">Limpiar registro</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: PLUGINS / MODS -->
+      <section id="tab-plugins" class="section">
+        <div class="card">
+          <h2>Gestor de Plugins y Mods</h2>
+          <p class="desc">Vincula la carpeta de tu servidor del Escritorio para subir o eliminar archivos <code>.jar</code> directamente desde aquí.</p>
+          <div class="row" style="margin-top: 0; margin-bottom: 14px;">
+            <button class="btn btn-blue" onclick="agregarJar('plugins')">+ Subir Plugin (.jar)</button>
+            <button class="btn btn-blue" onclick="agregarJar('mods')">+ Subir Mod (.jar)</button>
+            <button class="btn btn-dark" onclick="listarArchivos()">↻ Actualizar lista</button>
+          </div>
+          <div id="filesContainer">
+            <div class="empty">Aún no hay ninguna carpeta vinculada. Pulsa <strong>Vincular Carpeta</strong> arriba.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CONFIG -->
+      <section id="tab-config" class="section">
+        <div class="card">
+          <h2>Configuración (server.properties)</h2>
+          <p class="desc">Edita y guarda los ajustes principales directamente en el archivo <code>server.properties</code> de tu carpeta.</p>
+          <div class="form-grid">
+            <div>
+              <label>MOTD (Descripción)</label>
+              <input id="propMotd" value="Un servidor limpio creado con AetherHost" />
+            </div>
+            <div>
+              <label>Puerto</label>
+              <input id="propPort" value="25565" />
+            </div>
+            <div>
+              <label>Máximo de jugadores</label>
+              <input id="propMax" value="20" />
+            </div>
+            <div>
+              <label>Online Mode (Premium)</label>
+              <select id="propOnline">
+                <option value="false">false (No premium)</option>
+                <option value="true">true (Solo premium)</option>
+              </select>
+            </div>
+            <div>
+              <label>Dificultad</label>
+              <select id="propDiff">
+                <option value="easy">easy</option>
+                <option value="normal" selected>normal</option>
+                <option value="hard">hard</option>
+              </select>
+            </div>
+            <div>
+              <label>PvP</label>
+              <select id="propPvp">
+                <option value="true" selected>true</option>
+                <option value="false">false</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn btn-green" onclick="guardarProperties()">💾 Guardar en server.properties</button>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 
   <script>
     let dirHandle = null;
 
-    function log(msg) {
+    function showTab(name, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function showTabByName(name) {
+      const btn = [...document.querySelectorAll(".nav-btn")].find(b => b.getAttribute("onclick").includes(`'${name}'`));
+      showTab(name, btn);
+    }
+
+    function log(msg, type = "") {
       const c = document.getElementById("console");
-      c.textContent += "\n" + msg;
+      const span = document.createElement("span");
+      span.className = type;
+      span.textContent = "\n" + msg;
+      c.appendChild(span);
       c.scrollTop = c.scrollHeight;
     }
 
-    // Genera un script .bat que crea la carpeta en el Escritorio de Windows sin plugins ni mods
-    async function descargarCreador() {
+    function limpiarConsola() {
+      document.getElementById("console").textContent = "[AetherHost] Registro limpiado.";
+    }
+
+    function syncPreview() {
+      const name = document.getElementById("srvName").value.trim() || "Nuevo Servidor";
+      const type = document.getElementById("srvType").value === "paper" ? "Paper" : "Vanilla";
+      const ver = document.getElementById("srvVersion").value;
+      const ram = document.getElementById("srvRam").value;
+      document.getElementById("headerSrvName").textContent = name;
+      document.getElementById("headerEngine").textContent = `${type} ${ver}`;
+      document.getElementById("statEngine").textContent = `${type} ${ver}`;
+      document.getElementById("statRam").textContent = ram.replace("G", " GB");
+    }
+
+    async function crearServidorBat() {
       const name = (document.getElementById("srvName").value || "MiServerMC").trim();
       const type = document.getElementById("srvType").value;
       const version = document.getElementById("srvVersion").value;
@@ -161,36 +381,41 @@
       const port = document.getElementById("propPort").value;
       const maxp = document.getElementById("propMax").value;
       const online = document.getElementById("propOnline").value;
+      const diff = document.getElementById("propDiff").value;
+      const pvp = document.getElementById("propPvp").value;
+
+      showTabByName("consola");
+      log(`[Info] Preparando servidor limpio "${name}" (${type} ${version}, ${ram})...`, "info");
 
       let downloadCmd = "";
       if (type === "paper") {
-        log("[*] Buscando última build de Paper " + version + "...");
         try {
           const res = await fetch(`https://api.papermc.io/v2/projects/paper/versions/${version}`);
           const data = await res.json();
           const build = data.builds[data.builds.length - 1];
           const url = `https://api.papermc.io/v2/projects/paper/versions/${version}/builds/${build}/downloads/paper-${version}-${build}.jar`;
           downloadCmd = `powershell -Command "Invoke-WebRequest -Uri '${url}' -OutFile '%SRV%\\server.jar'"`;
-        } catch (e) {
-          log("[!] No se pudo obtener Paper automáticamente. El .bat creará la carpeta lista para que pongas tu server.jar.");
-          downloadCmd = `echo Coloca tu server.jar en esta carpeta.`;
+          log(`[OK] Build oficial de Paper #${build} encontrada.`, "ok");
+        } catch {
+          log("[Warn] No se pudo consultar la API de Paper; el instalador dejará la carpeta lista para tu server.jar.", "warn");
+          downloadCmd = `echo Coloca tu archivo server.jar en esta carpeta.`;
         }
       } else {
-        log("[*] Buscando Vanilla " + version + " en Mojang...");
         try {
           const m = await (await fetch("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")).json();
           const v = m.versions.find(x => x.id === version);
           const vData = await (await fetch(v.url)).json();
           const url = vData.downloads.server.url;
           downloadCmd = `powershell -Command "Invoke-WebRequest -Uri '${url}' -OutFile '%SRV%\\server.jar'"`;
-        } catch (e) {
-          log("[!] No se pudo obtener la URL de Vanilla.");
-          downloadCmd = `echo Coloca tu server.jar en esta carpeta.`;
+          log(`[OK] Descarga oficial de Mojang (${version}) lista.`, "ok");
+        } catch {
+          log("[Warn] No se pudo consultar la API de Mojang.", "warn");
+          downloadCmd = `echo Coloca tu archivo server.jar en esta carpeta.`;
         }
       }
 
       const bat = `@echo off
-title Creando servidor ${name}
+title AetherHost - Creando ${name}
 set "SRV=%USERPROFILE%\\Desktop\\${name}"
 mkdir "%SRV%" 2>nul
 mkdir "%SRV%\\plugins" 2>nul
@@ -203,6 +428,8 @@ echo motd=${motd}
 echo server-port=${port}
 echo max-players=${maxp}
 echo online-mode=${online}
+echo difficulty=${diff}
+echo pvp=${pvp}
 ) > "%SRV%\\server.properties"
 
 (
@@ -212,9 +439,9 @@ echo java -Xmx${ram} -Xms${ram} -jar server.jar nogui
 echo pause
 ) > "%SRV%\\iniciar.bat"
 
-echo [*] Descargando server.jar...
+echo [*] Descargando server.jar limpio (sin plugins ni mods)...
 ${downloadCmd}
-echo [OK] Servidor creado en: %SRV%
+echo [OK] Servidor "${name}" creado en el Escritorio.
 explorer "%SRV%"
 pause
 `;
@@ -224,73 +451,114 @@ pause
       a.href = URL.createObjectURL(blob);
       a.download = `Crear_${name}.bat`;
       a.click();
-      log(`[+] Descargado Crear_${name}.bat — Ábrelo para crear la carpeta "${name}" en tu Escritorio (sin plugins ni mods).`);
+      log(`[OK] Descargado Crear_${name}.bat. Ábrelo para crear la carpeta "${name}" en tu Escritorio.`, "ok");
     }
 
-    // Vincula la carpeta del Escritorio directamente al index.html
     async function vincularCarpeta() {
       if (!window.showDirectoryPicker) {
-        log("[!] Usa Chrome o Edge para vincular y editar carpetas locales.");
+        log("[Warn] Usa Google Chrome o Microsoft Edge para vincular carpetas locales.", "warn");
         return;
       }
       try {
         dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
-        document.getElementById("folderStatus").textContent = "Carpeta: " + dirHandle.name;
-        log(`[✓] Carpeta vinculada: ${dirHandle.name}`);
-        await listarContenido();
-      } catch (e) {
-        log("[*] Selección cancelada.");
+        document.getElementById("sideStatus").classList.add("linked");
+        document.getElementById("sideStatusText").textContent = dirHandle.name;
+        document.getElementById("headerSrvName").textContent = dirHandle.name;
+        log(`[OK] Carpeta vinculada: ${dirHandle.name}`, "ok");
+        await listarArchivos();
+      } catch {
+        log("[Info] Selección de carpeta cancelada.");
+      }
+    }
+
+    async function agregarJar(subFolder) {
+      if (!dirHandle) {
+        showTabByName("consola");
+        return log("[Warn] Primero vincula la carpeta de tu servidor.", "warn");
+      }
+      try {
+        const [fileHandle] = await window.showOpenFilePicker({
+          types: [{ description: "Archivos JAR", accept: { "application/java-archive": [".jar"] } }]
+        });
+        const file = await fileHandle.getFile();
+        const targetDir = await dirHandle.getDirectoryHandle(subFolder, { create: true });
+        const destHandle = await targetDir.getFileHandle(file.name, { create: true });
+        const writable = await destHandle.createWritable();
+        await writable.write(await file.arrayBuffer());
+        await writable.close();
+        log(`[OK] Instalado en /${subFolder}: ${file.name}`, "ok");
+        await listarArchivos();
+      } catch {
+        log("[Info] Subida cancelada.");
+      }
+    }
+
+    async function eliminarArchivo(subFolder, fileName) {
+      if (!dirHandle) return;
+      const targetDir = await dirHandle.getDirectoryHandle(subFolder);
+      await targetDir.removeEntry(fileName);
+      log(`[Info] Eliminado de /${subFolder}: ${fileName}`);
+      await listarArchivos();
+    }
+
+    async function listarArchivos() {
+      if (!dirHandle) return;
+      const container = document.getElementById("filesContainer");
+      let rows = "";
+      let pCount = 0;
+      let mCount = 0;
+
+      for (const folder of ["plugins", "mods"]) {
+        try {
+          const sub = await dirHandle.getDirectoryHandle(folder);
+          for await (const entry of sub.values()) {
+            if (entry.kind === "file") {
+              if (folder === "plugins") pCount++;
+              else mCount++;
+              rows += `
+                <tr>
+                  <td><span class="tag">/${folder}</span></td>
+                  <td>${entry.name}</td>
+                  <td><button class="btn btn-red btn-sm" onclick="eliminarArchivo('${folder}', '${entry.name.replace(/'/g, "\\'")}')">Eliminar</button></td>
+                </tr>`;
+            }
+          }
+        } catch {}
+      }
+
+      document.getElementById("statPlugins").textContent = pCount;
+      document.getElementById("statMods").textContent = mCount;
+
+      if (!rows) {
+        container.innerHTML = `<div class="empty">Las carpetas <code>/plugins</code> y <code>/mods</code> están limpias (0 archivos).</div>`;
+      } else {
+        container.innerHTML = `
+          <table>
+            <thead><tr><th>Carpeta</th><th>Archivo</th><th>Acción</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
       }
     }
 
     async function guardarProperties() {
-      if (!dirHandle) return log("[!] Primero vincula la carpeta del servidor.");
+      if (!dirHandle) {
+        showTabByName("consola");
+        return log("[Warn] Primero vincula la carpeta de tu servidor.", "warn");
+      }
       const content = [
         `motd=${document.getElementById("propMotd").value}`,
         `server-port=${document.getElementById("propPort").value}`,
         `max-players=${document.getElementById("propMax").value}`,
-        `online-mode=${document.getElementById("propOnline").value}`
+        `online-mode=${document.getElementById("propOnline").value}`,
+        `difficulty=${document.getElementById("propDiff").value}`,
+        `pvp=${document.getElementById("propPvp").value}`
       ].join("\n") + "\n";
 
-      const fileHandle = await dirHandle.getFileHandle("server.properties", { create: true });
-      const writable = await fileHandle.createWritable();
-      await writable.write(content);
-      await writable.close();
-      log("[✓] server.properties guardado en la carpeta del servidor.");
-    }
-
-    async function agregarJar(subFolder) {
-      if (!dirHandle) return log("[!] Primero vincula la carpeta del servidor.");
-      const [fileHandle] = await window.showOpenFilePicker({
-        types: [{ description: "Archivos JAR", accept: { "application/java-archive": [".jar"] } }]
-      });
-      const file = await fileHandle.getFile();
-      const targetDir = await dirHandle.getDirectoryHandle(subFolder, { create: true });
-      const destHandle = await targetDir.getFileHandle(file.name, { create: true });
-      const writable = await destHandle.createWritable();
-      await writable.write(await file.arrayBuffer());
-      await writable.close();
-      log(`[+] Agregado a /${subFolder}: ${file.name}`);
-      await listarContenido();
-    }
-
-    async function listarContenido() {
-      if (!dirHandle) return;
-      const listEl = document.getElementById("addonList");
-      let html = "";
-      for (const folder of ["plugins", "mods"]) {
-        try {
-          const sub = await dirHandle.getDirectoryHandle(folder);
-          const items = [];
-          for await (const entry of sub.values()) {
-            if (entry.kind === "file") items.push(entry.name);
-          }
-          html += `<div><strong>/${folder}:</strong> ${items.length ? items.join(", ") : "Vacío (sin archivos aún)"}</div>`;
-        } catch {
-          html += `<div><strong>/${folder}:</strong> No existe aún</div>`;
-        }
-      }
-      listEl.innerHTML = html;
+      const fh = await dirHandle.getFileHandle("server.properties", { create: true });
+      const w = await fh.createWritable();
+      await w.write(content);
+      await w.close();
+      log("[OK] server.properties guardado correctamente en tu carpeta.", "ok");
     }
   </script>
 </body>
