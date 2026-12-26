@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AetherHost — Panel de Servidor Minecraft</title>
+  <title>AetherHost Pro — Panel de Servidor Minecraft</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --sidebar: #111622;
-      --panel: #151b2a;
+      --bg: #090c12;
+      --sidebar: #0f141f;
+      --panel: #141a28;
       --panel-2: #1b2336;
-      --border: #253047;
+      --border: #253049;
       --text: #e6edf3;
       --muted: #8b9bb4;
       --accent: #3b82f6;
@@ -19,13 +19,14 @@
       --green-h: #059669;
       --red: #ef4444;
       --yellow: #f59e0b;
+      --purple: #8b5cf6;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
 
     /* Sidebar */
     .sidebar {
-      width: 240px;
+      width: 250px;
       background: var(--sidebar);
       border-right: 1px solid var(--border);
       display: flex;
@@ -36,57 +37,69 @@
     .brand {
       display: flex; align-items: center; gap: 10px;
       font-weight: 800; font-size: 1.15rem; padding: 6px 8px 18px;
-      border-bottom: 1px solid var(--border); margin-bottom: 14px;
+      border-bottom: 1px solid var(--border); margin-bottom: 12px;
     }
     .brand-dot {
       width: 12px; height: 12px; border-radius: 3px;
       background: linear-gradient(135deg, var(--green), var(--accent));
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+    }
+    .brand small {
+      margin-left: auto; font-size: 0.65rem; padding: 2px 6px; border-radius: 4px;
+      background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.4);
+    }
+    .nav-label {
+      font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); padding: 10px 10px 4px; font-weight: 700;
     }
     .nav-btn {
-      width: 100%; text-align: left; background: transparent; border: none;
-      color: var(--muted); padding: 10px 12px; border-radius: 8px;
-      cursor: pointer; font-size: 0.92rem; font-weight: 600;
-      display: flex; align-items: center; gap: 10px; margin-bottom: 4px;
+      width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+      color: var(--muted); padding: 9px 12px; border-radius: 8px;
+      cursor: pointer; font-size: 0.9rem; font-weight: 600;
+      display: flex; align-items: center; gap: 10px; margin-bottom: 3px;
       transition: 0.15s;
     }
     .nav-btn:hover { background: var(--panel-2); color: var(--text); }
-    .nav-btn.active { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .nav-btn.active {
+      background: rgba(59, 130, 246, 0.15); color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.32);
+    }
     .sidebar-foot {
       margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
       font-size: 0.8rem; color: var(--muted);
     }
     .status-pill {
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
-      background: rgba(239, 68, 68, 0.15); color: #fca5a5;
+      padding: 5px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: rgba(239, 68, 68, 0.15); color: #fca5a5; width: 100%;
     }
     .status-pill.linked { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
-    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 
     /* Main */
     .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .topbar {
       height: 62px; background: var(--sidebar); border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+      gap: 12px; flex-wrap: wrap;
     }
     .srv-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
     .top-actions { display: flex; gap: 10px; align-items: center; }
 
-    .content { padding: 22px 24px; max-width: 1060px; width: 100%; margin: 0 auto; }
+    .content { padding: 22px 24px; max-width: 1120px; width: 100%; margin: 0 auto; }
     .section { display: none; }
     .section.active { display: block; }
 
     /* Cards & Grids */
     .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 14px; margin-bottom: 18px;
     }
     .stat-card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
       padding: 14px 16px;
     }
-    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
     .stat-value { font-size: 1.25rem; font-weight: 700; margin-top: 6px; }
 
     .card {
@@ -97,55 +110,61 @@
     .card p.desc { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
 
     .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px;
     }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     input, select {
-      width: 100%; padding: 10px 12px; border-radius: 8px;
+      width: 100%; padding: 9px 12px; border-radius: 8px;
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
     input:focus, select:focus { outline: none; border-color: var(--accent); }
 
     /* Buttons */
     .btn {
-      padding: 9px 16px; border-radius: 8px; border: 1px solid transparent;
-      font-weight: 600; font-size: 0.88rem; cursor: pointer; color: #fff;
+      padding: 9px 15px; border-radius: 8px; border: 1px solid transparent;
+      font-weight: 600; font-size: 0.86rem; cursor: pointer; color: #fff;
       display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
     }
     .btn-green { background: var(--green); }
     .btn-green:hover { background: var(--green-h); }
     .btn-blue { background: var(--accent); }
     .btn-blue:hover { background: var(--accent-h); }
+    .btn-purple { background: var(--purple); }
     .btn-dark { background: var(--panel-2); border-color: var(--border); color: var(--text); }
     .btn-dark:hover { background: #24304a; }
     .btn-red { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .btn-red:hover { background: rgba(239, 68, 68, 0.3); }
     .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
 
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
 
     /* Console */
     .console {
       background: #05070b; border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px; font-family: Consolas, "Courier New", monospace; font-size: 0.84rem;
-      min-height: 220px; max-height: 360px; overflow-y: auto; white-space: pre-wrap;
+      padding: 14px; font-family: Consolas, "Courier New", monospace; font-size: 0.83rem;
+      min-height: 240px; max-height: 390px; overflow-y: auto; white-space: pre-wrap;
       line-height: 1.5; color: #94a3b8;
     }
     .console .ok { color: #34d399; }
     .console .info { color: #60a5fa; }
     .console .warn { color: #fbbf24; }
+    .console .err { color: #f87171; }
 
-    /* File Table */
+    /* Tables */
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
-    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
-    .empty { color: var(--muted); font-size: 0.88rem; padding: 14px 0; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.87rem; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .empty { color: var(--muted); font-size: 0.88rem; padding: 12px 0; }
     .tag {
       display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem;
       background: var(--panel-2); color: #93c5fd; border: 1px solid var(--border);
     }
+    .tag-red { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .tag-green { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .tag-purple { background: rgba(139, 92, 246, 0.15); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.35); }
 
-    @media (max-width: 780px) {
+    @media (max-width: 820px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
     }
@@ -157,15 +176,24 @@
     <div class="brand">
       <div class="brand-dot"></div>
       <span>AetherHost</span>
+      <small>PRO</small>
     </div>
 
-    <button class="nav-btn active" onclick="showTab('crear', this)">➕ Crear Servidor</button>
+    <div class="nav-label">Servidor</div>
+    <button class="nav-btn active" onclick="showTab('crear', this)">🚀 Crear Servidor</button>
     <button class="nav-btn" onclick="showTab('consola', this)">⌨️ Consola</button>
     <button class="nav-btn" onclick="showTab('plugins', this)">🧩 Plugins / Mods</button>
+
+    <div class="nav-label">Administración</div>
+    <button class="nav-btn" onclick="showTab('ops', this)">🛡️ Permisos (OP)</button>
+    <button class="nav-btn" onclick="showTab('bans', this)">🔨 Ban y Desban</button>
+    <button class="nav-btn" onclick="showTab('whitelist', this)">📋 Whitelist</button>
+
+    <div class="nav-label">Ajustes</div>
     <button class="nav-btn" onclick="showTab('config', this)">⚙️ server.properties</button>
 
     <div class="sidebar-foot">
-      <div style="margin-bottom: 8px;">Carpeta local:</div>
+      <div style="margin-bottom: 8px;">Carpeta del Escritorio:</div>
       <div class="status-pill" id="sideStatus">
         <span class="status-dot"></span>
         <span id="sideStatusText">Sin vincular</span>
@@ -198,12 +226,12 @@
           <div class="stat-value" id="statRam">4 GB</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Plugins instalados</div>
-          <div class="stat-value" id="statPlugins">0</div>
+          <div class="stat-label">Plugins / Mods</div>
+          <div class="stat-value" id="statAddons">0 / 0</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Mods instalados</div>
-          <div class="stat-value" id="statMods">0</div>
+          <div class="stat-label">OPs / Baneados</div>
+          <div class="stat-value" id="statAdmin">0 / 0</div>
         </div>
       </div>
 
@@ -213,7 +241,8 @@
           <h2>Crear Servidor Limpio en el Escritorio</h2>
           <p class="desc">
             Genera una carpeta funcional en tu <strong>Escritorio</strong> con <code>server.jar</code>,
-            <code>eula.txt</code> aceptado, <code>server.properties</code>, <code>iniciar.bat</code>
+            <code>eula.txt</code> aceptado, <code>server.properties</code>, <code>ops.json</code>,
+            <code>banned-players.json</code>, <code>whitelist.json</code>, <code>iniciar.bat</code>
             y las carpetas <code>plugins/</code>, <code>mods/</code> y <code>world/</code> totalmente vacías.
           </p>
 
@@ -258,10 +287,10 @@
       <!-- TAB: CONSOLA -->
       <section id="tab-consola" class="section">
         <div class="card">
-          <h2>Consola y Registro</h2>
-          <p class="desc">Registro de acciones realizadas desde este panel. Para encender el servidor en Windows, abre <code>iniciar.bat</code> dentro de tu carpeta.</p>
-          <div class="console" id="console">[AetherHost] Panel listo.
-[Info] Pulsa "Crear Servidor" para generar tu carpeta limpia en el Escritorio.</div>
+          <h2>Consola y Registro de Auditoría</h2>
+          <p class="desc">Cada cambio de permisos, baneos, plugins o configuración queda registrado aquí. Para encender el server en Windows, abre <code>iniciar.bat</code> en tu carpeta.</p>
+          <div class="console" id="console">[AetherHost Pro] Panel listo.
+[Info] Crea tu servidor limpio en el Escritorio o vincula una carpeta existente para administrarlo.</div>
           <div class="row">
             <button class="btn btn-dark" onclick="limpiarConsola()">Limpiar registro</button>
           </div>
@@ -272,14 +301,97 @@
       <section id="tab-plugins" class="section">
         <div class="card">
           <h2>Gestor de Plugins y Mods</h2>
-          <p class="desc">Vincula la carpeta de tu servidor del Escritorio para subir o eliminar archivos <code>.jar</code> directamente desde aquí.</p>
-          <div class="row" style="margin-top: 0; margin-bottom: 14px;">
+          <p class="desc">Agrega o elimina archivos <code>.jar</code> directamente en <code>/plugins</code> o <code>/mods</code> de tu carpeta vinculada.</p>
+          <div class="row" style="margin-top: 0; margin-bottom: 12px;">
             <button class="btn btn-blue" onclick="agregarJar('plugins')">+ Subir Plugin (.jar)</button>
             <button class="btn btn-blue" onclick="agregarJar('mods')">+ Subir Mod (.jar)</button>
-            <button class="btn btn-dark" onclick="listarArchivos()">↻ Actualizar lista</button>
+            <button class="btn btn-dark" onclick="cargarTodo()">↻ Actualizar</button>
+            <input id="filterAddons" placeholder="Filtrar archivo..." oninput="listarArchivos()" style="max-width: 240px;" />
           </div>
           <div id="filesContainer">
-            <div class="empty">Aún no hay ninguna carpeta vinculada. Pulsa <strong>Vincular Carpeta</strong> arriba.</div>
+            <div class="empty">Vincula la carpeta de tu servidor para gestionar plugins y mods.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: PERMISOS DE ADMINISTRADOR (OP) -->
+      <section id="tab-ops" class="section">
+        <div class="card">
+          <h2>Permisos de Administrador (ops.json)</h2>
+          <p class="desc">Otorga o quita rango de operador (OP) a jugadores. Los cambios se guardan directo en <code>ops.json</code>.</p>
+          <div class="form-grid">
+            <div>
+              <label>Nombre del jugador</label>
+              <input id="opName" placeholder="ej. Steve" />
+            </div>
+            <div>
+              <label>Nivel de permiso</label>
+              <select id="opLevel">
+                <option value="4" selected>Nivel 4 — Dueño (Todos los comandos)</option>
+                <option value="3">Nivel 3 — Admin (Ban, Kick, OP)</option>
+                <option value="2">Nivel 2 — Mod (Gamemode, TP, Give)</option>
+                <option value="1">Nivel 1 — Básico (Bypass spawn)</option>
+              </select>
+            </div>
+            <div>
+              <label>Saltar límite de jugadores</label>
+              <select id="opBypass">
+                <option value="true" selected>Sí</option>
+                <option value="false">No</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn btn-purple" onclick="agregarOp()">🛡️ Dar Permiso OP</button>
+          </div>
+          <div id="opsContainer" style="margin-top: 16px;">
+            <div class="empty">Vincula tu carpeta para ver y editar administradores.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: BAN Y DESBAN -->
+      <section id="tab-bans" class="section">
+        <div class="card">
+          <h2>Ban y Desban (banned-players.json)</h2>
+          <p class="desc">Banea jugadores por nombre o IP con un motivo personalizado y desbanealos con un clic.</p>
+          <div class="form-grid">
+            <div>
+              <label>Jugador o dirección IP</label>
+              <input id="banTarget" placeholder="ej. Griefer123 o 190.10.20.30" />
+            </div>
+            <div>
+              <label>Tipo de baneo</label>
+              <select id="banType">
+                <option value="player" selected>Jugador (Nombre)</option>
+                <option value="ip">Dirección IP</option>
+              </select>
+            </div>
+            <div>
+              <label>Motivo</label>
+              <input id="banReason" value="Incumplimiento de reglas del servidor" />
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn btn-red" onclick="aplicarBan()">🔨 Banear</button>
+          </div>
+          <div id="bansContainer" style="margin-top: 16px;">
+            <div class="empty">Vincula tu carpeta para ver la lista de baneados.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: WHITELIST -->
+      <section id="tab-whitelist" class="section">
+        <div class="card">
+          <h2>Whitelist (whitelist.json)</h2>
+          <p class="desc">Controla quién puede entrar al servidor cuando la lista blanca está activada en <code>server.properties</code>.</p>
+          <div class="row" style="margin-top: 0;">
+            <input id="wlName" placeholder="Nombre del jugador" style="max-width: 280px;" />
+            <button class="btn btn-blue" onclick="agregarWhitelist()">+ Agregar a Whitelist</button>
+          </div>
+          <div id="wlContainer" style="margin-top: 16px;">
+            <div class="empty">Vincula tu carpeta para gestionar la Whitelist.</div>
           </div>
         </div>
       </section>
@@ -292,7 +404,7 @@
           <div class="form-grid">
             <div>
               <label>MOTD (Descripción)</label>
-              <input id="propMotd" value="Un servidor limpio creado con AetherHost" />
+              <input id="propMotd" value="Un servidor limpio creado con AetherHost Pro" />
             </div>
             <div>
               <label>Puerto</label>
@@ -324,9 +436,21 @@
                 <option value="false">false</option>
               </select>
             </div>
+            <div>
+              <label>Whitelist activa</label>
+              <select id="propWhitelist">
+                <option value="false" selected>false</option>
+                <option value="true">true</option>
+              </select>
+            </div>
+            <div>
+              <label>Distancia de visión</label>
+              <input id="propView" value="10" />
+            </div>
           </div>
           <div class="row">
-            <button class="btn btn-green" onclick="guardarProperties()">💾 Guardar en server.properties</button>
+            <button class="btn btn-green" onclick="guardarProperties()">💾 Guardar server.properties</button>
+            <button class="btn btn-blue" onclick="optimizarBat()">⚡ Regenerar iniciar.bat optimizado</button>
           </div>
         </div>
       </section>
@@ -335,6 +459,10 @@
 
   <script>
     let dirHandle = null;
+    let opsList = [];
+    let bansList = [];
+    let banIpsList = [];
+    let wlList = [];
 
     function showTab(name, btn) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
@@ -352,13 +480,14 @@
       const c = document.getElementById("console");
       const span = document.createElement("span");
       span.className = type;
-      span.textContent = "\n" + msg;
+      const time = new Date().toLocaleTimeString();
+      span.textContent = `\n[${time}] ${msg}`;
       c.appendChild(span);
       c.scrollTop = c.scrollHeight;
     }
 
     function limpiarConsola() {
-      document.getElementById("console").textContent = "[AetherHost] Registro limpiado.";
+      document.getElementById("console").textContent = "[AetherHost Pro] Registro limpiado.";
     }
 
     function syncPreview() {
@@ -372,6 +501,38 @@
       document.getElementById("statRam").textContent = ram.replace("G", " GB");
     }
 
+    // Generador determinista simple para UUID offline (sin depender de APIs externas)
+    function offlineUUID(name) {
+      const str = "OfflinePlayer:" + name;
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      const hex = (n) => (n >>> 0).toString(16).padStart(8, "0");
+      const raw = hex(h1) + hex(h2) + hex(h1 ^ h2) + hex(h2 + h1);
+      return `${raw.slice(0,8)}-${raw.slice(8,12)}-3${raw.slice(13,16)}-8${raw.slice(17,20)}-${raw.slice(20,32)}`;
+    }
+
+    async function leerJson(fileName) {
+      try {
+        const fh = await dirHandle.getFileHandle(fileName);
+        const file = await fh.getFile();
+        const text = await file.text();
+        return text.trim() ? JSON.parse(text) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    async function guardarJson(fileName, data) {
+      const fh = await dirHandle.getFileHandle(fileName, { create: true });
+      const w = await fh.createWritable();
+      await w.write(JSON.stringify(data, null, 2));
+      await w.close();
+    }
+
     async function crearServidorBat() {
       const name = (document.getElementById("srvName").value || "MiServerMC").trim();
       const type = document.getElementById("srvType").value;
@@ -383,9 +544,11 @@
       const online = document.getElementById("propOnline").value;
       const diff = document.getElementById("propDiff").value;
       const pvp = document.getElementById("propPvp").value;
+      const wl = document.getElementById("propWhitelist").value;
+      const view = document.getElementById("propView").value;
 
       showTabByName("consola");
-      log(`[Info] Preparando servidor limpio "${name}" (${type} ${version}, ${ram})...`, "info");
+      log(`Preparando servidor limpio "${name}" (${type} ${version}, ${ram})...`, "info");
 
       let downloadCmd = "";
       if (type === "paper") {
@@ -395,9 +558,9 @@
           const build = data.builds[data.builds.length - 1];
           const url = `https://api.papermc.io/v2/projects/paper/versions/${version}/builds/${build}/downloads/paper-${version}-${build}.jar`;
           downloadCmd = `powershell -Command "Invoke-WebRequest -Uri '${url}' -OutFile '%SRV%\\server.jar'"`;
-          log(`[OK] Build oficial de Paper #${build} encontrada.`, "ok");
+          log(`Build oficial de Paper #${build} encontrada.`, "ok");
         } catch {
-          log("[Warn] No se pudo consultar la API de Paper; el instalador dejará la carpeta lista para tu server.jar.", "warn");
+          log("No se pudo consultar la API de Paper; coloca tu server.jar en la carpeta creada.", "warn");
           downloadCmd = `echo Coloca tu archivo server.jar en esta carpeta.`;
         }
       } else {
@@ -407,15 +570,15 @@
           const vData = await (await fetch(v.url)).json();
           const url = vData.downloads.server.url;
           downloadCmd = `powershell -Command "Invoke-WebRequest -Uri '${url}' -OutFile '%SRV%\\server.jar'"`;
-          log(`[OK] Descarga oficial de Mojang (${version}) lista.`, "ok");
+          log(`Descarga oficial de Mojang (${version}) lista.`, "ok");
         } catch {
-          log("[Warn] No se pudo consultar la API de Mojang.", "warn");
+          log("No se pudo consultar la API de Mojang.", "warn");
           downloadCmd = `echo Coloca tu archivo server.jar en esta carpeta.`;
         }
       }
 
       const bat = `@echo off
-title AetherHost - Creando ${name}
+title AetherHost Pro - Creando ${name}
 set "SRV=%USERPROFILE%\\Desktop\\${name}"
 mkdir "%SRV%" 2>nul
 mkdir "%SRV%\\plugins" 2>nul
@@ -423,6 +586,11 @@ mkdir "%SRV%\\mods" 2>nul
 mkdir "%SRV%\\world" 2>nul
 
 echo eula=true> "%SRV%\\eula.txt"
+echo []> "%SRV%\\ops.json"
+echo []> "%SRV%\\banned-players.json"
+echo []> "%SRV%\\banned-ips.json"
+echo []> "%SRV%\\whitelist.json"
+
 (
 echo motd=${motd}
 echo server-port=${port}
@@ -430,12 +598,14 @@ echo max-players=${maxp}
 echo online-mode=${online}
 echo difficulty=${diff}
 echo pvp=${pvp}
+echo white-list=${wl}
+echo view-distance=${view}
 ) > "%SRV%\\server.properties"
 
 (
 echo @echo off
 echo title ${name}
-echo java -Xmx${ram} -Xms${ram} -jar server.jar nogui
+echo java -Xmx${ram} -Xms${ram} -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -jar server.jar nogui
 echo pause
 ) > "%SRV%\\iniciar.bat"
 
@@ -451,12 +621,12 @@ pause
       a.href = URL.createObjectURL(blob);
       a.download = `Crear_${name}.bat`;
       a.click();
-      log(`[OK] Descargado Crear_${name}.bat. Ábrelo para crear la carpeta "${name}" en tu Escritorio.`, "ok");
+      log(`Descargado Crear_${name}.bat. Ábrelo para crear la carpeta "${name}" en tu Escritorio.`, "ok");
     }
 
     async function vincularCarpeta() {
       if (!window.showDirectoryPicker) {
-        log("[Warn] Usa Google Chrome o Microsoft Edge para vincular carpetas locales.", "warn");
+        log("Usa Google Chrome o Microsoft Edge para vincular carpetas locales.", "warn");
         return;
       }
       try {
@@ -464,17 +634,35 @@ pause
         document.getElementById("sideStatus").classList.add("linked");
         document.getElementById("sideStatusText").textContent = dirHandle.name;
         document.getElementById("headerSrvName").textContent = dirHandle.name;
-        log(`[OK] Carpeta vinculada: ${dirHandle.name}`, "ok");
-        await listarArchivos();
+        log(`Carpeta vinculada: ${dirHandle.name}`, "ok");
+        await cargarTodo();
       } catch {
-        log("[Info] Selección de carpeta cancelada.");
+        log("Selección de carpeta cancelada.");
       }
+    }
+
+    async function cargarTodo() {
+      if (!dirHandle) return;
+      opsList = await leerJson("ops.json");
+      bansList = await leerJson("banned-players.json");
+      banIpsList = await leerJson("banned-ips.json");
+      wlList = await leerJson("whitelist.json");
+
+      await listarArchivos();
+      renderOps();
+      renderBans();
+      renderWhitelist();
+      actualizarContadores();
+    }
+
+    function actualizarContadores() {
+      document.getElementById("statAdmin").textContent = `${opsList.length} / ${bansList.length + banIpsList.length}`;
     }
 
     async function agregarJar(subFolder) {
       if (!dirHandle) {
         showTabByName("consola");
-        return log("[Warn] Primero vincula la carpeta de tu servidor.", "warn");
+        return log("Primero vincula la carpeta de tu servidor.", "warn");
       }
       try {
         const [fileHandle] = await window.showOpenFilePicker({
@@ -486,10 +674,10 @@ pause
         const writable = await destHandle.createWritable();
         await writable.write(await file.arrayBuffer());
         await writable.close();
-        log(`[OK] Instalado en /${subFolder}: ${file.name}`, "ok");
+        log(`Instalado en /${subFolder}: ${file.name}`, "ok");
         await listarArchivos();
       } catch {
-        log("[Info] Subida cancelada.");
+        log("Subida cancelada.");
       }
     }
 
@@ -497,12 +685,13 @@ pause
       if (!dirHandle) return;
       const targetDir = await dirHandle.getDirectoryHandle(subFolder);
       await targetDir.removeEntry(fileName);
-      log(`[Info] Eliminado de /${subFolder}: ${fileName}`);
+      log(`Eliminado de /${subFolder}: ${fileName}`, "info");
       await listarArchivos();
     }
 
     async function listarArchivos() {
       if (!dirHandle) return;
+      const filter = (document.getElementById("filterAddons")?.value || "").toLowerCase();
       const container = document.getElementById("filesContainer");
       let rows = "";
       let pCount = 0;
@@ -515,6 +704,7 @@ pause
             if (entry.kind === "file") {
               if (folder === "plugins") pCount++;
               else mCount++;
+              if (filter && !entry.name.toLowerCase().includes(filter)) continue;
               rows += `
                 <tr>
                   <td><span class="tag">/${folder}</span></td>
@@ -526,11 +716,9 @@ pause
         } catch {}
       }
 
-      document.getElementById("statPlugins").textContent = pCount;
-      document.getElementById("statMods").textContent = mCount;
-
+      document.getElementById("statAddons").textContent = `${pCount} / ${mCount}`;
       if (!rows) {
-        container.innerHTML = `<div class="empty">Las carpetas <code>/plugins</code> y <code>/mods</code> están limpias (0 archivos).</div>`;
+        container.innerHTML = `<div class="empty">No hay archivos que mostrar en <code>/plugins</code> o <code>/mods</code>.</div>`;
       } else {
         container.innerHTML = `
           <table>
@@ -540,25 +728,195 @@ pause
       }
     }
 
-    async function guardarProperties() {
-      if (!dirHandle) {
-        showTabByName("consola");
-        return log("[Warn] Primero vincula la carpeta de tu servidor.", "warn");
+    // --- PERMISOS DE ADMINISTRADOR (OP) ---
+    async function agregarOp() {
+      if (!dirHandle) return log("Primero vincula la carpeta de tu servidor.", "warn");
+      const name = document.getElementById("opName").value.trim();
+      const level = parseInt(document.getElementById("opLevel").value, 10);
+      const bypass = document.getElementById("opBypass").value === "true";
+      if (!name) return;
+
+      opsList = opsList.filter(o => o.name.toLowerCase() !== name.toLowerCase());
+      opsList.push({ uuid: offlineUUID(name), name, level, bypassesPlayerLimit: bypass });
+      await guardarJson("ops.json", opsList);
+      document.getElementById("opName").value = "";
+      renderOps();
+      actualizarContadores();
+      log(`OP nivel ${level} otorgado a ${name}.`, "ok");
+    }
+
+    async function quitarOp(name) {
+      opsList = opsList.filter(o => o.name !== name);
+      await guardarJson("ops.json", opsList);
+      renderOps();
+      actualizarContadores();
+      log(`Permiso OP removido de ${name}.`, "info");
+    }
+
+    function renderOps() {
+      const el = document.getElementById("opsContainer");
+      if (!opsList.length) {
+        el.innerHTML = `<div class="empty">No hay administradores en <code>ops.json</code>.</div>`;
+        return;
       }
+      el.innerHTML = `
+        <table>
+          <thead><tr><th>Jugador</th><th>Nivel</th><th>Bypass límite</th><th>Acción</th></tr></thead>
+          <tbody>
+            ${opsList.map(o => `
+              <tr>
+                <td><strong>${o.name}</strong></td>
+                <td><span class="tag tag-purple">Nivel ${o.level}</span></td>
+                <td>${o.bypassesPlayerLimit ? "Sí" : "No"}</td>
+                <td><button class="btn btn-red btn-sm" onclick="quitarOp('${o.name.replace(/'/g, "\\'")}')">Quitar OP</button></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    // --- BAN Y DESBAN ---
+    async function aplicarBan() {
+      if (!dirHandle) return log("Primero vincula la carpeta de tu servidor.", "warn");
+      const target = document.getElementById("banTarget").value.trim();
+      const type = document.getElementById("banType").value;
+      const reason = document.getElementById("banReason").value.trim() || "Baneado desde AetherHost Pro";
+      if (!target) return;
+
+      const created = new Date().toISOString().replace("T", " ").slice(0, 19) + " +0000";
+      if (type === "player") {
+        bansList = bansList.filter(b => b.name.toLowerCase() !== target.toLowerCase());
+        bansList.push({ uuid: offlineUUID(target), name: target, created, source: "AetherHost Pro", expires: "forever", reason });
+        await guardarJson("banned-players.json", bansList);
+        log(`Jugador baneado: ${target} (${reason}).`, "err");
+      } else {
+        banIpsList = banIpsList.filter(b => b.ip !== target);
+        banIpsList.push({ ip: target, created, source: "AetherHost Pro", expires: "forever", reason });
+        await guardarJson("banned-ips.json", banIpsList);
+        log(`IP baneada: ${target} (${reason}).`, "err");
+      }
+      document.getElementById("banTarget").value = "";
+      renderBans();
+      actualizarContadores();
+    }
+
+    async function desbanear(type, target) {
+      if (type === "player") {
+        bansList = bansList.filter(b => b.name !== target);
+        await guardarJson("banned-players.json", bansList);
+      } else {
+        banIpsList = banIpsList.filter(b => b.ip !== target);
+        await guardarJson("banned-ips.json", banIpsList);
+      }
+      renderBans();
+      actualizarContadores();
+      log(`Desbaneado (${type}): ${target}.`, "ok");
+    }
+
+    function renderBans() {
+      const el = document.getElementById("bansContainer");
+      const rows = [
+        ...bansList.map(b => `
+          <tr>
+            <td><span class="tag tag-red">Jugador</span></td>
+            <td><strong>${b.name}</strong></td>
+            <td>${b.reason}</td>
+            <td><button class="btn btn-green btn-sm" onclick="desbanear('player', '${b.name.replace(/'/g, "\\'")}')">Desbanear</button></td>
+          </tr>`),
+        ...banIpsList.map(b => `
+          <tr>
+            <td><span class="tag tag-red">IP</span></td>
+            <td><strong>${b.ip}</strong></td>
+            <td>${b.reason}</td>
+            <td><button class="btn btn-green btn-sm" onclick="desbanear('ip', '${b.ip}')">Desbanear</button></td>
+          </tr>`)
+      ].join("");
+
+      if (!rows) {
+        el.innerHTML = `<div class="empty">No hay jugadores ni IPs baneadas.</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <table>
+          <thead><tr><th>Tipo</th><th>Objetivo</th><th>Motivo</th><th>Acción</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    // --- WHITELIST ---
+    async function agregarWhitelist() {
+      if (!dirHandle) return log("Primero vincula la carpeta de tu servidor.", "warn");
+      const name = document.getElementById("wlName").value.trim();
+      if (!name) return;
+      wlList = wlList.filter(w => w.name.toLowerCase() !== name.toLowerCase());
+      wlList.push({ uuid: offlineUUID(name), name });
+      await guardarJson("whitelist.json", wlList);
+      document.getElementById("wlName").value = "";
+      renderWhitelist();
+      log(`Agregado a la Whitelist: ${name}.`, "ok");
+    }
+
+    async function quitarWhitelist(name) {
+      wlList = wlList.filter(w => w.name !== name);
+      await guardarJson("whitelist.json", wlList);
+      renderWhitelist();
+      log(`Quitado de la Whitelist: ${name}.`, "info");
+    }
+
+    function renderWhitelist() {
+      const el = document.getElementById("wlContainer");
+      if (!wlList.length) {
+        el.innerHTML = `<div class="empty">La lista blanca está vacía.</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <table>
+          <thead><tr><th>Jugador</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody>
+            ${wlList.map(w => `
+              <tr>
+                <td><strong>${w.name}</strong></td>
+                <td><span class="tag tag-green">Permitido</span></td>
+                <td><button class="btn btn-red btn-sm" onclick="quitarWhitelist('${w.name.replace(/'/g, "\\'")}')">Quitar</button></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    // --- SERVER.PROPERTIES & BAT ---
+    async function guardarProperties() {
+      if (!dirHandle) return log("Primero vincula la carpeta de tu servidor.", "warn");
       const content = [
         `motd=${document.getElementById("propMotd").value}`,
         `server-port=${document.getElementById("propPort").value}`,
         `max-players=${document.getElementById("propMax").value}`,
         `online-mode=${document.getElementById("propOnline").value}`,
         `difficulty=${document.getElementById("propDiff").value}`,
-        `pvp=${document.getElementById("propPvp").value}`
+        `pvp=${document.getElementById("propPvp").value}`,
+        `white-list=${document.getElementById("propWhitelist").value}`,
+        `view-distance=${document.getElementById("propView").value}`
       ].join("\n") + "\n";
 
       const fh = await dirHandle.getFileHandle("server.properties", { create: true });
       const w = await fh.createWritable();
       await w.write(content);
       await w.close();
-      log("[OK] server.properties guardado correctamente en tu carpeta.", "ok");
+      log("server.properties guardado correctamente.", "ok");
+    }
+
+    async function optimizarBat() {
+      if (!dirHandle) return log("Primero vincula la carpeta de tu servidor.", "warn");
+      const ram = document.getElementById("srvRam").value;
+      const name = dirHandle.name;
+      const bat = `@echo off
+title ${name}
+java -Xmx${ram} -Xms${ram} -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -jar server.jar nogui
+pause
+`;
+      const fh = await dirHandle.getFileHandle("iniciar.bat", { create: true });
+      const w = await fh.createWritable();
+      await w.write(bat);
+      await w.close();
+      log(`iniciar.bat regenerado con ${ram} y flags de rendimiento.`, "ok");
     }
   </script>
 </body>
