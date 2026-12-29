@@ -117,6 +117,7 @@
       font-size: 13px;
       font-weight: 700;
       border: 1px solid var(--accent-hover);
+      cursor: pointer;
     }
     .btn:hover {
       background: var(--accent-hover);
@@ -124,6 +125,13 @@
     .file {
       font-size: 12px;
       color: var(--muted);
+      word-break: break-all;
+    }
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #f87171;
+      display: none;
     }
     footer {
       margin-top: 24px;
@@ -150,21 +158,24 @@
     <main>
       <article class="mod-card">
         <a
-          class="thumb-link"
-          href="https://github.com/TU_USUARIO/TU_REPO/releases/latest/download/robleis_stalker-neoforge-26.3-v4.jar"
-          download="robleis_stalker-neoforge-26.3-v4.jar"
+          class="thumb-link js-dl"
+          href="https://github.com/TU_USUARIO/TU_REPO/releases/latest/download/robleis_stalker-neoforge-26.3-v4_2.jar"
           aria-label="Descargar Robleis Stalker NEOFORGE 26.3"
         >
-          <img src="assets/robleis.jpeg" alt="Robleis Stalker" />
+          <img
+            id="robleis-img"
+            src="./assets/robleis.jpeg"
+            alt="Robleis Stalker"
+            onerror="tryNextImg(this)"
+          />
         </a>
 
         <div class="mod-body">
           <div>
             <span class="loader">NEOFORGE 26.3</span>
             <a
-              class="mod-title-link"
-              href="https://github.com/TU_USUARIO/TU_REPO/releases/latest/download/robleis_stalker-neoforge-26.3-v4.jar"
-              download="robleis_stalker-neoforge-26.3-v4.jar"
+              class="mod-title-link js-dl"
+              href="https://github.com/TU_USUARIO/TU_REPO/releases/latest/download/robleis_stalker-neoforge-26.3-v4_2.jar"
             >
               <h1>Robleis</h1>
             </a>
@@ -172,17 +183,20 @@
               Mod stalker de Robleis con eventos, acoso, audios, screamers y entidad sombra.
               Colocá el .jar en tu carpeta <code>mods/</code>.
             </p>
+            <div id="dl-hint" class="hint">
+              Si no descarga, revisá que el repo sea público y que el archivo
+              <code>robleis_stalker-neoforge-26.3-v4_2.jar</code> esté subido en Releases.
+            </div>
           </div>
 
           <div class="actions">
             <a
-              class="btn"
-              href="https://github.com/TU_USUARIO/TU_REPO/releases/latest/download/robleis_stalker-neoforge-26.3-v4.jar"
-              download="robleis_stalker-neoforge-26.3-v4.jar"
+              class="btn js-dl"
+              href="https://github.com/TU_USUARIO/TU_REPO/releases/latest/download/robleis_stalker-neoforge-26.3-v4_2.jar"
             >
               DESCARGAR .JAR
             </a>
-            <span class="file">robleis_stalker-neoforge-26.3-v4.jar</span>
+            <span class="file">robleis_stalker-neoforge-26.3-v4_2.jar</span>
           </div>
         </div>
       </article>
@@ -192,5 +206,27 @@
       Tino3D WEB · Proyecto fan-made sin fines de lucro.
     </footer>
   </div>
+
+  <script>
+    const fallbacks = [
+      "./robleis.jpeg",
+      "./robleis.jpg",
+      "./assets/robleis.jpg",
+      "./Robleis.jpeg"
+    ];
+    let idx = 0;
+    function tryNextImg(img) {
+      if (idx < fallbacks.length) {
+        img.src = fallbacks[idx++];
+      }
+    }
+    document.querySelectorAll(".js-dl").forEach((el) => {
+      el.addEventListener("click", () => {
+        if (el.href.includes("TU_USUARIO/TU_REPO")) {
+          document.getElementById("dl-hint").style.display = "block";
+        }
+      });
+    });
+  </script>
 </body>
 </html>
