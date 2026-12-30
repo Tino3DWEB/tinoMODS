@@ -1,232 +1,99 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tino3D WEB</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robleis Horror — NeoForge 26.3</title>
   <style>
     :root {
-      --bg: #08080a;
-      --panel: #121216;
-      --line: #27272e;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --accent: #dc2626;
-      --accent-hover: #ef4444;
+      --bg: #0c0d10;
+      --card: #15171d;
+      --text: #f1f2f6;
+      --muted: #a4a8b5;
+      --accent: #d92b2b;
+      --border: #282c37;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      padding: 28px 18px;
+      line-height: 1.5;
     }
-    .wrap {
-      max-width: 820px;
-      margin: 0 auto;
-    }
-    header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 16px;
-      margin-bottom: 26px;
-    }
-    .brand {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
-    .sub {
-      color: var(--muted);
-      font-size: 12px;
-    }
-    .mod-card {
-      display: grid;
-      grid-template-columns: 280px 1fr;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      overflow: hidden;
-      transition: border-color 0.15s ease, transform 0.15s ease;
-    }
-    .mod-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-    .thumb-link {
-      display: block;
-      width: 100%;
-      height: 100%;
-      min-height: 210px;
-      background: #000;
-    }
-    .thumb-link img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .mod-body {
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .loader {
+    .wrap { max-width: 820px; margin: 0 auto; padding: 48px 20px; }
+    .badge {
       display: inline-block;
-      width: fit-content;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      color: #fca5a5;
-      background: rgba(220, 38, 38, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      padding: 4px 8px;
-    }
-    .mod-title-link {
-      text-decoration: none;
-      color: var(--text);
-    }
-    h1 {
-      margin: 10px 0 8px;
-      font-size: 28px;
-    }
-    p {
-      margin: 0;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
       color: var(--muted);
-      font-size: 14px;
-      line-height: 1.55;
+      font-size: 13px;
     }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
+    h1 { font-size: 40px; margin: 14px 0 8px; }
+    p.lead { color: var(--muted); font-size: 17px; margin: 0 0 24px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px; }
     .btn {
-      display: inline-block;
-      background: var(--accent);
-      color: #fff;
       text-decoration: none;
       padding: 12px 18px;
-      font-size: 13px;
-      font-weight: 700;
-      border: 1px solid var(--accent-hover);
-      cursor: pointer;
+      border-radius: 8px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--card);
     }
-    .btn:hover {
-      background: var(--accent-hover);
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
     }
-    .file {
-      font-size: 12px;
-      color: var(--muted);
-      word-break: break-all;
-    }
-    .hint {
-      margin-top: 14px;
-      font-size: 12px;
-      color: #f87171;
-      display: none;
-    }
+    .card h2 { font-size: 16px; margin: 0 0 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
     footer {
-      margin-top: 24px;
-      font-size: 12px;
-      color: #71717a;
-    }
-    @media (max-width: 680px) {
-      .mod-card {
-        grid-template-columns: 1fr;
-      }
-      .thumb-link {
-        min-height: 200px;
-      }
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand">Tino3D WEB</div>
-      <div class="sub">MODS &amp; ARCHIVOS</div>
-    </header>
-
-    <main>
-      <article class="mod-card">
-        <a
-          class="thumb-link js-dl"
-          href="https://github.com/TU_USUARIO/TU_REPO/releases/latest/download/robleis_stalker-neoforge-26.3-v4_2.jar"
-          aria-label="Descargar Robleis Stalker NEOFORGE 26.3"
-        >
-          <img
-            id="robleis-img"
-            src="./assets/robleis.jpeg"
-            alt="Robleis Stalker"
-            onerror="tryNextImg(this)"
-          />
-        </a>
-
-        <div class="mod-body">
-          <div>
-            <span class="loader">NEOFORGE 26.3</span>
-            <a
-              class="mod-title-link js-dl"
-              href="https://github.com/TU_USUARIO/TU_REPO/releases/latest/download/robleis_stalker-neoforge-26.3-v4_2.jar"
-            >
-              <h1>Robleis</h1>
-            </a>
-            <p>
-              Mod stalker de Robleis con eventos, acoso, audios, screamers y entidad sombra.
-              Colocá el .jar en tu carpeta <code>mods/</code>.
-            </p>
-            <div id="dl-hint" class="hint">
-              Si no descarga, revisá que el repo sea público y que el archivo
-              <code>robleis_stalker-neoforge-26.3-v4_2.jar</code> esté subido en Releases.
-            </div>
-          </div>
-
-          <div class="actions">
-            <a
-              class="btn js-dl"
-              href="https://github.com/TU_USUARIO/TU_REPO/releases/latest/download/robleis_stalker-neoforge-26.3-v4_2.jar"
-            >
-              DESCARGAR .JAR
-            </a>
-            <span class="file">robleis_stalker-neoforge-26.3-v4_2.jar</span>
-          </div>
-        </div>
-      </article>
-    </main>
-
+  <main class="wrap">
+    <span class="badge">NeoForge 26.3 · Versión 11.0.0 (v4) · Beta</span>
+    <h1>Robleis Horror</h1>
+    <p class="lead">
+      Wrapper de terror con datapack y resource pack embebidos: entidad acechador de Robleis,
+      mensajes en chat, avistamientos de sombra, mecánicas de discos, audios .ogg y cambios de menú.
+    </p>
+    <div class="actions">
+      <a class="btn primary" href="PEGA_AQUI_TU_GITHUB_RELEASE_URL" target="_blank" rel="noopener">
+        Descargar .jar (GitHub Release)
+      </a>
+      <a class="btn" href="https://modrinth.com/mod/robleishorror" target="_blank" rel="noopener">
+        Modrinth (en revisión)
+      </a>
+    </div>
+    <section class="grid">
+      <div class="card">
+        <h2>Instalación</h2>
+        <p>Colocá <code>robleis_stalker-neoforge-26.3-v4.jar</code> en <code>mods/</code>. Requerido en cliente y servidor.</p>
+      </div>
+      <div class="card">
+        <h2>Aviso de contenido</h2>
+        <p>Proyecto fan-made derivado; puede incluir flashes o sustos bruscos (precaución por fotosensibilidad).</p>
+      </div>
+      <div class="card">
+        <h2>Parte de Tino3D WEB</h2>
+        <p>Publicado bajo el ecosistema de Tino3D. Sin clases Java externas ni telemetría.</p>
+      </div>
+    </section>
     <footer>
-      Tino3D WEB · Proyecto fan-made sin fines de lucro.
+      Archivo: <code>robleis_stalker-neoforge-26.3-v4.jar</code> · No afiliado a Mojang ni Microsoft.
     </footer>
-  </div>
-
-  <script>
-    const fallbacks = [
-      "./robleis.jpeg",
-      "./robleis.jpg",
-      "./assets/robleis.jpg",
-      "./Robleis.jpeg"
-    ];
-    let idx = 0;
-    function tryNextImg(img) {
-      if (idx < fallbacks.length) {
-        img.src = fallbacks[idx++];
-      }
-    }
-    document.querySelectorAll(".js-dl").forEach((el) => {
-      el.addEventListener("click", () => {
-        if (el.href.includes("TU_USUARIO/TU_REPO")) {
-          document.getElementById("dl-hint").style.display = "block";
-        }
-      });
-    });
-  </script>
+  </main>
 </body>
 </html>
