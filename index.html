@@ -8,7 +8,6 @@
     :root {
       --bg-dark: #070910;
       --surface: rgba(10, 12, 18, 0.86);
-      --surface-solid: #0b0d13;
       --surface-hover: #141722;
       --border: rgba(255, 255, 255, 0.12);
       --border-strong: rgba(255, 255, 255, 0.28);
@@ -28,7 +27,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 84px 20px 64px;
+      padding: 84px 20px 72px;
       gap: 2rem;
       overflow-x: hidden;
       position: relative;
@@ -104,7 +103,6 @@
 
     .nav-btn:active { transform: translateY(1px); }
 
-    /* Hero minimalista */
     header {
       text-align: center;
       display: flex;
@@ -131,7 +129,6 @@
       font-weight: 600;
     }
 
-    /* Pestañas estilo Modrinth / CurseForge */
     .catalog-shell {
       width: 100%;
       max-width: 880px;
@@ -192,13 +189,7 @@
       font-weight: 700;
     }
 
-    /* Lista de mods */
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-
+    .tab-panel { display: none; flex-direction: column; gap: 12px; }
     .tab-panel.active { display: flex; }
 
     .mod-row {
@@ -232,28 +223,10 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    .mod-row-img img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      image-rendering: pixelated;
-    }
+    .mod-row-img img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 
-    .mod-row-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .mod-row-top {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .mod-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .mod-row-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .mod-row-title { font-size: 1.08rem; font-weight: 800; color: #ffffff; }
 
     .badge {
@@ -277,14 +250,7 @@
       text-overflow: ellipsis;
     }
 
-    .mod-row-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
+    .mod-row-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
     .meta-pill {
       background: var(--btn-bg);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -295,7 +261,6 @@
       border-radius: 5px;
       white-space: nowrap;
     }
-
     .open-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
 
     .empty-state {
@@ -309,11 +274,53 @@
       gap: 6px;
       backdrop-filter: blur(14px);
     }
-
     .empty-state h3 { font-size: 1rem; font-weight: 800; color: #ffffff; }
     .empty-state p { font-size: 0.84rem; color: var(--text-muted); }
 
-    /* ====== DRAWER DERECHO REDISEÑADO ====== */
+    /* Guía al final de las 3 categorías */
+    .guide-footer-section {
+      width: 100%;
+      max-width: 880px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      backdrop-filter: blur(16px);
+      z-index: 5;
+    }
+
+    .guide-footer-section h2 {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .guide-card {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .guide-card h3 { font-size: 0.92rem; font-weight: 800; color: #ffffff; }
+    .guide-card p { font-size: 0.82rem; line-height: 1.48; color: #cbd5e1; }
+    .guide-card code { background: rgba(255, 255, 255, 0.08); padding: 1px 5px; border-radius: 4px; color: #f8fafc; }
+
+    /* Drawer lateral derecho */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -324,11 +331,7 @@
       pointer-events: none;
       transition: opacity 0.22s ease;
     }
-
-    .drawer-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .drawer {
       position: fixed;
@@ -347,7 +350,6 @@
       transform: translateX(calc(100% + 28px));
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     .drawer.open { transform: translateX(0); }
 
     .drawer-head {
@@ -362,9 +364,6 @@
     }
 
     .drawer-head-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
       font-size: 0.78rem;
       font-weight: 800;
       letter-spacing: 0.12em;
@@ -382,16 +381,9 @@
     }
 
     .drawer-body::-webkit-scrollbar { width: 6px; }
-    .drawer-body::-webkit-scrollbar-track { background: transparent; }
     .drawer-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
 
-    /* Cabecera del mod dentro del drawer */
-    .drawer-hero {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
+    .drawer-hero { display: flex; align-items: center; gap: 14px; }
     .drawer-icon {
       width: 68px;
       height: 68px;
@@ -401,43 +393,13 @@
       background: #050507;
       border: 1px solid rgba(255, 255, 255, 0.16);
     }
+    .drawer-icon img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 
-    .drawer-icon img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      image-rendering: pixelated;
-    }
+    .drawer-hero-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .drawer-hero-info h2 { font-size: 1.32rem; font-weight: 900; color: #ffffff; line-height: 1.15; }
+    .drawer-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .drawer-hero-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .drawer-hero-info h2 {
-      font-size: 1.32rem;
-      font-weight: 900;
-      color: #ffffff;
-      line-height: 1.15;
-    }
-
-    .drawer-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    /* Grilla de stats */
-    .drawer-stats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
+    .drawer-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .stat-box {
       background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -447,41 +409,12 @@
       flex-direction: column;
       gap: 3px;
     }
+    .stat-label { font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
+    .stat-value { font-size: 0.9rem; font-weight: 800; color: #ffffff; font-family: monospace; }
 
-    .stat-label {
-      font-size: 0.67rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .stat-value {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: #ffffff;
-      font-family: monospace;
-    }
-
-    .drawer-section {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .drawer-section h3 {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-muted);
-      font-weight: 800;
-    }
-
-    .drawer-section p {
-      font-size: 0.87rem;
-      line-height: 1.55;
-      color: #cbd5e1;
-    }
+    .drawer-section { display: flex; flex-direction: column; gap: 7px; }
+    .drawer-section h3 { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 800; }
+    .drawer-section p { font-size: 0.87rem; line-height: 1.55; color: #cbd5e1; }
 
     .file-box {
       background: rgba(0, 0, 0, 0.42);
@@ -494,11 +427,7 @@
       word-break: break-all;
     }
 
-    /* Botón de Descarga negro minimalista + pico animado y minado */
-    .mine-wrapper {
-      position: relative;
-      width: 100%;
-    }
+    .mine-wrapper { position: relative; width: 100%; }
 
     .btn-download {
       position: relative;
@@ -523,20 +452,9 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn-download:hover {
-      background-color: var(--btn-hover);
-      border-color: rgba(255, 255, 255, 0.42);
-    }
-
+    .btn-download:hover { background-color: var(--btn-hover); border-color: rgba(255, 255, 255, 0.42); }
     .btn-download.mining { animation: mcShake 0.08s infinite; }
-
-    .btn-download.broken {
-      background-color: rgba(11, 11, 15, 0.55);
-      border-color: rgba(255, 255, 255, 0.14);
-      color: #94a3b8;
-      box-shadow: none;
-      cursor: pointer;
-    }
+    .btn-download.broken { background-color: rgba(11, 11, 15, 0.55); border-color: rgba(255, 255, 255, 0.14); color: #94a3b8; box-shadow: none; cursor: pointer; }
 
     @keyframes mcShake {
       0% { transform: translate(0, 0); }
@@ -549,35 +467,11 @@
     .mine-label { position: relative; z-index: 2; pointer-events: none; }
     .mine-hint { text-align: center; font-size: 0.72rem; color: #94a3b8; margin-top: 6px; }
 
-    #crackCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 3;
-      pointer-events: none;
-      image-rendering: pixelated;
-    }
+    #crackCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; image-rendering: pixelated; }
 
-    /* Comentarios dentro del Drawer */
-    .drawer-divider {
-      height: 1px;
-      background: rgba(255, 255, 255, 0.09);
-      width: 100%;
-    }
-
-    .comments-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .comments-count {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
+    .drawer-divider { height: 1px; background: rgba(255, 255, 255, 0.09); width: 100%; }
+    .comments-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .comments-count { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
 
     .chat-messages {
       max-height: 220px;
@@ -592,16 +486,7 @@
       gap: 8px;
     }
 
-    .msg-item {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 6px;
-      padding: 8px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
+    .msg-item { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 8px 11px; display: flex; flex-direction: column; gap: 3px; }
     .msg-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--text-muted); }
     .msg-meta-right { display: flex; align-items: center; gap: 8px; }
     .msg-author { font-weight: 700; color: #ffffff; }
@@ -637,17 +522,8 @@
     }
     .btn-send:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.34); }
 
-    #particleCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 60;
-      pointer-events: none;
-      image-rendering: pixelated;
-    }
+    #particleCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; pointer-events: none; image-rendering: pixelated; }
 
-    /* Toast abajo a la izquierda */
     #downloadToast {
       position: fixed;
       left: 16px;
@@ -667,10 +543,8 @@
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
-
     #downloadToast.show { opacity: 1; transform: translateY(0); }
 
-    /* Pico cursor animado */
     #pickaxeCursor {
       position: fixed;
       top: 0;
@@ -686,22 +560,13 @@
       image-rendering: pixelated;
       filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
     }
-
     #pickaxeCursor.visible { opacity: 1; }
     #pickaxeCursor svg { width: 100%; height: 100%; display: block; transform-origin: 80% 80%; animation: pickaxeIdleSwing 0.85s ease-in-out infinite; }
     #pickaxeCursor.mining svg { animation: pickaxeFastSwing 0.22s ease-in-out infinite; }
 
-    @keyframes pickaxeIdleSwing {
-      0%, 100% { transform: rotate(8deg); }
-      50% { transform: rotate(-28deg); }
-    }
+    @keyframes pickaxeIdleSwing { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-28deg); } }
+    @keyframes pickaxeFastSwing { 0%, 100% { transform: rotate(16deg) scale(1.05); } 50% { transform: rotate(-42deg) scale(1.05); } }
 
-    @keyframes pickaxeFastSwing {
-      0%, 100% { transform: rotate(16deg) scale(1.05); }
-      50% { transform: rotate(-42deg) scale(1.05); }
-    }
-
-    /* Modales */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -713,7 +578,6 @@
       justify-content: center;
       padding: 16px;
     }
-
     .modal-backdrop.open { display: flex; }
 
     .modal {
@@ -730,64 +594,16 @@
       gap: 14px;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
     }
-
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .modal-head h2 { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
-
-    .close-btn {
-      width: 32px;
-      height: 32px;
-      font-size: 0.95rem;
-      background: var(--btn-bg);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
+    .close-btn { width: 32px; height: 32px; font-size: 0.95rem; background: var(--btn-bg); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; cursor: pointer; }
     .close-btn:hover { background: var(--btn-hover); }
-
     .modal p { font-size: 0.89rem; line-height: 1.55; color: #cbd5e1; }
-
-    .guide-list {
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.86rem;
-      line-height: 1.5;
-      color: #e2e8f0;
-    }
-
-    .guide-list code { background: rgba(255, 255, 255, 0.08); padding: 2px 5px; border-radius: 4px; }
-
     .trust-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .trust-list li {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.83rem;
-      line-height: 1.45;
-      color: #e2e8f0;
-    }
+    .trust-list li { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px 12px; font-size: 0.83rem; line-height: 1.45; color: #e2e8f0; }
     .trust-list strong { color: #ffffff; }
-
     .socials { display: flex; flex-direction: column; gap: 8px; }
-    .social-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      text-decoration: none;
-      background: var(--btn-bg);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 6px;
-      padding: 11px 14px;
-      color: #ffffff;
-      font-size: 0.86rem;
-      font-weight: 700;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
+    .social-link { display: flex; align-items: center; justify-content: space-between; text-decoration: none; background: var(--btn-bg); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; padding: 11px 14px; color: #ffffff; font-size: 0.86rem; font-weight: 700; transition: background 0.15s ease, border-color 0.15s ease; }
     .social-link:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.28); }
     .social-link span { color: var(--text-muted); font-weight: 500; font-size: 0.78rem; }
 
@@ -839,11 +655,10 @@
     </svg>
   </div>
 
-  <!-- Navbar sin "Comentarios" -->
+  <!-- Navbar -->
   <nav class="topbar" aria-label="Navegación principal">
     <div class="brand">TINO MODS</div>
     <div class="nav-actions">
-      <button id="openGuideBtn" class="nav-btn" type="button">Guía</button>
       <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
       <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
     </div>
@@ -855,7 +670,6 @@
   </header>
 
   <main class="catalog-shell">
-    <!-- 3 Pestañas: NeoForge, Forge, Plugins -->
     <div class="tabs-bar" role="tablist" aria-label="Categorías">
       <button class="tab-btn active" type="button" role="tab" data-tab="neoforge" aria-selected="true">
         NeoForge <span class="tab-count">1</span>
@@ -868,7 +682,6 @@
       </button>
     </div>
 
-    <!-- Lista NeoForge -->
     <section id="panel-neoforge" class="tab-panel active" role="tabpanel">
       <button class="mod-row" type="button" id="openRobleisDrawer">
         <div class="mod-row-img">
@@ -883,13 +696,12 @@
           <p class="mod-row-desc">Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.</p>
         </div>
         <div class="mod-row-meta">
-          <span id="rowDownloadCount" class="meta-pill">...</span>
+          <span id="rowDownloadCount" class="meta-pill">0 descargas</span>
           <span class="open-label">Ver detalles →</span>
         </div>
       </button>
     </section>
 
-    <!-- Lista Forge -->
     <section id="panel-forge" class="tab-panel" role="tabpanel">
       <div class="empty-state">
         <h3>Próximamente en Forge</h3>
@@ -897,7 +709,6 @@
       </div>
     </section>
 
-    <!-- Lista Plugins -->
     <section id="panel-plugins" class="tab-panel" role="tabpanel">
       <div class="empty-state">
         <h3>Próximamente Plugins</h3>
@@ -906,7 +717,26 @@
     </section>
   </main>
 
-  <!-- Drawer lateral derecho rediseñado con comentarios por mod -->
+  <!-- Guía al final de las 3 categorías -->
+  <section class="guide-footer-section" aria-label="Guía por categoría">
+    <h2>Guía de descarga e instalación</h2>
+    <div class="guide-grid">
+      <article class="guide-card">
+        <h3>NeoForge</h3>
+        <p>Entrá a la pestaña <strong>NeoForge</strong>, abrí el mod, mantené apretado <strong>Descargar .JAR</strong> y copiá el archivo a <code>mods/</code> en tu instancia NeoForge.</p>
+      </article>
+      <article class="guide-card">
+        <h3>Forge</h3>
+        <p>Cuando haya mods en <strong>Forge</strong>, descargá el <code>.jar</code> desde su panel lateral y colocalo en <code>mods/</code> de tu perfil Forge (sin descomprimir).</p>
+      </article>
+      <article class="guide-card">
+        <h3>Plugins</h3>
+        <p>Cuando haya <strong>Plugins</strong>, descargá el <code>.jar</code> y ponelo en <code>plugins/</code> de tu servidor Paper, Spigot o Purpur; luego reiniciá el server.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Drawer lateral derecho -->
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
   <aside id="modDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
     <div class="drawer-head">
@@ -935,7 +765,7 @@
         </div>
         <div class="stat-box">
           <span class="stat-label">Descargas</span>
-          <span id="drawerDownloadCount" class="stat-value">...</span>
+          <span id="drawerDownloadCount" class="stat-value">0</span>
         </div>
       </div>
 
@@ -966,7 +796,6 @@
 
       <div class="drawer-divider"></div>
 
-      <!-- Comentarios específicos de ESTE mod -->
       <section class="drawer-section" aria-label="Comentarios del mod">
         <div class="comments-head">
           <h3>Comentarios del mod</h3>
@@ -983,24 +812,6 @@
       </section>
     </div>
   </aside>
-
-  <!-- Modal Guía -->
-  <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="guideTitle">Guía de instalación</h2>
-        <button id="closeGuideBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
-      </div>
-      <p><strong>Cargador:</strong> NeoForge (compatible con la versión del mod).</p>
-      <ol class="guide-list">
-        <li>Abrí la pestaña <strong>NeoForge</strong> y hacé click en el mod.</li>
-        <li>Mantené apretado <strong>Descargar .JAR</strong> hasta romper el bloque.</li>
-        <li>Abrí tu instancia de Minecraft y entrá a la carpeta <code>mods/</code>.</li>
-        <li>Pegá el archivo <code>.jar</code> ahí sin descomprimir e iniciá el juego.</li>
-      </ol>
-      <p><strong>Tip:</strong> Jugá de noche y con sonido para notar todos los eventos.</p>
-    </div>
-  </div>
 
   <!-- Modal Seguridad -->
   <div id="securityModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="securityTitle">
@@ -1119,27 +930,24 @@
       });
     });
 
-    // ====== DRAWER DERECHO + COMENTARIOS POR MOD ======
+    // ====== DRAWER DERECHO ======
     const openRobleisDrawer = document.getElementById("openRobleisDrawer");
     const closeDrawerBtn = document.getElementById("closeDrawerBtn");
     const modDrawer = document.getElementById("modDrawer");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
 
     let activeModId = "robleis-horror";
-
     function openDrawer(modId = "robleis-horror") {
       activeModId = modId;
       renderMessages();
       modDrawer.classList.add("open");
       drawerBackdrop.classList.add("open");
     }
-
     function closeDrawer() {
       modDrawer.classList.remove("open");
       drawerBackdrop.classList.remove("open");
       pickaxeCursor.classList.remove("visible", "mining");
     }
-
     openRobleisDrawer.addEventListener("click", () => openDrawer("robleis-horror"));
     closeDrawerBtn.addEventListener("click", closeDrawer);
     drawerBackdrop.addEventListener("click", closeDrawer);
@@ -1154,45 +962,57 @@
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3600);
     }
 
-    // ====== CONTADOR GLOBAL ======
-    const LOCAL_DOWNLOAD_KEY = "tino3d_robleis_horror_downloads_local_v1";
-    const COUNTER_NAMESPACE = "tino3d-mods";
-    const COUNTER_KEY = "robleis-horror-jar";
+    // ====== CONTADOR GLOBAL SEGURO (NO SE REINICIA A 0 EN DISCORD) ======
+    const LOCAL_DOWNLOAD_KEY = "tino_mods_robleis_downloads_v2";
+    const COUNTER_NAMESPACE = "tino-mods-portal";
+    const COUNTER_KEY = "robleis-horror-neoforge";
     const rowDownloadCount = document.getElementById("rowDownloadCount");
     const drawerDownloadCount = document.getElementById("drawerDownloadCount");
 
     function getLocalDownloads() {
       const n = Number(localStorage.getItem(LOCAL_DOWNLOAD_KEY) || "0");
-      return Number.isFinite(n) && n >= 0 ? n : 0;
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
     }
 
     function setDownloadCounts(n) {
-      const num = Number(n);
-      const label = `${num.toLocaleString("es-AR")} ${num === 1 ? "descarga" : "descargas"}`;
-      rowDownloadCount.textContent = label;
+      const num = Math.max(0, Math.floor(Number(n) || 0));
+      rowDownloadCount.textContent = `${num.toLocaleString("es-AR")} ${num === 1 ? "descarga" : "descargas"}`;
       drawerDownloadCount.textContent = num.toLocaleString("es-AR");
     }
 
-    async function fetchGlobalDownloads(increment = false) {
+    // Mostrar caché local al instante
+    setDownloadCounts(getLocalDownloads());
+
+    async function syncGlobalDownloads(increment = false) {
+      const localCurrent = getLocalDownloads();
       const base = `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/${COUNTER_KEY}`;
       const url = increment ? `${base}/up` : base;
+
       try {
         const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error("counter error");
+        if (!res.ok) throw new Error("counter fetch failed");
         const data = await res.json();
-        if (typeof data.count === "number") {
-          localStorage.setItem(LOCAL_DOWNLOAD_KEY, String(data.count));
-          setDownloadCounts(data.count);
+        const remoteCount = typeof data.count === "number" && Number.isFinite(data.count) ? Math.floor(data.count) : null;
+
+        if (remoteCount !== null) {
+          const finalCount = increment
+            ? Math.max(remoteCount, localCurrent + 1)
+            : Math.max(remoteCount, localCurrent);
+          localStorage.setItem(LOCAL_DOWNLOAD_KEY, String(finalCount));
+          setDownloadCounts(finalCount);
           return true;
         }
       } catch {
-        const next = increment ? getLocalDownloads() + 1 : getLocalDownloads();
-        localStorage.setItem(LOCAL_DOWNLOAD_KEY, String(next));
-        setDownloadCounts(next);
+        // Fallback local si la API está bloqueada o sin conexión
       }
+
+      const fallback = increment ? localCurrent + 1 : localCurrent;
+      localStorage.setItem(LOCAL_DOWNLOAD_KEY, String(fallback));
+      setDownloadCounts(fallback);
       return false;
     }
-    fetchGlobalDownloads(false);
+
+    syncGlobalDownloads(false);
 
     // ====== PICO ANIMADO Y MINADO ======
     const downloadLink = document.getElementById("downloadLink");
@@ -1269,7 +1089,7 @@
 
     let miningTimer = null, stage = 0, isBroken = false;
     async function triggerRealDownload() {
-      await fetchGlobalDownloads(true);
+      await syncGlobalDownloads(true);
       showToast("Un usuario descargó el mod");
       const a = document.createElement("a");
       a.href = downloadLink.getAttribute("href");
@@ -1332,22 +1152,15 @@
     window.addEventListener("pointerup", () => stopMining(true));
     window.addEventListener("pointercancel", () => stopMining(true));
 
-    // ====== MODALES (GUÍA Y SEGURIDAD) ======
-    const openGuideBtn = document.getElementById("openGuideBtn");
-    const closeGuideBtn = document.getElementById("closeGuideBtn");
-    const guideModal = document.getElementById("guideModal");
+    // ====== MODAL SEGURIDAD & COPIAR LINK ======
     const openSecurityBtn = document.getElementById("openSecurityBtn");
     const closeSecurityBtn = document.getElementById("closeSecurityBtn");
     const securityModal = document.getElementById("securityModal");
     const copyLinkBtn = document.getElementById("copyLinkBtn");
 
-    function openModal(modal) { modal.classList.add("open"); }
-    function closeModal(modal) { modal.classList.remove("open"); }
-
-    openGuideBtn.addEventListener("click", () => openModal(guideModal));
-    closeGuideBtn.addEventListener("click", () => closeModal(guideModal));
-    openSecurityBtn.addEventListener("click", () => openModal(securityModal));
-    closeSecurityBtn.addEventListener("click", () => closeModal(securityModal));
+    openSecurityBtn.addEventListener("click", () => securityModal.classList.add("open"));
+    closeSecurityBtn.addEventListener("click", () => securityModal.classList.remove("open"));
+    securityModal.addEventListener("click", (e) => { if (e.target === securityModal) securityModal.classList.remove("open"); });
 
     copyLinkBtn.addEventListener("click", async () => {
       try {
@@ -1358,14 +1171,10 @@
       }
     });
 
-    for (const modal of [guideModal, securityModal]) {
-      modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(modal); });
-    }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeDrawer();
-        closeModal(guideModal);
-        closeModal(securityModal);
+        securityModal.classList.remove("open");
       }
     });
 
