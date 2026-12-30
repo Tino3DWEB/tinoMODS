@@ -5,20 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TINO3D MODS</title>
   <style>
+    :root {
+      --bg-dark: #07070b;
+      --card-bg: rgba(18, 18, 26, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent: #ff4a4a;
+      --accent-glow: rgba(255, 74, 74, 0.3);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
-      background:
-        radial-gradient(ellipse 70% 40% at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 70%),
-        #09090c;
-      color: #f4f4f6;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       padding: 88px 20px 56px;
-      gap: 2.25rem;
+      gap: 2.5rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Fondo Minecraft Parallax */
+    .bg-parallax {
+      position: fixed;
+      top: -5%;
+      left: -5%;
+      width: 110%;
+      height: 110%;
+      background: 
+        linear-gradient(to bottom, rgba(7, 7, 11, 0.45), rgba(7, 7, 11, 0.95)),
+        url('https://images.unsplash.com/photo-1627856013091-fed6e4e30025?q=80&w=1920&auto=format&fit=crop') no-repeat center center;
+      background-size: cover;
+      z-index: -1;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.15s cubic-bezier(0.25, 0.8, 0.25, 1);
+      pointer-events: none;
+      filter: brightness(0.6) contrast(1.1);
+    }
+
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, rgba(255, 74, 74, 0.04) 0%, transparent 60%);
+      z-index: -1;
+      pointer-events: none;
     }
 
     .topbar {
@@ -28,82 +65,125 @@
       z-index: 30;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
     .nav-btn {
-      background: rgba(17, 17, 22, 0.85);
-      color: #f4f4f6;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(20, 20, 28, 0.7);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 999px;
-      padding: 8px 14px;
+      padding: 9px 16px;
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      backdrop-filter: blur(10px);
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .nav-btn:hover {
-      background: rgba(30, 30, 39, 0.95);
+      background: rgba(30, 30, 42, 0.9);
       border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transform: translateY(-1px);
     }
 
-    .nav-btn:active { transform: scale(0.97); }
+    .nav-btn:active { transform: translateY(0); }
 
     header {
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
+      z-index: 5;
     }
 
     h1 {
-      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-size: clamp(2.2rem, 5.5vw, 3.4rem);
       font-weight: 900;
       letter-spacing: 0.18em;
       text-transform: uppercase;
+      background: linear-gradient(135deg, #ffffff 40%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
 
     .subtitle {
       font-size: 0.85rem;
-      color: #8e8e9a;
-      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 600;
     }
 
     .mods-row {
       width: 100%;
       max-width: 1040px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(265px, 310px));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 310px));
       justify-content: center;
-      gap: 20px;
+      gap: 24px;
+      z-index: 5;
     }
 
     .card {
-      background: #101015;
-      border: 1px solid #20202a;
-      border-radius: 18px;
-      padding: 15px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      gap: 14px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 
+        0 20px 45px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
 
     .card:hover {
-      border-color: #323242;
-      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-4px);
+      box-shadow: 
+        0 24px 50px rgba(0, 0, 0, 0.6),
+        0 0 20px rgba(255, 255, 255, 0.05);
+    }
+
+    .img-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #050507;
     }
 
     .card img {
       width: 100%;
-      aspect-ratio: 1 / 1;
+      height: 100%;
       object-fit: cover;
-      border-radius: 12px;
-      background: #050507;
       image-rendering: pixelated;
+    }
+
+    .tag-horror {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(239, 68, 68, 0.85);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 6px;
+      backdrop-filter: blur(4px);
     }
 
     .header-row {
@@ -114,48 +194,49 @@
     }
 
     .title {
-      font-size: 1.08rem;
+      font-size: 1.15rem;
       font-weight: 800;
+      color: #ffffff;
     }
 
     .sub {
       font-size: 0.74rem;
-      color: #8e8e9a;
+      color: var(--text-muted);
       margin-top: 2px;
-      word-break: break-all;
+      font-family: monospace;
     }
 
     .downloads-pill {
       flex-shrink: 0;
-      background: #17171f;
-      border: 1px solid #282835;
-      color: #d4d4dc;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f1f5f9;
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 5px 9px;
+      padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
     .desc {
-      font-size: 0.84rem;
-      line-height: 1.48;
-      color: #c5c5d0;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #cbd5e1;
     }
 
     details {
-      background: #0b0b0f;
-      border: 1px solid #1d1d26;
-      border-radius: 11px;
-      padding: 9px 11px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 10px 12px;
       font-size: 0.8rem;
-      color: #b4b4c0;
+      color: #94a3b8;
     }
 
     summary {
       cursor: pointer;
       font-weight: 700;
-      color: #f4f4f6;
+      color: #ffffff;
       list-style: none;
       display: flex;
       align-items: center;
@@ -163,7 +244,7 @@
     }
 
     summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; font-size: 1rem; color: #8e8e9a; }
+    summary::after { content: "+"; font-size: 1.05rem; color: var(--text-muted); }
     details[open] summary::after { content: "−"; }
 
     .guide {
@@ -171,11 +252,11 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      line-height: 1.42;
+      line-height: 1.45;
     }
 
     .guide strong { color: #ffffff; }
-    .guide ol { padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
+    .guide ol { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
 
     .btn {
       display: block;
@@ -186,22 +267,30 @@
       color: #09090c;
       font-weight: 800;
       font-size: 0.88rem;
-      padding: 11px 14px;
-      border-radius: 11px;
+      padding: 12px 16px;
+      border-radius: 12px;
       border: none;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.15);
     }
 
-    .btn:hover { opacity: 0.92; }
-    .btn:active { transform: scale(0.98); }
+    .btn:hover {
+      background: #f1f5f9;
+      box-shadow: 0 6px 18px rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
 
+    .btn:active { transform: translateY(0); }
+
+    /* Modales */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
+      background: rgba(5, 5, 8, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -213,14 +302,17 @@
     .modal {
       width: 100%;
       max-width: 440px;
-      background: #111116;
-      border: 1px solid #282835;
-      border-radius: 18px;
-      padding: 20px;
+      background: rgba(20, 20, 28, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
-      gap: 13px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      gap: 14px;
+      box-shadow: 
+        0 28px 70px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
     }
 
     .modal-head {
@@ -231,25 +323,35 @@
     }
 
     .modal-head h2 {
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       font-weight: 800;
+      color: #ffffff;
     }
 
     .close-btn {
-      background: #1a1a23;
+      background: rgba(255, 255, 255, 0.06);
       color: #f4f4f6;
-      border: 1px solid #2c2c3a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 999px;
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       font-size: 0.95rem;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
     }
 
     .modal p {
       font-size: 0.89rem;
-      line-height: 1.52;
-      color: #cfcfd9;
+      line-height: 1.55;
+      color: #cbd5e1;
     }
 
     .socials {
@@ -263,23 +365,23 @@
       align-items: center;
       justify-content: space-between;
       text-decoration: none;
-      background: #0b0b0f;
-      border: 1px solid #22222d;
-      border-radius: 11px;
-      padding: 10px 13px;
-      color: #f4f4f6;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: #ffffff;
       font-size: 0.86rem;
       font-weight: 700;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      transition: all 0.15s ease;
     }
 
     .social-link:hover {
-      background: #16161e;
-      border-color: #3d3d4f;
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.2);
     }
 
     .social-link span {
-      color: #8e8e9a;
+      color: var(--text-muted);
       font-weight: 500;
       font-size: 0.78rem;
     }
@@ -287,20 +389,20 @@
     .chat-messages {
       height: 270px;
       overflow-y: auto;
-      background: #0a0a0e;
-      border: 1px solid #20202a;
-      border-radius: 13px;
-      padding: 11px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
     .msg-item {
-      background: #121218;
-      border: 1px solid #20202a;
-      border-radius: 11px;
-      padding: 9px 11px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 9px 12px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -312,7 +414,7 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 0.73rem;
-      color: #8e8e9a;
+      color: var(--text-muted);
     }
 
     .msg-meta-right {
@@ -329,27 +431,28 @@
     .msg-delete {
       background: transparent;
       border: none;
-      color: #9e9eab;
+      color: #f87171;
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       padding: 0;
       text-decoration: underline;
+      opacity: 0.8;
     }
 
-    .msg-delete:hover { color: #f87171; }
+    .msg-delete:hover { opacity: 1; }
 
     .msg-text {
       font-size: 0.86rem;
-      line-height: 1.4;
-      color: #e4e4ec;
+      line-height: 1.42;
+      color: #e2e8f0;
       word-break: break-word;
     }
 
     .empty-msg {
       margin: auto;
       font-size: 0.82rem;
-      color: #71717d;
+      color: var(--text-muted);
       text-align: center;
       padding: 12px;
     }
@@ -366,17 +469,17 @@
     }
 
     .chat-form input {
-      background: #0a0a0e;
-      border: 1px solid #23232e;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
-      padding: 9px 11px;
-      color: #f4f4f6;
+      padding: 10px 12px;
+      color: #ffffff;
       font-family: inherit;
       font-size: 0.86rem;
       outline: none;
     }
 
-    .chat-form input:focus { border-color: #4f4f63; }
+    .chat-form input:focus { border-color: rgba(255, 255, 255, 0.25); }
     .chat-author { width: 112px; flex-shrink: 0; }
     .chat-input { flex: 1; min-width: 0; }
 
@@ -389,12 +492,17 @@
       font-weight: 800;
       font-size: 0.84rem;
       cursor: pointer;
+      transition: opacity 0.15s ease;
     }
 
     .btn-send:hover { opacity: 0.92; }
   </style>
 </head>
 <body>
+  <!-- Fondo Minecraft Parallax -->
+  <div id="bgParallax" class="bg-parallax"></div>
+  <div class="bg-overlay"></div>
+
   <nav class="topbar" aria-label="Navegación">
     <button id="openChatBtn" class="nav-btn" type="button">Comentarios</button>
     <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
@@ -407,7 +515,10 @@
 
   <section class="mods-row" aria-label="Lista de mods">
     <article class="card">
-      <img src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
+      <div class="img-container">
+        <img src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
+        <span class="tag-horror">Terror</span>
+      </div>
 
       <div class="header-row">
         <div>
@@ -446,6 +557,7 @@
     </article>
   </section>
 
+  <!-- Modal Minichat -->
   <div id="chatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
     <div class="modal">
       <div class="modal-head">
@@ -480,6 +592,7 @@
     </div>
   </div>
 
+  <!-- Modal Seguridad -->
   <div id="securityModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="securityTitle">
     <div class="modal">
       <div class="modal-head">
@@ -507,6 +620,14 @@
   </div>
 
   <script>
+    // Efecto Parallax de fondo
+    const bgParallax = document.getElementById("bgParallax");
+    document.addEventListener("mousemove", (e) => {
+      const x = (e.clientX - window.innerWidth / 2) / 35;
+      const y = (e.clientY - window.innerHeight / 2) / 35;
+      bgParallax.style.transform = `translate3d(${-x}px, ${-y}px, 0)`;
+    });
+
     const DOWNLOAD_KEY = "tino3d_robleis_horror_downloads_v1";
     const CHAT_KEY = "tino3d_minichat_messages_v2";
     const OWNER_KEY = "tino3d_minichat_owner_id_v1";
