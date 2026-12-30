@@ -602,6 +602,7 @@
   <nav class="topbar" aria-label="Navegación principal">
     <div class="brand">TINO MODS</div>
     <div class="nav-actions">
+      <button id="refreshCountBtn" class="nav-btn" type="button">Actualizar</button>
       <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
       <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
     </div>
@@ -628,7 +629,7 @@
     <section id="panel-neoforge" class="tab-panel active" role="tabpanel">
       <button class="mod-row" type="button" id="openRobleisDrawer">
         <div class="mod-row-img">
-          <img src="./descarga%20(10).jpeg?v=link1" alt="Robleis Horror" onerror="this.src='./minecraft-pfp-1024.png';" />
+          <img src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
         </div>
         <div class="mod-row-info">
           <div class="mod-row-top">
@@ -703,7 +704,7 @@
     <div class="drawer-body">
       <div class="drawer-hero">
         <div class="drawer-icon">
-          <img id="drawerImg" src="./descarga%20(10).jpeg?v=link1" alt="Robleis Horror" onerror="this.src='./minecraft-pfp-1024.png';" />
+          <img id="drawerImg" src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
         </div>
         <div class="drawer-hero-info">
           <h2 id="drawerTitle">Robleis Horror</h2>
@@ -911,6 +912,7 @@
       renderMessages();
       modDrawer.classList.add("open");
       drawerBackdrop.classList.add("open");
+      syncGlobalDownloads(false);
     }
     function closeDrawer() {
       modDrawer.classList.remove("open");
@@ -931,10 +933,11 @@
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3800);
     }
 
-    // ====== CONTADOR GLOBAL COMPARTIDO ======
-    const LOCAL_DOWNLOAD_KEY = "tino_mods_robleis_downloads_v3";
+    // ====== CONTADOR GLOBAL COMPARTIDO (CHROME <-> EDGE) ======
+    const LOCAL_DOWNLOAD_KEY = "tino_mods_robleis_downloads_v4";
     const rowDownloadCount = document.getElementById("rowDownloadCount");
     const drawerDownloadCount = document.getElementById("drawerDownloadCount");
+    const refreshCountBtn = document.getElementById("refreshCountBtn");
 
     function getLocalCount() {
       const n = Number(localStorage.getItem(LOCAL_DOWNLOAD_KEY) || "0");
@@ -950,33 +953,67 @@
 
     setDownloadCounts(getLocalCount());
 
-    async function syncGlobalDownloads(increment = false) {
-      const current = getLocalCount();
-      const namespace = "tino3dweb-tinomods-v2";
-      const key = "robleis-horror";
-      const url = increment
-        ? `https://api.counterapi.dev/v1/${namespace}/${key}/up`
-        : `https://api.counterapi.dev/v1/${namespace}/${key}`;
-
+    async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+      const ctrl = new AbortController();
+      const id = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
-        const res = await fetch(url, { cache: "no-store" });
+        const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        return await res.json();
+      } finally {
+        clearTimeout(id);
+      }
+    }
+
+    async function syncGlobalDownloads(increment = false) {
+      const ns = "tino3dweb-tinomods-v3";
+      const key = "robleis-horror";
+
+      // 1) Intento principal: api.countapi.xyz
+      try {
+        const url = increment
+          ? `https://api.countapi.xyz/hit/${ns}/${key}`
+          : `https://api.countapi.xyz/get/${ns}/${key}`;
+        const data = await fetchJsonWithTimeout(url);
+        if (typeof data?.value === "number" && Number.isFinite(data.value)) {
+          setDownloadCounts(data.value);
+          return true;
+        }
+      } catch (_) {}
+
+      // 2) Respaldo: api.counterapi.dev/v1
+      try {
+        const url = increment
+          ? `https://api.counterapi.dev/v1/${ns}/${key}/up`
+          : `https://api.counterapi.dev/v1/${ns}/${key}`;
+        const data = await fetchJsonWithTimeout(url);
         if (typeof data?.count === "number" && Number.isFinite(data.count)) {
           setDownloadCounts(data.count);
           return true;
         }
-      } catch (err) {
-        console.warn("Contador remoto no disponible, usando respaldo local:", err);
-      }
+      } catch (_) {}
 
+      // 3) Fallback local solo si ambos servicios están bloqueados/caídos
       if (increment) {
-        setDownloadCounts(current + 1);
+        setDownloadCounts(getLocalCount() + 1);
       }
       return false;
     }
 
+    refreshCountBtn.addEventListener("click", async () => {
+      const ok = await syncGlobalDownloads(false);
+      showToast(ok ? "Contador actualizado" : "Sin conexión con el servidor de conteo");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") syncGlobalDownloads(false);
+    });
+    window.addEventListener("focus", () => syncGlobalDownloads(false));
+
     syncGlobalDownloads(false);
+    setInterval(() => {
+      if (document.visibilityState === "visible") syncGlobalDownloads(false);
+    }, 15000);
 
     // ====== PICO ANIMADO Y MINADO ======
     const downloadLink = document.getElementById("downloadLink");
