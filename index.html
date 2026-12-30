@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg-dark: #070910;
-      --card-bg: rgba(14, 17, 26, 0.78);
-      --card-border: rgba(255, 255, 255, 0.12);
+      --card-bg: rgba(14, 17, 26, 0.8);
+      --card-border: rgba(255, 255, 255, 0.14);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -30,8 +30,8 @@
       position: relative;
     }
 
-    /* Fondo Canvas de Mundo de Minecraft en tiempo real */
-    #mcWorldBg {
+    /* Solo cielo de Minecraft con luna, estrellas y nubes */
+    #mcSkyBg {
       position: fixed;
       inset: 0;
       width: 100vw;
@@ -41,22 +41,10 @@
       image-rendering: pixelated;
     }
 
-    /* Si algún día querés usar una captura propia de Minecraft, ponela como fondo-mc.png en el repo y descomentá esto:
-    .custom-bg {
-      position: fixed;
-      inset: -4%;
-      width: 108%;
-      height: 108%;
-      background: url('./fondo-mc.png') center/cover no-repeat;
-      z-index: -2;
-      filter: brightness(0.55);
-    }
-    */
-
     .bg-vignette {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 35%, rgba(7, 9, 16, 0.12) 0%, rgba(5, 7, 13, 0.72) 100%);
+      background: radial-gradient(circle at 50% 42%, rgba(7, 9, 16, 0.08) 0%, rgba(5, 7, 13, 0.65) 100%);
       z-index: -1;
       pointer-events: none;
     }
@@ -71,27 +59,46 @@
       gap: 10px;
     }
 
-    .nav-btn {
-      background: rgba(15, 19, 30, 0.78);
+    /* Teclas cuadradas con animación de rotura estilo Minecraft */
+    .mc-key {
+      position: relative;
+      overflow: hidden;
+      background: rgba(18, 22, 34, 0.88);
       color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      padding: 9px 16px;
-      font-size: 0.82rem;
-      font-weight: 700;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.55), 0 4px 0 rgba(0, 0, 0, 0.45);
+      border-radius: 4px;
+      font-weight: 800;
       cursor: pointer;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: all 0.2s ease;
+      user-select: none;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
-    .nav-btn:hover {
-      background: rgba(28, 35, 52, 0.92);
-      border-color: rgba(255, 255, 255, 0.3);
-      transform: translateY(-1px);
+    .mc-key:hover {
+      background: rgba(30, 36, 54, 0.96);
+      border-color: rgba(255, 255, 255, 0.42);
     }
 
-    .nav-btn:active { transform: translateY(0); }
+    .mc-key:active {
+      transform: translateY(2px);
+      box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.6);
+    }
+
+    .nav-btn {
+      padding: 9px 15px;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+    }
+
+    .crack-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      image-rendering: pixelated;
+    }
 
     header {
       text-align: center;
@@ -107,7 +114,7 @@
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #ffffff;
-      text-shadow: 0 4px 0 #111827, 0 10px 28px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 4px 0 #0f172a, 0 12px 28px rgba(0, 0, 0, 0.7);
     }
 
     .subtitle {
@@ -131,36 +138,25 @@
 
     .card {
       background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
+      border: 2px solid var(--card-border);
+      border-radius: 8px;
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 13px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow:
-        0 20px 45px rgba(0, 0, 0, 0.58),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-
-    .card:hover {
-      border-color: rgba(255, 255, 255, 0.26);
-      transform: translateY(-4px);
-      box-shadow:
-        0 26px 55px rgba(0, 0, 0, 0.68),
-        0 0 24px rgba(125, 211, 252, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.58);
     }
 
     .img-container {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 13px;
+      border-radius: 4px;
       overflow: hidden;
       background: #050507;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.12);
     }
 
     .card img {
@@ -174,15 +170,15 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(220, 38, 38, 0.9);
+      background: rgba(220, 38, 38, 0.92);
       color: #ffffff;
       font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 4px 9px;
-      border-radius: 6px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+      padding: 4px 8px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
     .header-row {
@@ -192,42 +188,27 @@
       gap: 8px;
     }
 
-    .title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .sub {
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-      font-family: monospace;
-      word-break: break-all;
-    }
+    .title { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
+    .sub { font-size: 0.73rem; color: var(--text-muted); margin-top: 2px; font-family: monospace; word-break: break-all; }
 
     .downloads-pill {
       flex-shrink: 0;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: #f1f5f9;
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
+      padding: 5px 9px;
+      border-radius: 4px;
       white-space: nowrap;
     }
 
-    .desc {
-      font-size: 0.85rem;
-      line-height: 1.5;
-      color: #e2e8f0;
-    }
+    .desc { font-size: 0.85rem; line-height: 1.5; color: #e2e8f0; }
 
     details {
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
       padding: 10px 12px;
       font-size: 0.8rem;
       color: #cbd5e1;
@@ -247,43 +228,24 @@
     summary::after { content: "+"; font-size: 1.05rem; color: var(--text-muted); }
     details[open] summary::after { content: "−"; }
 
-    .guide {
-      margin-top: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      line-height: 1.45;
-    }
-
+    .guide { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
     .guide strong { color: #ffffff; }
     .guide ol { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
 
-    .btn {
+    .btn-download {
       display: block;
       width: 100%;
       text-align: center;
       text-decoration: none;
       background: #4ade80;
       color: #052e16;
+      border-color: #bbf7d0;
       font-weight: 900;
       font-size: 0.9rem;
       padding: 12px 16px;
-      border-radius: 12px;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #16a34a, 0 8px 20px rgba(74, 222, 128, 0.25);
-      transition: all 0.15s ease;
     }
 
-    .btn:hover {
-      background: #86efac;
-      transform: translateY(-1px);
-    }
-
-    .btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #16a34a;
-    }
+    .btn-download:hover { background: #86efac; }
 
     /* Modales */
     .modal-backdrop {
@@ -292,7 +254,6 @@
       z-index: 50;
       background: rgba(5, 7, 13, 0.78);
       backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -305,39 +266,28 @@
       width: 100%;
       max-width: 440px;
       background: rgba(15, 19, 30, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
       padding: 22px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
     }
 
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .modal-head h2 { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
 
     .close-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #f4f4f6;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
       width: 32px;
       height: 32px;
       font-size: 0.95rem;
-      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .close-btn:hover { background: rgba(255, 255, 255, 0.16); }
-
     .modal p { font-size: 0.89rem; line-height: 1.55; color: #cbd5e1; }
-
     .socials { display: flex; flex-direction: column; gap: 8px; }
 
     .social-link {
@@ -345,29 +295,24 @@
       align-items: center;
       justify-content: space-between;
       text-decoration: none;
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
       padding: 11px 14px;
       color: #ffffff;
       font-size: 0.86rem;
       font-weight: 700;
-      transition: all 0.15s ease;
     }
 
-    .social-link:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-
+    .social-link:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.25); }
     .social-link span { color: var(--text-muted); font-weight: 500; font-size: 0.78rem; }
 
     .chat-messages {
       height: 270px;
       overflow-y: auto;
-      background: rgba(0, 0, 0, 0.34);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -376,23 +321,15 @@
 
     .msg-item {
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
       padding: 9px 12px;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .msg-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.73rem;
-      color: var(--text-muted);
-    }
-
+    .msg-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.73rem; color: var(--text-muted); }
     .msg-meta-right { display: flex; align-items: center; gap: 8px; }
     .msg-author { font-weight: 700; color: #ffffff; }
 
@@ -408,22 +345,15 @@
     }
 
     .msg-text { font-size: 0.86rem; line-height: 1.42; color: #e2e8f0; word-break: break-word; }
-
-    .empty-msg {
-      margin: auto;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      text-align: center;
-      padding: 12px;
-    }
+    .empty-msg { margin: auto; font-size: 0.82rem; color: var(--text-muted); text-align: center; padding: 12px; }
 
     .chat-form { display: flex; flex-direction: column; gap: 8px; }
     .chat-row { display: flex; gap: 7px; }
 
     .chat-form input {
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
       padding: 10px 12px;
       color: #ffffff;
       font-family: inherit;
@@ -431,29 +361,26 @@
       outline: none;
     }
 
-    .chat-form input:focus { border-color: rgba(255, 255, 255, 0.28); }
+    .chat-form input:focus { border-color: rgba(255, 255, 255, 0.35); }
     .chat-author { width: 112px; flex-shrink: 0; }
     .chat-input { flex: 1; min-width: 0; }
 
     .btn-send {
       background: #ffffff;
       color: #09090c;
-      border: none;
-      border-radius: 10px;
+      border-color: #ffffff;
       padding: 0 14px;
-      font-weight: 800;
       font-size: 0.84rem;
-      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <canvas id="mcWorldBg"></canvas>
+  <canvas id="mcSkyBg"></canvas>
   <div class="bg-vignette"></div>
 
   <nav class="topbar" aria-label="Navegación">
-    <button id="openChatBtn" class="nav-btn" type="button">Comentarios</button>
-    <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
+    <button id="openChatBtn" class="mc-key nav-btn" type="button">Comentarios</button>
+    <button id="openSecurityBtn" class="mc-key nav-btn" type="button">Seguridad</button>
   </nav>
 
   <header>
@@ -496,7 +423,7 @@
 
       <a
         id="downloadLink"
-        class="btn"
+        class="mc-key btn-download"
         href="./robleis_stalker-neoforge-26.3-v4.jar"
         download="robleis_stalker-neoforge-26.3-v4.jar"
       >
@@ -510,7 +437,7 @@
     <div class="modal">
       <div class="modal-head">
         <h2 id="chatTitle">Minichat • TINO3D MODS</h2>
-        <button id="closeChatBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+        <button id="closeChatBtn" class="mc-key close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <p>Opiná sobre los mods o charlá de cualquier cosa. Solo podés borrar tus propios mensajes.</p>
 
@@ -520,7 +447,7 @@
         <div class="chat-row">
           <input id="chatAuthor" class="chat-author" type="text" maxlength="24" placeholder="Apodo" required />
           <input id="chatInput" class="chat-input" type="text" maxlength="260" placeholder="Escribí un mensaje..." required />
-          <button class="btn-send" type="submit">Enviar</button>
+          <button class="mc-key btn-send" type="submit">Enviar</button>
         </div>
       </form>
     </div>
@@ -531,7 +458,7 @@
     <div class="modal">
       <div class="modal-head">
         <h2 id="securityTitle">Seguridad</h2>
-        <button id="closeSecurityBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+        <button id="closeSecurityBtn" class="mc-key close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <p>
         Esta página está hecha 100% por un desarrollador de 16 años que no busca malas intenciones con estos mods y que además es creador de contenido.
@@ -551,9 +478,9 @@
   </div>
 
   <script>
-    // ====== FONDO 3D/PARALLAX DE MUNDO MINECRAFT ======
-    const canvas = document.getElementById("mcWorldBg");
-    const ctx = canvas.getContext("2d");
+    // ====== SOLO CIELO DE MINECRAFT (LUNA, ESTRELLAS, NUBES) ======
+    const skyCanvas = document.getElementById("mcSkyBg");
+    const skyCtx = skyCanvas.getContext("2d");
 
     let targetMX = 0, targetMY = 0;
     let mx = 0, my = 0;
@@ -563,196 +490,142 @@
       targetMY = (e.clientY / window.innerHeight - 0.5) * 2;
     });
 
-    let W = 0, H = 0, block = 32;
-    let stars = [], clouds = [], farCols = [], nearCols = [], trees = [], fireflies = [];
+    let W = 0, H = 0, unit = 32;
+    let stars = [], clouds = [];
 
-    function initWorld() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      block = Math.max(24, Math.min(40, Math.floor(W / 40)));
+    function initSky() {
+      W = skyCanvas.width = window.innerWidth;
+      H = skyCanvas.height = window.innerHeight;
+      unit = Math.max(24, Math.min(42, Math.floor(W / 38)));
 
-      stars = Array.from({ length: 75 }, () => ({
+      stars = Array.from({ length: 110 }, () => ({
         x: Math.random() * W,
-        y: Math.random() * H * 0.55,
-        s: Math.random() > 0.7 ? 4 : 2,
-        a: 0.35 + Math.random() * 0.65
-      }));
-
-      clouds = Array.from({ length: 7 }, () => ({
-        x: Math.random() * (W + 300) - 150,
-        y: H * (0.08 + Math.random() * 0.28),
-        w: block * (3 + Math.floor(Math.random() * 5)),
-        h: block * 0.85,
-        sp: 0.15 + Math.random() * 0.2
-      }));
-
-      const totalCols = Math.ceil((W + block * 10) / block);
-      farCols = [];
-      let fh = 6;
-      for (let i = 0; i < totalCols; i++) {
-        fh += Math.floor(Math.random() * 3) - 1;
-        fh = Math.max(4, Math.min(10, fh));
-        farCols.push(fh);
-      }
-
-      nearCols = [];
-      trees = [];
-      let nh = 4;
-      for (let i = 0; i < totalCols; i++) {
-        if (Math.random() > 0.45) {
-          nh += Math.floor(Math.random() * 3) - 1;
-          nh = Math.max(2, Math.min(6, nh));
-        }
-        nearCols.push(nh);
-        if (i > 1 && i < totalCols - 2 && Math.random() > 0.82) {
-          trees.push({ col: i, height: 3 + Math.floor(Math.random() * 2) });
-        }
-      }
-
-      fireflies = Array.from({ length: 18 }, () => ({
-        x: Math.random() * W,
-        y: H * (0.45 + Math.random() * 0.48),
-        vy: -0.18 - Math.random() * 0.25,
+        y: Math.random() * H * 0.85,
+        s: Math.random() > 0.72 ? 4 : 2,
+        a: 0.35 + Math.random() * 0.65,
         phase: Math.random() * Math.PI * 2
       }));
+
+      clouds = Array.from({ length: 8 }, () => ({
+        x: Math.random() * (W + 360) - 180,
+        y: H * (0.14 + Math.random() * 0.55),
+        w: unit * (3 + Math.floor(Math.random() * 5)),
+        h: unit * 0.9,
+        sp: 0.16 + Math.random() * 0.22
+      }));
     }
 
-    function drawBlock(x, y, size, topColor, bodyColor, shadeColor) {
-      ctx.fillStyle = bodyColor;
-      ctx.fillRect(x, y, size, size);
-      if (topColor) {
-        ctx.fillStyle = topColor;
-        ctx.fillRect(x, y, size, Math.max(6, Math.floor(size * 0.28)));
-      }
-      ctx.fillStyle = shadeColor;
-      ctx.fillRect(x + size - 3, y, 3, size);
-      ctx.fillRect(x, y + size - 3, size, 3);
-    }
-
-    function drawTree(x, groundY, size, trunkH) {
-      // Tronco
-      for (let t = 1; t <= trunkH; t++) {
-        drawBlock(x, groundY - t * size, size, null, "#5c3c24", "#3e2716");
-      }
-      // Hojas cúbicas
-      const topY = groundY - trunkH * size;
-      const leaves = [
-        [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0],
-        [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1],
-        [-1, -2], [0, -2], [1, -2],
-        [0, -3]
-      ];
-      for (const [dx, dy] of leaves) {
-        drawBlock(x + dx * size, topY + dy * size, size, "#2f7a32", "#1e5b24", "#133d18");
-      }
-    }
-
-    let tick = 0;
-    function renderWorld() {
-      tick += 0.02;
+    let skyTick = 0;
+    function renderSky() {
+      skyTick += 0.02;
       mx += (targetMX - mx) * 0.08;
       my += (targetMY - my) * 0.08;
 
-      // Cielo nocturno degradado estilo Minecraft
-      const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, "#090f24");
-      sky.addColorStop(0.5, "#152347");
-      sky.addColorStop(1, "#1e3a5f");
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, W, H);
+      const grad = skyCtx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "#050814");
+      grad.addColorStop(0.55, "#101c3a");
+      grad.addColorStop(1, "#1a2f56");
+      skyCtx.fillStyle = grad;
+      skyCtx.fillRect(0, 0, W, H);
 
       // Estrellas cuadradas
       for (const s of stars) {
-        const px = s.x - mx * 8;
-        const py = s.y - my * 6;
-        ctx.fillStyle = `rgba(255, 255, 255, ${s.a * (0.75 + Math.sin(tick + s.x) * 0.25)})`;
-        ctx.fillRect(px, py, s.s, s.s);
+        const px = s.x - mx * 10;
+        const py = s.y - my * 8;
+        const alpha = s.a * (0.72 + Math.sin(skyTick + s.phase) * 0.28);
+        skyCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        skyCtx.fillRect(px, py, s.s, s.s);
       }
 
       // Luna cuadrada de Minecraft
-      const moonSize = block * 2.2;
-      const moonX = W * 0.16 - mx * 14;
-      const moonY = H * 0.13 - my * 10;
-      ctx.fillStyle = "rgba(226, 232, 240, 0.12)";
-      ctx.fillRect(moonX - 10, moonY - 10, moonSize + 20, moonSize + 20);
-      ctx.fillStyle = "#f1f5f9";
-      ctx.fillRect(moonX, moonY, moonSize, moonSize);
-      ctx.fillStyle = "#cbd5e1";
-      ctx.fillRect(moonX + 8, moonY + 10, moonSize * 0.28, moonSize * 0.25);
-      ctx.fillRect(moonX + moonSize * 0.55, moonY + moonSize * 0.55, moonSize * 0.26, moonSize * 0.22);
+      const moonSize = unit * 2.5;
+      const moonX = W * 0.18 - mx * 18;
+      const moonY = H * 0.16 - my * 14;
+      skyCtx.fillStyle = "rgba(226, 232, 240, 0.14)";
+      skyCtx.fillRect(moonX - 12, moonY - 12, moonSize + 24, moonSize + 24);
+      skyCtx.fillStyle = "#f8fafc";
+      skyCtx.fillRect(moonX, moonY, moonSize, moonSize);
+      skyCtx.fillStyle = "#cbd5e1";
+      skyCtx.fillRect(moonX + moonSize * 0.14, moonY + moonSize * 0.18, moonSize * 0.26, moonSize * 0.22);
+      skyCtx.fillRect(moonX + moonSize * 0.56, moonY + moonSize * 0.54, moonSize * 0.28, moonSize * 0.24);
 
       // Nubes cuadradas flotando
-      ctx.fillStyle = "rgba(203, 213, 225, 0.16)";
       for (const c of clouds) {
         c.x += c.sp;
-        if (c.x > W + 200) c.x = -c.w - 100;
-        ctx.fillRect(c.x - mx * 20, c.y - my * 12, c.w, c.h);
+        if (c.x > W + 240) c.x = -c.w - 140;
+        const cx = c.x - mx * 28;
+        const cy = c.y - my * 18;
+        skyCtx.fillStyle = "rgba(226, 232, 240, 0.2)";
+        skyCtx.fillRect(cx, cy, c.w, c.h);
+        skyCtx.fillStyle = "rgba(148, 163, 184, 0.14)";
+        skyCtx.fillRect(cx, cy + c.h * 0.72, c.w, c.h * 0.28);
       }
 
-      // Montañas lejanas de bloques (parallax suave)
-      const farOffsetX = -block * 5 - mx * 26;
-      const farOffsetY = H - my * 12;
-      for (let i = 0; i < farCols.length; i++) {
-        const colH = farCols[i];
-        const x = farOffsetX + i * block;
-        for (let r = 0; r < colH; r++) {
-          const y = farOffsetY - (r + 1) * block;
-          const isTop = r === colH - 1;
-          drawBlock(
-            x, y, block,
-            isTop ? "#215a36" : null,
-            isTop ? "#1c2d3b" : "#15212e",
-            "#0f1722"
-          );
-        }
-      }
-
-      // Terreno cercano con bloques de pasto, tierra, piedra y árboles (parallax fuerte)
-      const nearOffsetX = -block * 5 - mx * 52;
-      const nearOffsetY = H + block * 0.6 - my * 24;
-
-      for (const tr of trees) {
-        const groundH = nearCols[tr.col] || 3;
-        const tx = nearOffsetX + tr.col * block;
-        const ty = nearOffsetY - groundH * block;
-        drawTree(tx, ty, block, tr.height);
-      }
-
-      for (let i = 0; i < nearCols.length; i++) {
-        const colH = nearCols[i];
-        const x = nearOffsetX + i * block;
-        for (let r = 0; r < colH; r++) {
-          const y = nearOffsetY - (r + 1) * block;
-          if (r === colH - 1) {
-            drawBlock(x, y, block, "#3e9b3f", "#6b472a", "#4d321c");
-          } else if (r >= colH - 2) {
-            drawBlock(x, y, block, null, "#6b472a", "#4d321c");
-          } else {
-            drawBlock(x, y, block, null, "#505763", "#363b45");
-          }
-        }
-      }
-
-      // Partículas cuadradas (luciérnagas/brasas)
-      for (const f of fireflies) {
-        f.y += f.vy;
-        if (f.y < H * 0.35) {
-          f.y = H * 0.95;
-          f.x = Math.random() * W;
-        }
-        const glow = 0.45 + Math.sin(tick * 2 + f.phase) * 0.4;
-        ctx.fillStyle = `rgba(190, 242, 100, ${glow})`;
-        ctx.fillRect(f.x - mx * 64, f.y - my * 28, 4, 4);
-      }
-
-      requestAnimationFrame(renderWorld);
+      requestAnimationFrame(renderSky);
     }
 
-    window.addEventListener("resize", initWorld);
-    initWorld();
-    renderWorld();
+    window.addEventListener("resize", initSky);
+    initSky();
+    renderSky();
 
-    // ====== LÓGICA DE DESCARGAS, MINICHAT Y SEGURIDAD ======
+    // ====== ROTURA DE TECLAS ESTILO MINECRAFT AL CLICK ======
+    function attachBlockBreak(el) {
+      const overlay = document.createElement("canvas");
+      overlay.className = "crack-canvas";
+      el.appendChild(overlay);
+      const octx = overlay.getContext("2d");
+
+      let stage = 0;
+      let timer = null;
+
+      function drawCracks(level) {
+        const w = (overlay.width = Math.max(1, el.clientWidth));
+        const h = (overlay.height = Math.max(1, el.clientHeight));
+        octx.clearRect(0, 0, w, h);
+        if (level <= 0) return;
+
+        octx.strokeStyle = `rgba(9, 10, 15, ${0.35 + level * 0.12})`;
+        octx.lineWidth = 2;
+
+        const steps = level * 4;
+        for (let i = 0; i < steps; i++) {
+          const sx = ((i * 37) % 100) * 0.01 * w;
+          const sy = ((i * 61) % 100) * 0.01 * h;
+          octx.beginPath();
+          octx.moveTo(sx, sy);
+          octx.lineTo(sx + ((i % 2 === 0 ? 1 : -1) * 14 * level), sy + 9);
+          octx.lineTo(sx + 6, sy + 18);
+          octx.stroke();
+        }
+      }
+
+      el.addEventListener("pointerdown", () => {
+        clearInterval(timer);
+        stage = 1;
+        drawCracks(stage);
+        timer = setInterval(() => {
+          stage += 1;
+          if (stage > 5) {
+            clearInterval(timer);
+            setTimeout(() => drawCracks(0), 180);
+            return;
+          }
+          drawCracks(stage);
+        }, 55);
+      });
+
+      window.addEventListener("pointerup", () => {
+        setTimeout(() => {
+          clearInterval(timer);
+          stage = 0;
+          drawCracks(0);
+        }, 220);
+      });
+    }
+
+    document.querySelectorAll(".mc-key").forEach(attachBlockBreak);
+
+    // ====== DESCARGAS, MINICHAT Y SEGURIDAD ======
     const DOWNLOAD_KEY = "tino3d_robleis_horror_downloads_v1";
     const CHAT_KEY = "tino3d_minichat_messages_v2";
     const OWNER_KEY = "tino3d_minichat_owner_id_v1";
