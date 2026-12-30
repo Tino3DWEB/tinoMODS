@@ -7,8 +7,11 @@
   <style>
     :root {
       --bg-dark: #070910;
-      --card-bg: rgba(14, 17, 26, 0.8);
-      --card-border: rgba(255, 255, 255, 0.14);
+      --card-bg: rgba(10, 12, 18, 0.84);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --btn-bg: #0b0b0f;
+      --btn-hover: #17171f;
+      --btn-border: rgba(255, 255, 255, 0.18);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -30,7 +33,7 @@
       position: relative;
     }
 
-    /* Solo cielo de Minecraft con luna, estrellas y nubes */
+    /* Cielo de Minecraft con luna, estrellas y nubes */
     #mcSkyBg {
       position: fixed;
       inset: 0;
@@ -60,21 +63,19 @@
     }
 
     .nav-btn {
-      background: rgba(14, 19, 31, 0.78);
+      background: var(--btn-bg);
       color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid var(--btn-border);
       border-radius: 6px;
       padding: 9px 16px;
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .nav-btn:hover {
-      background: rgba(26, 34, 54, 0.92);
+      background: var(--btn-hover);
       border-color: rgba(255, 255, 255, 0.34);
     }
 
@@ -94,7 +95,7 @@
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #ffffff;
-      text-shadow: 0 4px 0 #0f172a, 0 12px 28px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 4px 0 #05070c, 0 12px 28px rgba(0, 0, 0, 0.75);
     }
 
     .subtitle {
@@ -118,7 +119,7 @@
 
     .card {
       background: var(--card-bg);
-      border: 2px solid var(--card-border);
+      border: 1px solid var(--card-border);
       border-radius: 10px;
       padding: 16px;
       display: flex;
@@ -136,7 +137,7 @@
       border-radius: 6px;
       overflow: hidden;
       background: #050507;
-      border: 2px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .card img {
@@ -150,7 +151,7 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(220, 38, 38, 0.92);
+      background: rgba(11, 11, 15, 0.9);
       color: #ffffff;
       font-size: 0.7rem;
       font-weight: 800;
@@ -158,7 +159,7 @@
       text-transform: uppercase;
       padding: 4px 8px;
       border-radius: 3px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
     .header-row {
@@ -173,9 +174,9 @@
 
     .downloads-pill {
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #f1f5f9;
+      background: #0b0b0f;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
       font-size: 0.72rem;
       font-weight: 700;
       padding: 5px 9px;
@@ -183,11 +184,11 @@
       white-space: nowrap;
     }
 
-    .desc { font-size: 0.85rem; line-height: 1.5; color: #e2e8f0; }
+    .desc { font-size: 0.85rem; line-height: 1.5; color: #cbd5e1; }
 
     details {
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 6px;
       padding: 10px 12px;
       font-size: 0.8rem;
@@ -212,7 +213,7 @@
     .guide strong { color: #ffffff; }
     .guide ol { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
 
-    /* Tecla de Descarga con textura de tierra y pico animado */
+    /* Botón de Descarga negro minimalista + pico animado y minado */
     .mine-wrapper {
       position: relative;
       width: 100%;
@@ -225,36 +226,35 @@
       overflow: hidden;
       text-align: center;
       text-decoration: none;
-      background-color: #6b472a;
-      background-size: 48px 48px;
-      background-repeat: repeat;
-      image-rendering: pixelated;
-      color: #fff7ed;
-      text-shadow: 0 2px 0 #2b180b, 0 0 8px rgba(0, 0, 0, 0.75);
-      border: 2px solid #9c6b43;
-      box-shadow: inset 0 -4px 0 #3f2613, inset 0 2px 0 #b88458, 0 5px 0 rgba(0, 0, 0, 0.55);
-      border-radius: 4px;
-      font-weight: 900;
-      font-size: 0.92rem;
+      background-color: var(--btn-bg);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.06), 0 6px 18px rgba(0, 0, 0, 0.45);
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
       padding: 13px 16px;
       cursor: none;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
-      transition: transform 0.08s ease, filter 0.12s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
     }
 
-    .btn-download:hover { filter: brightness(1.08); }
+    .btn-download:hover {
+      background-color: var(--btn-hover);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
 
     .btn-download.mining {
       animation: mcShake 0.08s infinite;
     }
 
     .btn-download.broken {
-      background-color: rgba(35, 24, 15, 0.75);
-      background-image: none;
-      border-color: rgba(156, 107, 67, 0.5);
-      color: #e7cbb2;
+      background-color: rgba(11, 11, 15, 0.55);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #94a3b8;
       box-shadow: none;
       cursor: pointer;
     }
@@ -317,9 +317,7 @@
       filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
     }
 
-    #pickaxeCursor.visible {
-      opacity: 1;
-    }
+    #pickaxeCursor.visible { opacity: 1; }
 
     #pickaxeCursor svg {
       width: 100%;
@@ -361,8 +359,8 @@
     .modal {
       width: 100%;
       max-width: 440px;
-      background: rgba(14, 19, 31, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(11, 13, 18, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
       padding: 22px;
       display: flex;
@@ -378,14 +376,14 @@
       width: 32px;
       height: 32px;
       font-size: 0.95rem;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--btn-bg);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--btn-border);
       border-radius: 6px;
       cursor: pointer;
     }
 
-    .close-btn:hover { background: rgba(255, 255, 255, 0.16); }
+    .close-btn:hover { background: var(--btn-hover); }
 
     .modal p { font-size: 0.89rem; line-height: 1.55; color: #cbd5e1; }
     .socials { display: flex; flex-direction: column; gap: 8px; }
@@ -395,22 +393,23 @@
       align-items: center;
       justify-content: space-between;
       text-decoration: none;
-      background: rgba(0, 0, 0, 0.3);
+      background: var(--btn-bg);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 6px;
       padding: 11px 14px;
       color: #ffffff;
       font-size: 0.86rem;
       font-weight: 700;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .social-link:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.25); }
+    .social-link:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.28); }
     .social-link span { color: var(--text-muted); font-weight: 500; font-size: 0.78rem; }
 
     .chat-messages {
       height: 270px;
       overflow-y: auto;
-      background: rgba(0, 0, 0, 0.36);
+      background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 6px;
       padding: 12px;
@@ -420,7 +419,7 @@
     }
 
     .msg-item {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 6px;
       padding: 9px 12px;
@@ -451,7 +450,7 @@
     .chat-row { display: flex; gap: 7px; }
 
     .chat-form input {
-      background: rgba(0, 0, 0, 0.34);
+      background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 6px;
       padding: 10px 12px;
@@ -466,14 +465,20 @@
     .chat-input { flex: 1; min-width: 0; }
 
     .btn-send {
-      background: #ffffff;
-      color: #09090c;
-      border: none;
+      background: var(--btn-bg);
+      color: #ffffff;
+      border: 1px solid var(--btn-border);
       border-radius: 6px;
       padding: 0 14px;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 0.84rem;
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-send:hover {
+      background: var(--btn-hover);
+      border-color: rgba(255, 255, 255, 0.34);
     }
   </style>
 </head>
@@ -482,10 +487,9 @@
   <div class="bg-vignette"></div>
   <canvas id="particleCanvas"></canvas>
 
-  <!-- Pico pixelado estilo Minecraft que aparece al pasar el cursor por Descargar -->
+  <!-- Pico pixelado estilo Minecraft -->
   <div id="pickaxeCursor" aria-hidden="true">
     <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
-      <!-- Cabeza de pico de diamante -->
       <rect x="4" y="1" width="6" height="1" fill="#0f172a"/>
       <rect x="3" y="2" width="1" height="1" fill="#0f172a"/>
       <rect x="4" y="2" width="6" height="1" fill="#67e8f9"/>
@@ -503,7 +507,6 @@
       <rect x="13" y="5" width="1" height="3" fill="#0f172a"/>
       <rect x="12" y="7" width="1" height="2" fill="#0e7490"/>
       <rect x="11" y="8" width="2" height="1" fill="#0f172a"/>
-      <!-- Palo de madera -->
       <rect x="9" y="5" width="2" height="2" fill="#8b5a2b"/>
       <rect x="8" y="6" width="2" height="2" fill="#6e451e"/>
       <rect x="7" y="7" width="2" height="2" fill="#8b5a2b"/>
@@ -549,7 +552,7 @@
         <div class="guide">
           <div><strong>Cargador:</strong> NeoForge.</div>
           <ol>
-            <li>Mantené presionado el botón de tierra para minarlo.</li>
+            <li>Mantené presionado el botón para minarlo y descargar.</li>
             <li>Abrí tu instancia y entrá a <code>mods/</code>.</li>
             <li>Pegá el archivo <code>.jar</code> sin descomprimir.</li>
             <li>Iniciá NeoForge y entrá a un mundo.</li>
@@ -706,31 +709,8 @@
     initSky();
     renderSky();
 
-    // ====== TEXTURA PIXELADA DE TIERRA DE MINECRAFT EN EL BOTÓN ======
-    const downloadLink = document.getElementById("downloadLink");
-
-    function applyDirtTexture() {
-      const tCanvas = document.createElement("canvas");
-      tCanvas.width = 16;
-      tCanvas.height = 16;
-      const tctx = tCanvas.getContext("2d");
-
-      const palette = ["#6b472a", "#5c3c22", "#785132", "#4e321b", "#865b39"];
-      for (let y = 0; y < 16; y++) {
-        for (let x = 0; x < 16; x++) {
-          const hash = ((x * 37 + y * 97 + (x ^ y) * 13) % palette.length + palette.length) % palette.length;
-          tctx.fillStyle = palette[hash];
-          tctx.fillRect(x, y, 1, 1);
-        }
-      }
-      tctx.fillStyle = "rgba(46, 125, 50, 0.35)";
-      tctx.fillRect(0, 0, 16, 2);
-
-      downloadLink.style.backgroundImage = `url("${tCanvas.toDataURL()}")`;
-    }
-    applyDirtTexture();
-
     // ====== PICO ANIMADO AL PASAR EL CURSOR POR DESCARGAR ======
+    const downloadLink = document.getElementById("downloadLink");
     const pickaxeCursor = document.getElementById("pickaxeCursor");
 
     downloadLink.addEventListener("pointerenter", (e) => {
@@ -747,7 +727,7 @@
       pickaxeCursor.style.top = `${e.clientY - 30}px`;
     });
 
-    // ====== PARTÍCULAS Y ROTURA ESTILO MINECRAFT (SOLO EN DESCARGAR .JAR) ======
+    // ====== PARTÍCULAS Y ROTURA (SOLO EN DESCARGAR .JAR) ======
     const mineLabel = document.getElementById("mineLabel");
     const mineHint = document.getElementById("mineHint");
     const crackCanvas = document.getElementById("crackCanvas");
@@ -818,15 +798,15 @@
       const ch = h / rows;
       const count = Math.min(CRACK_CELLS.length, Math.floor((stage / 10) * CRACK_CELLS.length) + 1);
 
-      cctx.fillStyle = `rgba(18, 10, 5, ${0.28 + stage * 0.055})`;
+      cctx.fillStyle = `rgba(255, 255, 255, ${0.14 + stage * 0.045})`;
       for (let i = 0; i < count; i++) {
         const [cx, cy] = CRACK_CELLS[i];
         const x = cx * cw;
         const y = cy * ch;
-        cctx.fillRect(x + cw * 0.15, y + ch * 0.1, 4, ch * 0.8);
-        cctx.fillRect(x + cw * 0.1, y + ch * 0.45, cw * 0.75, 3);
-        if (stage >= 4) cctx.fillRect(x + cw * 0.65, y + ch * 0.2, 3, ch * 0.65);
-        if (stage >= 7) cctx.fillRect(x + cw * 0.35, y, 4, ch);
+        cctx.fillRect(x + cw * 0.15, y + ch * 0.1, 3, ch * 0.8);
+        cctx.fillRect(x + cw * 0.1, y + ch * 0.45, cw * 0.75, 2);
+        if (stage >= 4) cctx.fillRect(x + cw * 0.65, y + ch * 0.2, 2, ch * 0.65);
+        if (stage >= 7) cctx.fillRect(x + cw * 0.35, y, 3, ch);
       }
     }
 
@@ -877,17 +857,17 @@
       e.preventDefault();
       downloadLink.classList.add("mining");
       pickaxeCursor.classList.add("mining");
-      mineHint.textContent = "Minando tierra...";
-      const dirtColors = ["#6b472a", "#5c3c22", "#865b39", "#3f2613", "#3e7d32"];
+      mineHint.textContent = "Minando...";
+      const darkColors = ["#0b0b0f", "#1e293b", "#334155", "#64748b", "#e2e8f0"];
 
       stage = 1;
       drawCracks(stage);
-      spawnParticles(downloadLink.getBoundingClientRect(), 4, dirtColors);
+      spawnParticles(downloadLink.getBoundingClientRect(), 4, darkColors);
 
       miningTimer = setInterval(() => {
         stage += 1;
         drawCracks(stage);
-        spawnParticles(downloadLink.getBoundingClientRect(), 5, dirtColors);
+        spawnParticles(downloadLink.getBoundingClientRect(), 5, darkColors);
 
         if (stage >= 10) {
           clearInterval(miningTimer);
@@ -897,7 +877,7 @@
           pickaxeCursor.classList.remove("mining");
           downloadLink.classList.add("broken");
           drawCracks(0);
-          spawnParticles(downloadLink.getBoundingClientRect(), 28, dirtColors);
+          spawnParticles(downloadLink.getBoundingClientRect(), 28, darkColors);
           mineLabel.textContent = "¡Descargando!";
           mineHint.textContent = "Bloque roto — iniciando descarga";
           triggerRealDownload();
@@ -905,7 +885,6 @@
           setTimeout(() => {
             isBroken = false;
             downloadLink.classList.remove("broken");
-            applyDirtTexture();
             mineLabel.textContent = "Descargar .JAR";
             mineHint.textContent = "Mantené apretado para minar y descargar";
           }, 2200);
