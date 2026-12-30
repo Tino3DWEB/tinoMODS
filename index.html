@@ -9,7 +9,7 @@
 
     body {
       min-height: 100vh;
-      background: #09090b;
+      background: radial-gradient(circle at 50% 18%, #16161e 0%, #09090b 65%);
       color: #f4f4f6;
       font-family: Inter, system-ui, -apple-system, sans-serif;
       display: flex;
@@ -83,8 +83,7 @@
 
   <main class="card">
     <img
-      id="mod-img"
-      src="./minecraft-pfp-1024_2.png"
+      src="./minecraft-pfp-1024.png"
       alt="Mod de Robleis"
     />
     <div>
@@ -92,7 +91,6 @@
       <div class="sub">NeoForge • robleis_stalker-neoforge-26.3-v4.jar</div>
     </div>
     <a
-      id="mod-jar"
       class="btn"
       href="./robleis_stalker-neoforge-26.3-v4.jar"
       download="robleis_stalker-neoforge-26.3-v4.jar"
@@ -100,15 +98,5 @@
       Descargar .JAR
     </a>
   </main>
-
-  <script>
-    // Reemplazá estas dos constantes por tus links públicos (ej. GitHub Releases / raw)
-    const IMG_URL = "./minecraft-pfp-1024_2.png";
-    const JAR_URL = "./robleis_stalker-neoforge-26.3-v4.jar";
-
-    document.getElementById("mod-img").src = IMG_URL;
-    const link = document.getElementById("mod-jar");
-    link.href = JAR_URL;
-  </script>
 </body>
 </html>
