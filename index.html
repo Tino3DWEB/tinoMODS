@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg-dark: #070910;
-      --card-bg: rgba(10, 12, 18, 0.84);
+      --card-bg: rgba(10, 12, 18, 0.86);
       --card-border: rgba(255, 255, 255, 0.12);
       --btn-bg: #0b0b0f;
       --btn-hover: #17171f;
@@ -27,13 +27,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 88px 20px 56px;
+      padding: 88px 20px 64px;
       gap: 2.25rem;
       overflow-x: hidden;
       position: relative;
     }
 
-    /* Cielo de Minecraft con luna, estrellas y nubes */
     #mcSkyBg {
       position: fixed;
       inset: 0;
@@ -47,7 +46,7 @@
     .bg-vignette {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 42%, rgba(7, 9, 16, 0.08) 0%, rgba(5, 7, 13, 0.65) 100%);
+      background: radial-gradient(circle at 50% 42%, rgba(7, 9, 16, 0.08) 0%, rgba(5, 7, 13, 0.68) 100%);
       z-index: -1;
       pointer-events: none;
     }
@@ -59,7 +58,9 @@
       z-index: 30;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .nav-btn {
@@ -67,10 +68,11 @@
       color: var(--text-main);
       border: 1px solid var(--btn-border);
       border-radius: 6px;
-      padding: 9px 16px;
-      font-size: 0.82rem;
+      padding: 8px 14px;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
@@ -151,7 +153,7 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(11, 11, 15, 0.9);
+      background: rgba(11, 11, 15, 0.92);
       color: #ffffff;
       font-size: 0.7rem;
       font-weight: 800;
@@ -187,7 +189,7 @@
     .desc { font-size: 0.85rem; line-height: 1.5; color: #cbd5e1; }
 
     details {
-      background: rgba(0, 0, 0, 0.4);
+      background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 6px;
       padding: 10px 12px;
@@ -212,6 +214,30 @@
     .guide { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
     .guide strong { color: #ffffff; }
     .guide ol { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      flex: 0 0 auto;
+      background: var(--btn-bg);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 0 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--btn-hover);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
 
     /* Botón de Descarga negro minimalista + pico animado y minado */
     .mine-wrapper {
@@ -247,9 +273,7 @@
       border-color: rgba(255, 255, 255, 0.4);
     }
 
-    .btn-download.mining {
-      animation: mcShake 0.08s infinite;
-    }
+    .btn-download.mining { animation: mcShake 0.08s infinite; }
 
     .btn-download.broken {
       background-color: rgba(11, 11, 15, 0.55);
@@ -267,18 +291,8 @@
       100% { transform: translate(1px, 2px); }
     }
 
-    .mine-label {
-      position: relative;
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    .mine-hint {
-      text-align: center;
-      font-size: 0.72rem;
-      color: #94a3b8;
-      margin-top: 6px;
-    }
+    .mine-label { position: relative; z-index: 2; pointer-events: none; }
+    .mine-hint { text-align: center; font-size: 0.72rem; color: #94a3b8; margin-top: 6px; }
 
     #crackCanvas {
       position: absolute;
@@ -300,6 +314,32 @@
       image-rendering: pixelated;
     }
 
+    /* Toast abajo a la izquierda */
+    #downloadToast {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 80;
+      background: rgba(10, 12, 18, 0.95);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 11px 15px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    #downloadToast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     /* Pico cursor animado */
     #pickaxeCursor {
       position: fixed;
@@ -318,18 +358,8 @@
     }
 
     #pickaxeCursor.visible { opacity: 1; }
-
-    #pickaxeCursor svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      transform-origin: 80% 80%;
-      animation: pickaxeIdleSwing 0.85s ease-in-out infinite;
-    }
-
-    #pickaxeCursor.mining svg {
-      animation: pickaxeFastSwing 0.22s ease-in-out infinite;
-    }
+    #pickaxeCursor svg { width: 100%; height: 100%; display: block; transform-origin: 80% 80%; animation: pickaxeIdleSwing 0.85s ease-in-out infinite; }
+    #pickaxeCursor.mining svg { animation: pickaxeFastSwing 0.22s ease-in-out infinite; }
 
     @keyframes pickaxeIdleSwing {
       0%, 100% { transform: rotate(8deg); }
@@ -358,8 +388,10 @@
 
     .modal {
       width: 100%;
-      max-width: 440px;
-      background: rgba(11, 13, 18, 0.96);
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: rgba(11, 13, 18, 0.97);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
       padding: 22px;
@@ -386,6 +418,26 @@
     .close-btn:hover { background: var(--btn-hover); }
 
     .modal p { font-size: 0.89rem; line-height: 1.55; color: #cbd5e1; }
+
+    .trust-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trust-list li {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .trust-list strong { color: #ffffff; }
+
     .socials { display: flex; flex-direction: column; gap: 8px; }
 
     .social-link {
@@ -473,19 +525,17 @@
       font-weight: 700;
       font-size: 0.84rem;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn-send:hover {
-      background: var(--btn-hover);
-      border-color: rgba(255, 255, 255, 0.34);
-    }
+    .btn-send:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.34); }
   </style>
 </head>
 <body>
   <canvas id="mcSkyBg"></canvas>
   <div class="bg-vignette"></div>
   <canvas id="particleCanvas"></canvas>
+
+  <div id="downloadToast" role="status" aria-live="polite">Un usuario descargó el mod</div>
 
   <!-- Pico pixelado estilo Minecraft -->
   <div id="pickaxeCursor" aria-hidden="true">
@@ -520,7 +570,9 @@
 
   <nav class="topbar" aria-label="Navegación">
     <button id="openChatBtn" class="nav-btn" type="button">Comentarios</button>
+    <button id="openGuideBtn" class="nav-btn" type="button">Guía</button>
     <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
+    <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
   </nav>
 
   <header>
@@ -540,14 +592,14 @@
           <div class="title">Robleis Horror</div>
           <div class="sub">robleis_stalker-neoforge-26.3-v4.jar</div>
         </div>
-        <div id="downloadCount" class="downloads-pill">0 descargas</div>
+        <div id="downloadCount" class="downloads-pill">...</div>
       </div>
 
       <p class="desc">
         Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.
       </p>
 
-      <details>
+      <details id="cardGuide">
         <summary>Cómo instalarlo y jugarlo</summary>
         <div class="guide">
           <div><strong>Cargador:</strong> NeoForge.</div>
@@ -561,17 +613,20 @@
         </div>
       </details>
 
-      <div class="mine-wrapper">
-        <a
-          id="downloadLink"
-          class="btn-download"
-          href="./robleis_stalker-neoforge-26.3-v4.jar"
-          download="robleis_stalker-neoforge-26.3-v4.jar"
-        >
-          <span class="mine-label" id="mineLabel">Descargar .JAR</span>
-          <canvas id="crackCanvas"></canvas>
-        </a>
-        <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
+      <div class="card-actions">
+        <div class="mine-wrapper">
+          <a
+            id="downloadLink"
+            class="btn-download"
+            href="./robleis_stalker-neoforge-26.3-v4.jar"
+            download="robleis_stalker-neoforge-26.3-v4.jar"
+          >
+            <span class="mine-label" id="mineLabel">Descargar .JAR</span>
+            <canvas id="crackCanvas"></canvas>
+          </a>
+          <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
+        </div>
+        <button id="openVirusBtn" class="btn-ghost" type="button" title="Escanear en VirusTotal">VT</button>
       </div>
     </article>
   </section>
@@ -601,13 +656,25 @@
   <div id="securityModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="securityTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="securityTitle">Seguridad</h2>
+        <h2 id="securityTitle">Seguridad y transparencia</h2>
         <button id="closeSecurityBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <p>
         Esta página está hecha 100% por un desarrollador de 16 años que no busca malas intenciones con estos mods y que además es creador de contenido.
       </p>
+      <ul class="trust-list">
+        <li><strong>Solo un mod de Minecraft (.jar):</strong> no es un ejecutable <code>.exe</code> ni un instalador externo.</li>
+        <li><strong>Cero datos personales:</strong> no pedimos contraseñas, cuentas de Microsoft/Mojang ni tarjetas.</li>
+        <li><strong>Código y archivos públicos:</strong> podés revisar el repositorio en GitHub antes de descargar.</li>
+        <li><strong>Verificación libre:</strong> si desconfiás, subí el <code>.jar</code> a VirusTotal o probalo en una instancia limpia.</li>
+      </ul>
       <div class="socials">
+        <a class="social-link" href="https://github.com/tino3d/tinoMODS" target="_blank" rel="noopener noreferrer">
+          GitHub Repo <span>tino3d/tinoMODS</span>
+        </a>
+        <a class="social-link" href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">
+          Escanear en VirusTotal <span>Verificar .JAR</span>
+        </a>
         <a class="social-link" href="https://www.youtube.com/@Tinoo3D" target="_blank" rel="noopener noreferrer">
           YouTube <span>@Tinoo3D</span>
         </a>
@@ -622,39 +689,29 @@
   </div>
 
   <script>
-    // ====== CIELO DE MINECRAFT (LUNA, ESTRELLAS, NUBES) ======
+    // ====== CIELO DE MINECRAFT ======
     const skyCanvas = document.getElementById("mcSkyBg");
     const skyCtx = skyCanvas.getContext("2d");
 
-    let targetMX = 0, targetMY = 0;
-    let mx = 0, my = 0;
-
+    let targetMX = 0, targetMY = 0, mx = 0, my = 0;
     window.addEventListener("mousemove", (e) => {
       targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
       targetMY = (e.clientY / window.innerHeight - 0.5) * 2;
     });
 
-    let W = 0, H = 0, unit = 32;
-    let stars = [], clouds = [];
-
+    let W = 0, H = 0, unit = 32, stars = [], clouds = [];
     function initSky() {
       W = skyCanvas.width = window.innerWidth;
       H = skyCanvas.height = window.innerHeight;
       unit = Math.max(24, Math.min(42, Math.floor(W / 38)));
-
       stars = Array.from({ length: 110 }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H * 0.85,
-        s: Math.random() > 0.72 ? 4 : 2,
-        a: 0.35 + Math.random() * 0.65,
+        x: Math.random() * W, y: Math.random() * H * 0.85,
+        s: Math.random() > 0.72 ? 4 : 2, a: 0.35 + Math.random() * 0.65,
         phase: Math.random() * Math.PI * 2
       }));
-
       clouds = Array.from({ length: 8 }, () => ({
-        x: Math.random() * (W + 360) - 180,
-        y: H * (0.14 + Math.random() * 0.55),
-        w: unit * (3 + Math.floor(Math.random() * 5)),
-        h: unit * 0.9,
+        x: Math.random() * (W + 360) - 180, y: H * (0.14 + Math.random() * 0.55),
+        w: unit * (3 + Math.floor(Math.random() * 5)), h: unit * 0.9,
         sp: 0.16 + Math.random() * 0.22
       }));
     }
@@ -673,11 +730,9 @@
       skyCtx.fillRect(0, 0, W, H);
 
       for (const s of stars) {
-        const px = s.x - mx * 10;
-        const py = s.y - my * 8;
         const alpha = s.a * (0.72 + Math.sin(skyTick + s.phase) * 0.28);
         skyCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-        skyCtx.fillRect(px, py, s.s, s.s);
+        skyCtx.fillRect(s.x - mx * 10, s.y - my * 8, s.s, s.s);
       }
 
       const moonSize = unit * 2.5;
@@ -701,46 +756,81 @@
         skyCtx.fillStyle = "rgba(148, 163, 184, 0.14)";
         skyCtx.fillRect(cx, cy + c.h * 0.72, c.w, c.h * 0.28);
       }
-
       requestAnimationFrame(renderSky);
     }
-
     window.addEventListener("resize", initSky);
     initSky();
     renderSky();
 
-    // ====== PICO ANIMADO AL PASAR EL CURSOR POR DESCARGAR ======
+    // ====== TOAST ABAJO A LA IZQUIERDA ======
+    const toastEl = document.getElementById("downloadToast");
+    let toastTimer = null;
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3600);
+    }
+
+    // ====== CONTADOR GLOBAL (CON RESPALDO LOCAL) ======
+    const LOCAL_DOWNLOAD_KEY = "tino3d_robleis_horror_downloads_local_v1";
+    const COUNTER_NAMESPACE = "tino3d-mods";
+    const COUNTER_KEY = "robleis-horror-jar";
+    const downloadCountEl = document.getElementById("downloadCount");
+
+    function getLocalDownloads() {
+      const n = Number(localStorage.getItem(LOCAL_DOWNLOAD_KEY) || "0");
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    }
+
+    function setDownloadPill(n) {
+      downloadCountEl.textContent = `${Number(n).toLocaleString("es-AR")} ${Number(n) === 1 ? "descarga" : "descargas"}`;
+    }
+
+    async function fetchGlobalDownloads(increment = false) {
+      const base = `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/${COUNTER_KEY}`;
+      const url = increment ? `${base}/up` : base;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("counter error");
+        const data = await res.json();
+        if (typeof data.count === "number") {
+          localStorage.setItem(LOCAL_DOWNLOAD_KEY, String(data.count));
+          setDownloadPill(data.count);
+          return true;
+        }
+      } catch {
+        const next = increment ? getLocalDownloads() + 1 : getLocalDownloads();
+        localStorage.setItem(LOCAL_DOWNLOAD_KEY, String(next));
+        setDownloadPill(next);
+      }
+      return false;
+    }
+
+    fetchGlobalDownloads(false);
+
+    // ====== PICO ANIMADO Y MINADO ======
     const downloadLink = document.getElementById("downloadLink");
     const pickaxeCursor = document.getElementById("pickaxeCursor");
+    const mineLabel = document.getElementById("mineLabel");
+    const mineHint = document.getElementById("mineHint");
+    const crackCanvas = document.getElementById("crackCanvas");
+    const cctx = crackCanvas.getContext("2d");
 
     downloadLink.addEventListener("pointerenter", (e) => {
       if (e.pointerType === "mouse") pickaxeCursor.classList.add("visible");
     });
-
-    downloadLink.addEventListener("pointerleave", () => {
-      pickaxeCursor.classList.remove("visible", "mining");
-    });
-
+    downloadLink.addEventListener("pointerleave", () => pickaxeCursor.classList.remove("visible", "mining"));
     downloadLink.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse") return;
       pickaxeCursor.style.left = `${e.clientX - 8}px`;
       pickaxeCursor.style.top = `${e.clientY - 30}px`;
     });
 
-    // ====== PARTÍCULAS Y ROTURA (SOLO EN DESCARGAR .JAR) ======
-    const mineLabel = document.getElementById("mineLabel");
-    const mineHint = document.getElementById("mineHint");
-    const crackCanvas = document.getElementById("crackCanvas");
-    const cctx = crackCanvas.getContext("2d");
-
     const pCanvas = document.getElementById("particleCanvas");
     const pctx = pCanvas.getContext("2d");
     let particles = [];
-
-    function resizeParticleCanvas() {
-      pCanvas.width = window.innerWidth;
-      pCanvas.height = window.innerHeight;
-    }
+    function resizeParticleCanvas() { pCanvas.width = window.innerWidth; pCanvas.height = window.innerHeight; }
     window.addEventListener("resize", resizeParticleCanvas);
     resizeParticleCanvas();
 
@@ -762,14 +852,8 @@
       pctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.28;
-        p.life -= 0.025;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
+        p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.life -= 0.025;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
         pctx.globalAlpha = Math.max(0, p.life);
         pctx.fillStyle = p.color;
         pctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
@@ -780,11 +864,8 @@
     updateParticles();
 
     const CRACK_CELLS = [
-      [2, 1], [5, 2], [7, 1], [3, 2], [6, 1],
-      [1, 2], [4, 1], [8, 2], [0, 1], [9, 1],
-      [2, 0], [5, 0], [7, 2], [3, 0], [6, 2],
-      [1, 1], [4, 2], [8, 0], [0, 2], [9, 0],
-      [3, 1], [5, 1], [6, 0], [2, 2], [4, 0]
+      [2, 1], [5, 2], [7, 1], [3, 2], [6, 1], [1, 2], [4, 1], [8, 2], [0, 1], [9, 1],
+      [2, 0], [5, 0], [7, 2], [3, 0], [6, 2], [1, 1], [4, 2], [8, 0], [0, 2], [9, 0]
     ];
 
     function drawCracks(stage) {
@@ -792,43 +873,22 @@
       const h = (crackCanvas.height = downloadLink.clientHeight || 48);
       cctx.clearRect(0, 0, w, h);
       if (stage <= 0) return;
-
-      const cols = 10, rows = 3;
-      const cw = w / cols;
-      const ch = h / rows;
+      const cw = w / 10, ch = h / 3;
       const count = Math.min(CRACK_CELLS.length, Math.floor((stage / 10) * CRACK_CELLS.length) + 1);
-
       cctx.fillStyle = `rgba(255, 255, 255, ${0.14 + stage * 0.045})`;
       for (let i = 0; i < count; i++) {
         const [cx, cy] = CRACK_CELLS[i];
-        const x = cx * cw;
-        const y = cy * ch;
+        const x = cx * cw, y = cy * ch;
         cctx.fillRect(x + cw * 0.15, y + ch * 0.1, 3, ch * 0.8);
         cctx.fillRect(x + cw * 0.1, y + ch * 0.45, cw * 0.75, 2);
-        if (stage >= 4) cctx.fillRect(x + cw * 0.65, y + ch * 0.2, 2, ch * 0.65);
-        if (stage >= 7) cctx.fillRect(x + cw * 0.35, y, 3, ch);
       }
     }
 
-    const DOWNLOAD_KEY = "tino3d_robleis_horror_downloads_v1";
-    const downloadCountEl = document.getElementById("downloadCount");
+    let miningTimer = null, stage = 0, isBroken = false;
 
-    function getDownloads() {
-      const val = Number(localStorage.getItem(DOWNLOAD_KEY) || "0");
-      return Number.isFinite(val) && val >= 0 ? val : 0;
-    }
-    function renderDownloads() {
-      const n = getDownloads();
-      downloadCountEl.textContent = `${n.toLocaleString("es-AR")} ${n === 1 ? "descarga" : "descargas"}`;
-    }
-
-    let miningTimer = null;
-    let stage = 0;
-    let isBroken = false;
-
-    function triggerRealDownload() {
-      localStorage.setItem(DOWNLOAD_KEY, String(getDownloads() + 1));
-      renderDownloads();
+    async function triggerRealDownload() {
+      await fetchGlobalDownloads(true);
+      showToast("Un usuario descargó el mod");
       const a = document.createElement("a");
       a.href = downloadLink.getAttribute("href");
       a.download = downloadLink.getAttribute("download") || "robleis_stalker-neoforge-26.3-v4.jar";
@@ -859,7 +919,6 @@
       pickaxeCursor.classList.add("mining");
       mineHint.textContent = "Minando...";
       const darkColors = ["#0b0b0f", "#1e293b", "#334155", "#64748b", "#e2e8f0"];
-
       stage = 1;
       drawCracks(stage);
       spawnParticles(downloadLink.getBoundingClientRect(), 4, darkColors);
@@ -895,30 +954,17 @@
     window.addEventListener("pointerup", () => stopMining(true));
     window.addEventListener("pointercancel", () => stopMining(true));
 
-    // ====== MINICHAT Y SEGURIDAD ======
-    const CHAT_KEY = "tino3d_minichat_messages_v2";
-    const OWNER_KEY = "tino3d_minichat_owner_id_v1";
-
-    function getOwnerId() {
-      let id = localStorage.getItem(OWNER_KEY);
-      if (!id) {
-        id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
-        localStorage.setItem(OWNER_KEY, id);
-      }
-      return id;
-    }
-
-    const currentOwnerId = getOwnerId();
+    // ====== BOTONES EXTRA, MODALES Y MINICHAT ======
     const openChatBtn = document.getElementById("openChatBtn");
     const closeChatBtn = document.getElementById("closeChatBtn");
     const chatModal = document.getElementById("chatModal");
-    const chatForm = document.getElementById("chatForm");
-    const chatAuthor = document.getElementById("chatAuthor");
-    const chatInput = document.getElementById("chatInput");
-    const chatMessages = document.getElementById("chatMessages");
+    const openGuideBtn = document.getElementById("openGuideBtn");
+    const cardGuide = document.getElementById("cardGuide");
     const openSecurityBtn = document.getElementById("openSecurityBtn");
     const closeSecurityBtn = document.getElementById("closeSecurityBtn");
     const securityModal = document.getElementById("securityModal");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+    const openVirusBtn = document.getElementById("openVirusBtn");
 
     function openModal(modal, focusEl) {
       modal.classList.add("open");
@@ -928,8 +974,24 @@
 
     openChatBtn.addEventListener("click", () => { renderMessages(); openModal(chatModal, chatInput); });
     closeChatBtn.addEventListener("click", () => closeModal(chatModal));
+    openGuideBtn.addEventListener("click", () => {
+      cardGuide.open = true;
+      cardGuide.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
     openSecurityBtn.addEventListener("click", () => openModal(securityModal));
     closeSecurityBtn.addEventListener("click", () => closeModal(securityModal));
+    openVirusBtn.addEventListener("click", () => {
+      window.open("https://www.virustotal.com/gui/home/upload", "_blank", "noopener,noreferrer");
+    });
+
+    copyLinkBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast("Link copiado al portapapeles");
+      } catch {
+        showToast("Copiá el link desde la barra del navegador");
+      }
+    });
 
     for (const modal of [chatModal, securityModal]) {
       modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(modal); });
@@ -938,15 +1000,26 @@
       if (e.key === "Escape") { closeModal(chatModal); closeModal(securityModal); }
     });
 
+    const CHAT_KEY = "tino3d_minichat_messages_v2";
+    const OWNER_KEY = "tino3d_minichat_owner_id_v1";
+    function getOwnerId() {
+      let id = localStorage.getItem(OWNER_KEY);
+      if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
+        localStorage.setItem(OWNER_KEY, id);
+      }
+      return id;
+    }
+    const currentOwnerId = getOwnerId();
+    const chatForm = document.getElementById("chatForm");
+    const chatAuthor = document.getElementById("chatAuthor");
+    const chatInput = document.getElementById("chatInput");
+    const chatMessages = document.getElementById("chatMessages");
+
     function getMessages() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
-        return Array.isArray(parsed) ? parsed : [];
-      } catch { return []; }
+      try { return JSON.parse(localStorage.getItem(CHAT_KEY) || "[]"); } catch { return []; }
     }
-    function saveMessages(messages) {
-      localStorage.setItem(CHAT_KEY, JSON.stringify(messages.slice(-80)));
-    }
+    function saveMessages(messages) { localStorage.setItem(CHAT_KEY, JSON.stringify(messages.slice(-80))); }
     function deleteMessage(id) {
       saveMessages(getMessages().filter((msg) => msg.id !== id || msg.ownerId !== currentOwnerId));
       renderMessages();
@@ -991,6 +1064,7 @@
       }
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
+
     chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const author = chatAuthor.value.trim();
@@ -1009,7 +1083,6 @@
       renderMessages();
     });
 
-    renderDownloads();
     renderMessages();
   </script>
 </body>
