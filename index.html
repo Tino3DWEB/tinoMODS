@@ -30,7 +30,7 @@
       position: relative;
     }
 
-    /* Fondo de cielo de Minecraft (tu imagen/GIF) con Parallax */
+    /* Fondo de cielo de Minecraft (GIF del repo) con Parallax */
     #skyBg {
       position: fixed;
       inset: -4%;
@@ -38,7 +38,7 @@
       height: 108%;
       background:
         linear-gradient(to bottom, rgba(4, 7, 15, 0.25), rgba(4, 7, 15, 0.65)),
-        url('./3d26b27f2fccb8a8139d1b577b311fa1.jpg') center/cover no-repeat;
+        url('./3d26b27f2fccb8a8139d1b577b311fa1.gif') center/cover no-repeat;
       z-index: -2;
       transform: translate3d(0, 0, 0);
       transition: transform 0.12s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -63,7 +63,6 @@
       gap: 10px;
     }
 
-    /* Botones normales (sin romper) */
     .nav-btn {
       background: rgba(14, 19, 31, 0.78);
       color: var(--text-main);
@@ -217,7 +216,7 @@
     .guide strong { color: #ffffff; }
     .guide ol { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
 
-    /* Tecla de Descarga minable estilo Minecraft */
+    /* Tecla de Descarga con textura de tierra de Minecraft y minado */
     .mine-wrapper {
       position: relative;
       width: 100%;
@@ -230,31 +229,36 @@
       overflow: hidden;
       text-align: center;
       text-decoration: none;
-      background: #4ade80;
-      color: #052e16;
-      border: 2px solid #bbf7d0;
-      box-shadow: inset 0 -4px 0 #16a34a, 0 5px 0 rgba(0, 0, 0, 0.5);
+      background-color: #6b472a;
+      background-size: 48px 48px;
+      background-repeat: repeat;
+      image-rendering: pixelated;
+      color: #fff7ed;
+      text-shadow: 0 2px 0 #2b180b, 0 0 8px rgba(0, 0, 0, 0.75);
+      border: 2px solid #9c6b43;
+      box-shadow: inset 0 -4px 0 #3f2613, inset 0 2px 0 #b88458, 0 5px 0 rgba(0, 0, 0, 0.55);
       border-radius: 4px;
       font-weight: 900;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       padding: 13px 16px;
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
-      transition: background 0.15s ease, transform 0.08s ease;
+      transition: transform 0.08s ease, filter 0.12s ease;
     }
 
-    .btn-download:hover { background: #86efac; }
+    .btn-download:hover { filter: brightness(1.08); }
 
     .btn-download.mining {
       animation: mcShake 0.08s infinite;
     }
 
     .btn-download.broken {
-      background: rgba(20, 30, 24, 0.65);
-      border-color: rgba(74, 222, 128, 0.45);
-      color: #86efac;
+      background-color: rgba(35, 24, 15, 0.75);
+      background-image: none;
+      border-color: rgba(156, 107, 67, 0.5);
+      color: #e7cbb2;
       box-shadow: none;
     }
 
@@ -472,7 +476,7 @@
         <div class="guide">
           <div><strong>Cargador:</strong> NeoForge.</div>
           <ol>
-            <li>Mantené presionado el botón de abajo para minarlo.</li>
+            <li>Mantené presionado el botón de tierra para minarlo.</li>
             <li>Abrí tu instancia y entrá a <code>mods/</code>.</li>
             <li>Pegá el archivo <code>.jar</code> sin descomprimir.</li>
             <li>Iniciá NeoForge y entrá a un mundo.</li>
@@ -542,6 +546,31 @@
   </div>
 
   <script>
+    // ====== TEXTURA PIXELADA DE TIERRA DE MINECRAFT EN EL BOTÓN ======
+    const downloadLink = document.getElementById("downloadLink");
+
+    function applyDirtTexture() {
+      const tCanvas = document.createElement("canvas");
+      tCanvas.width = 16;
+      tCanvas.height = 16;
+      const tctx = tCanvas.getContext("2d");
+
+      const palette = ["#6b472a", "#5c3c22", "#785132", "#4e321b", "#865b39"];
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const hash = ((x * 37 + y * 97 + (x ^ y) * 13) % palette.length + palette.length) % palette.length;
+          tctx.fillStyle = palette[hash];
+          tctx.fillRect(x, y, 1, 1);
+        }
+      }
+      // Borde superior sutil de pasto/musgo oscuro para darle onda MC
+      tctx.fillStyle = "rgba(46, 125, 50, 0.35)";
+      tctx.fillRect(0, 0, 16, 2);
+
+      downloadLink.style.backgroundImage = `url("${tCanvas.toDataURL()}")`;
+    }
+    applyDirtTexture();
+
     // ====== PARALLAX SUAVE DEL CIELO ======
     const skyBg = document.getElementById("skyBg");
     document.addEventListener("mousemove", (e) => {
@@ -551,7 +580,6 @@
     });
 
     // ====== PARTÍCULAS Y ROTURA ESTILO MINECRAFT (SOLO EN DESCARGAR .JAR) ======
-    const downloadLink = document.getElementById("downloadLink");
     const mineLabel = document.getElementById("mineLabel");
     const mineHint = document.getElementById("mineHint");
     const crackCanvas = document.getElementById("crackCanvas");
@@ -588,7 +616,7 @@
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.28; // gravedad
+        p.vy += 0.28;
         p.life -= 0.025;
         if (p.life <= 0) {
           particles.splice(i, 1);
@@ -603,7 +631,6 @@
     }
     updateParticles();
 
-    // Grietas pixeladas por etapas (0 a 10)
     const CRACK_CELLS = [
       [2, 1], [5, 2], [7, 1], [3, 2], [6, 1],
       [1, 2], [4, 1], [8, 2], [0, 1], [9, 1],
@@ -623,19 +650,15 @@
       const ch = h / rows;
       const count = Math.min(CRACK_CELLS.length, Math.floor((stage / 10) * CRACK_CELLS.length) + 1);
 
-      cctx.fillStyle = `rgba(5, 20, 10, ${0.22 + stage * 0.055})`;
+      cctx.fillStyle = `rgba(18, 10, 5, ${0.28 + stage * 0.055})`;
       for (let i = 0; i < count; i++) {
         const [cx, cy] = CRACK_CELLS[i];
         const x = cx * cw;
         const y = cy * ch;
         cctx.fillRect(x + cw * 0.15, y + ch * 0.1, 4, ch * 0.8);
         cctx.fillRect(x + cw * 0.1, y + ch * 0.45, cw * 0.75, 3);
-        if (stage >= 4) {
-          cctx.fillRect(x + cw * 0.65, y + ch * 0.2, 3, ch * 0.65);
-        }
-        if (stage >= 7) {
-          cctx.fillRect(x + cw * 0.35, y, 4, ch);
-        }
+        if (stage >= 4) cctx.fillRect(x + cw * 0.65, y + ch * 0.2, 3, ch * 0.65);
+        if (stage >= 7) cctx.fillRect(x + cw * 0.35, y, 4, ch);
       }
     }
 
@@ -677,26 +700,24 @@
       }
     }
 
-    downloadLink.addEventListener("click", (e) => {
-      e.preventDefault(); // se descarga al terminar de minar
-    });
+    downloadLink.addEventListener("click", (e) => e.preventDefault());
 
     downloadLink.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       if (isBroken) return;
       e.preventDefault();
       downloadLink.classList.add("mining");
-      mineHint.textContent = "Minando...";
-      const colors = ["#4ade80", "#16a34a", "#bbf7d0", "#052e16"];
+      mineHint.textContent = "Minando tierra...";
+      const dirtColors = ["#6b472a", "#5c3c22", "#865b39", "#3f2613", "#3e7d32"];
 
       stage = 1;
       drawCracks(stage);
-      spawnParticles(downloadLink.getBoundingClientRect(), 4, colors);
+      spawnParticles(downloadLink.getBoundingClientRect(), 4, dirtColors);
 
       miningTimer = setInterval(() => {
         stage += 1;
         drawCracks(stage);
-        spawnParticles(downloadLink.getBoundingClientRect(), 5, colors);
+        spawnParticles(downloadLink.getBoundingClientRect(), 5, dirtColors);
 
         if (stage >= 10) {
           clearInterval(miningTimer);
@@ -705,7 +726,7 @@
           downloadLink.classList.remove("mining");
           downloadLink.classList.add("broken");
           drawCracks(0);
-          spawnParticles(downloadLink.getBoundingClientRect(), 28, colors);
+          spawnParticles(downloadLink.getBoundingClientRect(), 28, dirtColors);
           mineLabel.textContent = "¡Descargando!";
           mineHint.textContent = "Bloque roto — iniciando descarga";
           triggerRealDownload();
@@ -713,6 +734,7 @@
           setTimeout(() => {
             isBroken = false;
             downloadLink.classList.remove("broken");
+            applyDirtTexture();
             mineLabel.textContent = "Descargar .JAR";
             mineHint.textContent = "Mantené apretado para minar y descargar";
           }, 2200);
