@@ -7,6 +7,8 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html { scroll-behavior: smooth; }
+
     body {
       min-height: 100vh;
       background: radial-gradient(circle at 50% 18%, #16161e 0%, #09090b 65%);
@@ -17,8 +19,38 @@
       align-items: center;
       justify-content: center;
       gap: 1.75rem;
-      padding: 24px 16px 84px;
+      padding: 84px 16px 48px;
     }
+
+    .topbar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: rgba(18, 18, 22, 0.92);
+      color: #f4f4f6;
+      border: 1px solid #2b2b36;
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .nav-btn:hover {
+      background: #1f1f29;
+      border-color: #464658;
+    }
+
+    .nav-btn:active { transform: scale(0.97); }
 
     h1 {
       font-size: clamp(2.2rem, 6vw, 3.6rem);
@@ -153,12 +185,19 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      scroll-margin-top: 84px;
     }
 
     .comments-box h2 {
       font-size: 1rem;
       font-weight: 800;
       letter-spacing: 0.03em;
+    }
+
+    .comments-sub {
+      font-size: 0.82rem;
+      color: #a1a1aa;
+      margin-top: -6px;
     }
 
     .comment-form {
@@ -245,35 +284,102 @@
       padding: 8px 0;
     }
 
-    .trust-seal {
+    .modal-backdrop {
       position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 20;
-      display: inline-flex;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
       align-items: center;
-      gap: 8px;
-      background: rgba(15, 23, 19, 0.92);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-      color: #dcfce7;
-      padding: 9px 13px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      justify-content: center;
+      padding: 16px;
     }
 
-    .trust-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 10px #22c55e;
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #121216;
+      border: 1px solid #2c2c38;
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: #1d1d26;
+      color: #f4f4f6;
+      border: 1px solid #30303e;
+      border-radius: 999px;
+      width: 32px;
+      height: 32px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .modal p {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #d4d4d8;
+    }
+
+    .socials {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .social-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      background: #0d0d11;
+      border: 1px solid #262632;
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: #f4f4f6;
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .social-link:hover {
+      background: #17171f;
+      border-color: #464658;
+    }
+
+    .social-link span {
+      color: #a1a1aa;
+      font-weight: 500;
+      font-size: 0.8rem;
     }
   </style>
 </head>
 <body>
+  <nav class="topbar" aria-label="Navegación">
+    <button id="goCommentsBtn" class="nav-btn" type="button">Comentarios</button>
+    <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
+  </nav>
+
   <h1>TINO3D MODS</h1>
 
   <div class="layout">
@@ -320,21 +426,22 @@
       </a>
     </main>
 
-    <section class="comments-box" aria-label="Comentarios sobre el mod">
+    <section id="commentsSection" class="comments-box" aria-label="Comentarios sobre el mod">
       <h2>Comentarios sobre Robleis Horror</h2>
+      <p class="comments-sub">Reportá errores, bugs o dejá tu opinión sobre el mod.</p>
 
       <form id="commentForm" class="comment-form">
         <input
           id="commentAuthor"
           type="text"
           maxlength="32"
-          placeholder="Tu apodo (ej. Santino)"
+          placeholder="Tu apodo"
           required
         />
         <textarea
           id="commentText"
           maxlength="280"
-          placeholder="Dejá tu opinión, reporte o susto..."
+          placeholder="Contá si encontraste algún bug, crash o error en Robleis Horror..."
           required
         ></textarea>
         <button class="btn-small" type="submit">Publicar comentario</button>
@@ -344,9 +451,30 @@
     </section>
   </div>
 
-  <div class="trust-seal" title="Verificación de publicación limpia">
-    <span class="trust-dot"></span>
-    <span>Legal • Sin virus verificados</span>
+  <div id="securityModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="securityTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="securityTitle">Seguridad</h2>
+        <button id="closeSecurityBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <p>
+        Esta página está hecha 100% por un desarrollador de 16 años que no busca malas intenciones con estos mods y que además es creador de contenido.
+      </p>
+      <div class="socials">
+        <a class="social-link" href="https://www.youtube.com/@Tinoo3D" target="_blank" rel="noopener noreferrer">
+          YouTube
+          <span>@Tinoo3D</span>
+        </a>
+        <a class="social-link" href="https://www.tiktok.com/@tinnoextra" target="_blank" rel="noopener noreferrer">
+          ¡SIGUEME EN TIKTOK!
+          <span>@tinnoextra</span>
+        </a>
+        <a class="social-link" href="https://www.instagram.com/szntinoo_/" target="_blank" rel="noopener noreferrer">
+          ¡SIGUEME EN INSTA!
+          <span>@szntinoo_</span>
+        </a>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -359,6 +487,35 @@
     const commentAuthor = document.getElementById("commentAuthor");
     const commentText = document.getElementById("commentText");
     const commentList = document.getElementById("commentList");
+
+    const goCommentsBtn = document.getElementById("goCommentsBtn");
+    const openSecurityBtn = document.getElementById("openSecurityBtn");
+    const closeSecurityBtn = document.getElementById("closeSecurityBtn");
+    const securityModal = document.getElementById("securityModal");
+
+    goCommentsBtn.addEventListener("click", () => {
+      document.getElementById("commentsSection").scrollIntoView({ behavior: "smooth" });
+      commentText.focus({ preventScroll: true });
+    });
+
+    function openSecurity() {
+      securityModal.classList.add("open");
+    }
+
+    function closeSecurity() {
+      securityModal.classList.remove("open");
+    }
+
+    openSecurityBtn.addEventListener("click", openSecurity);
+    closeSecurityBtn.addEventListener("click", closeSecurity);
+
+    securityModal.addEventListener("click", (e) => {
+      if (e.target === securityModal) closeSecurity();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeSecurity();
+    });
 
     function getDownloads() {
       const val = Number(localStorage.getItem(DOWNLOAD_KEY) || "0");
@@ -393,7 +550,7 @@
       if (!comments.length) {
         const empty = document.createElement("div");
         empty.className = "empty-msg";
-        empty.textContent = "Todavía no hay comentarios. ¡Dejá el primero!";
+        empty.textContent = "Todavía no hay comentarios. ¡Reportá el primer bug o dejá tu opinión!";
         commentList.appendChild(empty);
         return;
       }
