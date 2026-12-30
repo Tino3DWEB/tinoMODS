@@ -188,57 +188,6 @@
 
     .desc { font-size: 0.85rem; line-height: 1.5; color: #cbd5e1; }
 
-    details {
-      background: rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 6px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-    }
-
-    summary {
-      cursor: pointer;
-      font-weight: 700;
-      color: #ffffff;
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; font-size: 1.05rem; color: var(--text-muted); }
-    details[open] summary::after { content: "−"; }
-
-    .guide { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
-    .guide strong { color: #ffffff; }
-    .guide ol { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
-
-    .card-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-ghost {
-      flex: 0 0 auto;
-      background: var(--btn-bg);
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 6px;
-      padding: 0 11px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .btn-ghost:hover {
-      background: var(--btn-hover);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-
     /* Botón de Descarga negro minimalista + pico animado y minado */
     .mine-wrapper {
       position: relative;
@@ -418,6 +367,22 @@
     .close-btn:hover { background: var(--btn-hover); }
 
     .modal p { font-size: 0.89rem; line-height: 1.55; color: #cbd5e1; }
+
+    .guide-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    .guide-list code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
 
     .trust-list {
       list-style: none;
@@ -599,37 +564,38 @@
         Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.
       </p>
 
-      <details id="cardGuide">
-        <summary>Cómo instalarlo y jugarlo</summary>
-        <div class="guide">
-          <div><strong>Cargador:</strong> NeoForge.</div>
-          <ol>
-            <li>Mantené presionado el botón para minarlo y descargar.</li>
-            <li>Abrí tu instancia y entrá a <code>mods/</code>.</li>
-            <li>Pegá el archivo <code>.jar</code> sin descomprimir.</li>
-            <li>Iniciá NeoForge y entrá a un mundo.</li>
-          </ol>
-          <div><strong>Tip:</strong> Jugá de noche y con sonido.</div>
-        </div>
-      </details>
-
-      <div class="card-actions">
-        <div class="mine-wrapper">
-          <a
-            id="downloadLink"
-            class="btn-download"
-            href="./robleis_stalker-neoforge-26.3-v4.jar"
-            download="robleis_stalker-neoforge-26.3-v4.jar"
-          >
-            <span class="mine-label" id="mineLabel">Descargar .JAR</span>
-            <canvas id="crackCanvas"></canvas>
-          </a>
-          <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
-        </div>
-        <button id="openVirusBtn" class="btn-ghost" type="button" title="Escanear en VirusTotal">VT</button>
+      <div class="mine-wrapper">
+        <a
+          id="downloadLink"
+          class="btn-download"
+          href="./robleis_stalker-neoforge-26.3-v4.jar"
+          download="robleis_stalker-neoforge-26.3-v4.jar"
+        >
+          <span class="mine-label" id="mineLabel">Descargar .JAR</span>
+          <canvas id="crackCanvas"></canvas>
+        </a>
+        <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
       </div>
     </article>
   </section>
+
+  <!-- Modal Guía -->
+  <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="guideTitle">Guía de instalación</h2>
+        <button id="closeGuideBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <p><strong>Cargador:</strong> NeoForge (compatible con la versión del mod).</p>
+      <ol class="guide-list">
+        <li>Mantené apretado el botón <strong>Descargar .JAR</strong> hasta romper el bloque.</li>
+        <li>Abrí la carpeta de tu instancia de Minecraft y entrá a <code>mods/</code>.</li>
+        <li>Pegá <code>robleis_stalker-neoforge-26.3-v4.jar</code> ahí sin descomprimir.</li>
+        <li>Iniciá el perfil de NeoForge y entrá a un mundo nuevo o de pruebas.</li>
+      </ol>
+      <p><strong>Tip:</strong> Jugá de noche, con sonido activado y sin iluminación de sobra para notar los eventos.</p>
+    </div>
+  </div>
 
   <!-- Modal Minichat -->
   <div id="chatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
@@ -665,13 +631,9 @@
       <ul class="trust-list">
         <li><strong>Solo un mod de Minecraft (.jar):</strong> no es un ejecutable <code>.exe</code> ni un instalador externo.</li>
         <li><strong>Cero datos personales:</strong> no pedimos contraseñas, cuentas de Microsoft/Mojang ni tarjetas.</li>
-        <li><strong>Código y archivos públicos:</strong> podés revisar el repositorio en GitHub antes de descargar.</li>
         <li><strong>Verificación libre:</strong> si desconfiás, subí el <code>.jar</code> a VirusTotal o probalo en una instancia limpia.</li>
       </ul>
       <div class="socials">
-        <a class="social-link" href="https://github.com/tino3d/tinoMODS" target="_blank" rel="noopener noreferrer">
-          GitHub Repo <span>tino3d/tinoMODS</span>
-        </a>
         <a class="social-link" href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">
           Escanear en VirusTotal <span>Verificar .JAR</span>
         </a>
@@ -959,12 +921,12 @@
     const closeChatBtn = document.getElementById("closeChatBtn");
     const chatModal = document.getElementById("chatModal");
     const openGuideBtn = document.getElementById("openGuideBtn");
-    const cardGuide = document.getElementById("cardGuide");
+    const closeGuideBtn = document.getElementById("closeGuideBtn");
+    const guideModal = document.getElementById("guideModal");
     const openSecurityBtn = document.getElementById("openSecurityBtn");
     const closeSecurityBtn = document.getElementById("closeSecurityBtn");
     const securityModal = document.getElementById("securityModal");
     const copyLinkBtn = document.getElementById("copyLinkBtn");
-    const openVirusBtn = document.getElementById("openVirusBtn");
 
     function openModal(modal, focusEl) {
       modal.classList.add("open");
@@ -974,15 +936,10 @@
 
     openChatBtn.addEventListener("click", () => { renderMessages(); openModal(chatModal, chatInput); });
     closeChatBtn.addEventListener("click", () => closeModal(chatModal));
-    openGuideBtn.addEventListener("click", () => {
-      cardGuide.open = true;
-      cardGuide.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
+    openGuideBtn.addEventListener("click", () => openModal(guideModal));
+    closeGuideBtn.addEventListener("click", () => closeModal(guideModal));
     openSecurityBtn.addEventListener("click", () => openModal(securityModal));
     closeSecurityBtn.addEventListener("click", () => closeModal(securityModal));
-    openVirusBtn.addEventListener("click", () => {
-      window.open("https://www.virustotal.com/gui/home/upload", "_blank", "noopener,noreferrer");
-    });
 
     copyLinkBtn.addEventListener("click", async () => {
       try {
@@ -993,11 +950,15 @@
       }
     });
 
-    for (const modal of [chatModal, securityModal]) {
+    for (const modal of [guideModal, chatModal, securityModal]) {
       modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(modal); });
     }
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { closeModal(chatModal); closeModal(securityModal); }
+      if (e.key === "Escape") {
+        closeModal(guideModal);
+        closeModal(chatModal);
+        closeModal(securityModal);
+      }
     });
 
     const CHAT_KEY = "tino3d_minichat_messages_v2";
