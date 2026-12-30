@@ -5,467 +5,110 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TINO3D MODS</title>
   <style>
-    :root {
-      --bg: #09090b;
-      --surface: #111115;
-      --surface-2: #18181f;
-      --border: #272730;
-      --text: #f4f4f6;
-      --muted: #a1a1aa;
-      --accent: #ffffff;
-      --accent-text: #09090b;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at 50% 15%, #171720 0%, var(--bg) 60%);
-      color: var(--text);
       min-height: 100vh;
+      background: #09090b;
+      color: #f4f4f6;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 2rem 1rem;
-      gap: 1.5rem;
+      gap: 2rem;
+      padding: 24px;
     }
 
-    .brand {
-      text-align: center;
-    }
-
-    .brand h1 {
-      font-size: clamp(2.1rem, 6vw, 3.4rem);
-      font-weight: 800;
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 3.6rem);
+      font-weight: 900;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      line-height: 1.05;
-    }
-
-    .brand p {
-      margin-top: 0.5rem;
-      color: var(--muted);
-      font-size: 0.92rem;
+      text-align: center;
     }
 
     .card {
       width: 100%;
-      max-width: 420px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      max-width: 360px;
+      background: #121216;
+      border: 1px solid #26262f;
       border-radius: 20px;
-      padding: 1.5rem;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 1.15rem;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      gap: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
 
-    .media-box {
-      position: relative;
+    .card img {
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #050507;
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .media-box img {
-      width: 100%;
-      height: 100%;
       object-fit: cover;
+      border-radius: 14px;
+      background: #000;
       image-rendering: pixelated;
-      display: block;
     }
 
-    .media-fallback {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.65rem;
-      padding: 1.25rem;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .media-box.is-missing img {
-      display: none;
-    }
-
-    .media-box.is-missing .media-fallback {
-      display: flex;
-    }
-
-    .meta-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .meta-top h2 {
+    .title {
       font-size: 1.25rem;
       font-weight: 700;
     }
 
-    .meta-top span {
-      font-size: 0.75rem;
-      padding: 0.28rem 0.55rem;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .desc {
+    .sub {
       font-size: 0.88rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    .status-list {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.85rem 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-      font-size: 0.82rem;
-    }
-
-    .status-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .badge {
-      font-weight: 600;
-      font-size: 0.75rem;
-    }
-
-    .badge.ok { color: var(--ok); }
-    .badge.warn { color: var(--warn); }
-    .badge.err { color: var(--err); }
-
-    .actions {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
+      color: #a1a1aa;
+      margin-top: 2px;
     }
 
     .btn {
+      display: block;
       width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.85rem 1rem;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
+      text-align: center;
       text-decoration: none;
-      text-align: center;
-      transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
+      background: #ffffff;
+      color: #09090b;
+      font-weight: 800;
+      padding: 13px 16px;
+      border-radius: 12px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    .btn:active {
-      transform: scale(0.99);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.65rem;
-    }
-
-    .local-tools {
-      border-top: 1px solid var(--border);
-      padding-top: 0.95rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-
-    .local-tools label {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .file-inputs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.5rem;
-    }
-
-    .mini-upload {
-      position: relative;
-      overflow: hidden;
-      background: var(--surface-2);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 0.6rem 0.7rem;
-      font-size: 0.78rem;
-      text-align: center;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .mini-upload input {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 1.25rem;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #18181f;
-      color: #ffffff;
-      border: 1px solid #3f3f4e;
-      padding: 0.65rem 1rem;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: scale(0.98); }
   </style>
 </head>
 <body>
-  <header class="brand">
-    <h1>TINO3D MODS</h1>
-    <p>Repositorio minimalista de mods para Minecraft</p>
-  </header>
+  <h1>TINO3D MODS</h1>
 
   <main class="card">
-    <div id="mediaBox" class="media-box">
-      <img
-        id="modImg"
-        src="./minecraft-pfp-1024_2.png"
-        alt="Portada del Mod de Robleis"
-      />
-      <div class="media-fallback">
-        <strong>No se encontró la imagen local</strong>
-        <span>Colocá <code>minecraft-pfp-1024_2.png</code> junto a <code>index.html</code> o cargala abajo para previsualizar.</span>
-      </div>
+    <img
+      id="mod-img"
+      src="./minecraft-pfp-1024_2.png"
+      alt="Mod de Robleis"
+    />
+    <div>
+      <div class="title">Mod de Robleis</div>
+      <div class="sub">NeoForge • robleis_stalker-neoforge-26.3-v4.jar</div>
     </div>
-
-    <div class="meta-top">
-      <div>
-        <h2>Mod de Robleis</h2>
-        <p class="desc">NeoForge • Stalker horror &amp; eventos</p>
-      </div>
-      <span>26.3-v4</span>
-    </div>
-
-    <div class="status-list">
-      <div class="status-row">
-        <span>Imagen</span>
-        <span id="imgStatus" class="badge warn">Verificando...</span>
-      </div>
-      <div class="status-row">
-        <span>Archivo .JAR</span>
-        <span id="jarStatus" class="badge warn">Verificando...</span>
-      </div>
-    </div>
-
-    <div class="actions">
-      <a
-        id="downloadBtn"
-        class="btn btn-primary"
-        href="./robleis_stalker-neoforge-26.3-v4.jar"
-        download="robleis_stalker-neoforge-26.3-v4.jar"
-      >
-        Descargar .JAR original
-      </a>
-
-      <div class="btn-row">
-        <button id="copyCodeBtn" class="btn btn-secondary" type="button">Copiar HTML</button>
-        <button id="recheckBtn" class="btn btn-secondary" type="button">Revalidar</button>
-      </div>
-    </div>
-
-    <div class="local-tools">
-      <label>Probar en local si aún no subiste los archivos al host:</label>
-      <div class="file-inputs">
-        <div class="mini-upload">
-          Cargar PNG
-          <input id="pickImg" type="file" accept="image/png,image/jpeg,image/webp" />
-        </div>
-        <div class="mini-upload">
-          Cargar .JAR real
-          <input id="pickJar" type="file" accept=".jar,application/java-archive" />
-        </div>
-      </div>
-    </div>
+    <a
+      id="mod-jar"
+      class="btn"
+      href="./robleis_stalker-neoforge-26.3-v4.jar"
+      download="robleis_stalker-neoforge-26.3-v4.jar"
+    >
+      Descargar .JAR
+    </a>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
   <script>
-    const JAR_FILENAME = "robleis_stalker-neoforge-26.3-v4.jar";
-    const IMG_FILENAME = "minecraft-pfp-1024_2.png";
+    // Reemplazá estas dos constantes por tus links públicos (ej. GitHub Releases / raw)
+    const IMG_URL = "./minecraft-pfp-1024_2.png";
+    const JAR_URL = "./robleis_stalker-neoforge-26.3-v4.jar";
 
-    const mediaBox = document.getElementById("mediaBox");
-    const modImg = document.getElementById("modImg");
-    const imgStatus = document.getElementById("imgStatus");
-    const jarStatus = document.getElementById("jarStatus");
-    const downloadBtn = document.getElementById("downloadBtn");
-    const copyCodeBtn = document.getElementById("copyCodeBtn");
-    const recheckBtn = document.getElementById("recheckBtn");
-    const pickImg = document.getElementById("pickImg");
-    const pickJar = document.getElementById("pickJar");
-    const toast = document.getElementById("toast");
-
-    let customJarUrl = null;
-
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => toast.classList.remove("show"), 2400);
-    }
-
-    function formatBytes(bytes) {
-      if (!bytes && bytes !== 0) return "";
-      const mb = bytes / (1024 * 1024);
-      return mb >= 1 ? `${mb.toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} KB`;
-    }
-
-    async function checkJarAvailability() {
-      if (customJarUrl) {
-        jarStatus.textContent = "Listo (local)";
-        jarStatus.className = "badge ok";
-        return;
-      }
-
-      if (location.protocol === "file:") {
-        jarStatus.textContent = "Usar servidor / local";
-        jarStatus.className = "badge warn";
-        return;
-      }
-
-      try {
-        const res = await fetch(`./${encodeURIComponent(JAR_FILENAME)}`, { method: "HEAD" });
-        if (!res.ok) throw new Error("not found");
-        const size = Number(res.headers.get("content-length") || 0);
-        jarStatus.textContent = size ? `Disponible (${formatBytes(size)})` : "Disponible";
-        jarStatus.className = "badge ok";
-      } catch {
-        jarStatus.textContent = "No encontrado en carpeta";
-        jarStatus.className = "badge err";
-      }
-    }
-
-    function checkImageAvailability() {
-      if (modImg.complete && modImg.naturalWidth > 0) {
-        mediaBox.classList.remove("is-missing");
-        imgStatus.textContent = `OK (${modImg.naturalWidth}×${modImg.naturalHeight})`;
-        imgStatus.className = "badge ok";
-      } else {
-        mediaBox.classList.add("is-missing");
-        imgStatus.textContent = "Falta PNG";
-        imgStatus.className = "badge err";
-      }
-    }
-
-    modImg.addEventListener("load", checkImageAvailability);
-    modImg.addEventListener("error", checkImageAvailability);
-
-    downloadBtn.addEventListener("click", async (e) => {
-      if (customJarUrl) return; // descarga el .jar real cargado por el usuario
-
-      if (location.protocol === "file:") {
-        e.preventDefault();
-        showToast("Abrí con Live Server o cargá el .JAR abajo para probar");
-        return;
-      }
-
-      try {
-        const res = await fetch(downloadBtn.href, { method: "HEAD" });
-        if (!res.ok) {
-          e.preventDefault();
-          showToast(`Falta ${JAR_FILENAME} junto al index.html`);
-        }
-      } catch {
-        e.preventDefault();
-        showToast("No se pudo verificar el .JAR en el sitio");
-      }
-    });
-
-    pickImg.addEventListener("change", () => {
-      const file = pickImg.files?.[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      modImg.src = url;
-      showToast(`Imagen cargada: ${file.name}`);
-    });
-
-    pickJar.addEventListener("change", () => {
-      const file = pickJar.files?.[0];
-      if (!file) return;
-      if (customJarUrl) URL.revokeObjectURL(customJarUrl);
-      customJarUrl = URL.createObjectURL(file);
-      downloadBtn.href = customJarUrl;
-      downloadBtn.download = file.name;
-      downloadBtn.textContent = `Descargar ${file.name}`;
-      checkJarAvailability();
-      showToast(`JAR listo para descargar: ${file.name}`);
-    });
-
-    copyCodeBtn.addEventListener("click", async () => {
-      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      try {
-        await navigator.clipboard.writeText(html);
-        showToast("HTML copiado al portapapeles");
-      } catch {
-        showToast("No se pudo copiar automáticamente");
-      }
-    });
-
-    recheckBtn.addEventListener("click", () => {
-      modImg.src = `./${IMG_FILENAME}?v=${Date.now()}`;
-      checkJarAvailability();
-      showToast("Archivos revalidados");
-    });
-
-    checkImageAvailability();
-    checkJarAvailability();
+    document.getElementById("mod-img").src = IMG_URL;
+    const link = document.getElementById("mod-jar");
+    link.href = JAR_URL;
   </script>
 </body>
 </html>
