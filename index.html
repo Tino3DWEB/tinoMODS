@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TINO MODS</title>
-  <link rel="icon" type="image/png" href="./minecraft-pfp-1024.png" />
+  <link rel="icon" type="image/jpeg" href="./descarga (10).jpeg" />
+  <link rel="shortcut icon" type="image/jpeg" href="./descarga (10).jpeg" />
+  <link rel="apple-touch-icon" href="./descarga (10).jpeg" />
   <style>
     :root {
       --bg-dark: #070910;
@@ -929,7 +931,7 @@
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3800);
     }
 
-    // ====== CONTADOR GLOBAL COMPARTIDO (SIN 308 NI 410) ======
+    // ====== CONTADOR GLOBAL COMPARTIDO ======
     const LOCAL_DOWNLOAD_KEY = "tino_mods_robleis_downloads_v3";
     const rowDownloadCount = document.getElementById("rowDownloadCount");
     const drawerDownloadCount = document.getElementById("drawerDownloadCount");
@@ -946,12 +948,10 @@
       drawerDownloadCount.textContent = num.toLocaleString("es-AR");
     }
 
-    // Mostrar último valor conocido al instante (nunca "Sin conexión")
     setDownloadCounts(getLocalCount());
 
     async function syncGlobalDownloads(increment = false) {
       const current = getLocalCount();
-      // Endpoint directo sin barra final que cause redirección 308/CORS
       const namespace = "tino3dweb-tinomods-v2";
       const key = "robleis-horror";
       const url = increment
