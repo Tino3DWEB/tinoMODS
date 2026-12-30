@@ -6,11 +6,9 @@
   <title>TINO3D MODS</title>
   <style>
     :root {
-      --bg-dark: #07070b;
-      --card-bg: rgba(18, 18, 26, 0.75);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --accent: #ff4a4a;
-      --accent-glow: rgba(255, 74, 74, 0.3);
+      --bg-dark: #070910;
+      --card-bg: rgba(14, 17, 26, 0.78);
+      --card-border: rgba(255, 255, 255, 0.12);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -27,33 +25,38 @@
       align-items: center;
       justify-content: center;
       padding: 88px 20px 56px;
-      gap: 2.5rem;
+      gap: 2.25rem;
       overflow-x: hidden;
       position: relative;
     }
 
-    /* Fondo Minecraft Parallax */
-    .bg-parallax {
-      position: fixed;
-      top: -5%;
-      left: -5%;
-      width: 110%;
-      height: 110%;
-      background: 
-        linear-gradient(to bottom, rgba(7, 7, 11, 0.45), rgba(7, 7, 11, 0.95)),
-        url('https://images.unsplash.com/photo-1627856013091-fed6e4e30025?q=80&w=1920&auto=format&fit=crop') no-repeat center center;
-      background-size: cover;
-      z-index: -1;
-      transform: translate3d(0, 0, 0);
-      transition: transform 0.15s cubic-bezier(0.25, 0.8, 0.25, 1);
-      pointer-events: none;
-      filter: brightness(0.6) contrast(1.1);
-    }
-
-    .bg-overlay {
+    /* Fondo Canvas de Mundo de Minecraft en tiempo real */
+    #mcWorldBg {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 30%, rgba(255, 74, 74, 0.04) 0%, transparent 60%);
+      width: 100vw;
+      height: 100vh;
+      z-index: -2;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* Si algún día querés usar una captura propia de Minecraft, ponela como fondo-mc.png en el repo y descomentá esto:
+    .custom-bg {
+      position: fixed;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      background: url('./fondo-mc.png') center/cover no-repeat;
+      z-index: -2;
+      filter: brightness(0.55);
+    }
+    */
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, rgba(7, 9, 16, 0.12) 0%, rgba(5, 7, 13, 0.72) 100%);
       z-index: -1;
       pointer-events: none;
     }
@@ -69,9 +72,9 @@
     }
 
     .nav-btn {
-      background: rgba(20, 20, 28, 0.7);
+      background: rgba(15, 19, 30, 0.78);
       color: var(--text-main);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 999px;
       padding: 9px 16px;
       font-size: 0.82rem;
@@ -80,15 +83,11 @@
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .nav-btn:hover {
-      background: rgba(30, 30, 42, 0.9);
-      border-color: rgba(255, 255, 255, 0.25);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      background: rgba(28, 35, 52, 0.92);
+      border-color: rgba(255, 255, 255, 0.3);
       transform: translateY(-1px);
     }
 
@@ -107,18 +106,17 @@
       font-weight: 900;
       letter-spacing: 0.18em;
       text-transform: uppercase;
-      background: linear-gradient(135deg, #ffffff 40%, #cbd5e1 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      color: #ffffff;
+      text-shadow: 0 4px 0 #111827, 0 10px 28px rgba(0, 0, 0, 0.75);
     }
 
     .subtitle {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      letter-spacing: 0.15em;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      font-weight: 600;
+      font-weight: 700;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
     }
 
     .mods-row {
@@ -134,34 +132,35 @@
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 22px;
+      border-radius: 20px;
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      box-shadow: 
-        0 20px 45px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
       transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
 
     .card:hover {
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.26);
       transform: translateY(-4px);
-      box-shadow: 
-        0 24px 50px rgba(0, 0, 0, 0.6),
-        0 0 20px rgba(255, 255, 255, 0.05);
+      box-shadow:
+        0 26px 55px rgba(0, 0, 0, 0.68),
+        0 0 24px rgba(125, 211, 252, 0.12);
     }
 
     .img-container {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 14px;
+      border-radius: 13px;
       overflow: hidden;
       background: #050507;
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .card img {
@@ -175,15 +174,15 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(239, 68, 68, 0.85);
+      background: rgba(220, 38, 38, 0.9);
       color: #ffffff;
       font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 4px 8px;
+      padding: 4px 9px;
       border-radius: 6px;
-      backdrop-filter: blur(4px);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
     }
 
     .header-row {
@@ -200,16 +199,17 @@
     }
 
     .sub {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
       margin-top: 2px;
       font-family: monospace;
+      word-break: break-all;
     }
 
     .downloads-pill {
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #f1f5f9;
       font-size: 0.72rem;
       font-weight: 700;
@@ -221,16 +221,16 @@
     .desc {
       font-size: 0.85rem;
       line-height: 1.5;
-      color: #cbd5e1;
+      color: #e2e8f0;
     }
 
     details {
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 0.8rem;
-      color: #94a3b8;
+      color: #cbd5e1;
     }
 
     summary {
@@ -263,32 +263,34 @@
       width: 100%;
       text-align: center;
       text-decoration: none;
-      background: #ffffff;
-      color: #09090c;
-      font-weight: 800;
-      font-size: 0.88rem;
+      background: #4ade80;
+      color: #052e16;
+      font-weight: 900;
+      font-size: 0.9rem;
       padding: 12px 16px;
       border-radius: 12px;
       border: none;
       cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.15);
+      box-shadow: 0 4px 0 #16a34a, 0 8px 20px rgba(74, 222, 128, 0.25);
+      transition: all 0.15s ease;
     }
 
     .btn:hover {
-      background: #f1f5f9;
-      box-shadow: 0 6px 18px rgba(255, 255, 255, 0.25);
+      background: #86efac;
       transform: translateY(-1px);
     }
 
-    .btn:active { transform: translateY(0); }
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #16a34a;
+    }
 
     /* Modales */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(5, 5, 8, 0.8);
+      background: rgba(5, 7, 13, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: none;
@@ -302,17 +304,14 @@
     .modal {
       width: 100%;
       max-width: 440px;
-      background: rgba(20, 20, 28, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 22px;
+      background: rgba(15, 19, 30, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
       padding: 22px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 
-        0 28px 70px rgba(0, 0, 0, 0.7),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
     }
 
     .modal-head {
@@ -322,50 +321,31 @@
       gap: 12px;
     }
 
-    .modal-head h2 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
+    .modal-head h2 { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
 
     .close-btn {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.08);
       color: #f4f4f6;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 999px;
       width: 32px;
       height: 32px;
       font-size: 0.95rem;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
     }
 
-    .close-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
+    .close-btn:hover { background: rgba(255, 255, 255, 0.16); }
 
-    .modal p {
-      font-size: 0.89rem;
-      line-height: 1.55;
-      color: #cbd5e1;
-    }
+    .modal p { font-size: 0.89rem; line-height: 1.55; color: #cbd5e1; }
 
-    .socials {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .socials { display: flex; flex-direction: column; gap: 8px; }
 
     .social-link {
       display: flex;
       align-items: center;
       justify-content: space-between;
       text-decoration: none;
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.28);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
       padding: 11px 14px;
@@ -376,21 +356,17 @@
     }
 
     .social-link:hover {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.22);
     }
 
-    .social-link span {
-      color: var(--text-muted);
-      font-weight: 500;
-      font-size: 0.78rem;
-    }
+    .social-link span { color: var(--text-muted); font-weight: 500; font-size: 0.78rem; }
 
     .chat-messages {
       height: 270px;
       overflow-y: auto;
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
       padding: 12px;
       display: flex;
@@ -399,8 +375,8 @@
     }
 
     .msg-item {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       border-radius: 12px;
       padding: 9px 12px;
       display: flex;
@@ -417,16 +393,8 @@
       color: var(--text-muted);
     }
 
-    .msg-meta-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .msg-author {
-      font-weight: 700;
-      color: #ffffff;
-    }
+    .msg-meta-right { display: flex; align-items: center; gap: 8px; }
+    .msg-author { font-weight: 700; color: #ffffff; }
 
     .msg-delete {
       background: transparent;
@@ -437,17 +405,9 @@
       cursor: pointer;
       padding: 0;
       text-decoration: underline;
-      opacity: 0.8;
     }
 
-    .msg-delete:hover { opacity: 1; }
-
-    .msg-text {
-      font-size: 0.86rem;
-      line-height: 1.42;
-      color: #e2e8f0;
-      word-break: break-word;
-    }
+    .msg-text { font-size: 0.86rem; line-height: 1.42; color: #e2e8f0; word-break: break-word; }
 
     .empty-msg {
       margin: auto;
@@ -457,20 +417,12 @@
       padding: 12px;
     }
 
-    .chat-form {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .chat-row {
-      display: flex;
-      gap: 7px;
-    }
+    .chat-form { display: flex; flex-direction: column; gap: 8px; }
+    .chat-row { display: flex; gap: 7px; }
 
     .chat-form input {
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 10px;
       padding: 10px 12px;
       color: #ffffff;
@@ -479,7 +431,7 @@
       outline: none;
     }
 
-    .chat-form input:focus { border-color: rgba(255, 255, 255, 0.25); }
+    .chat-form input:focus { border-color: rgba(255, 255, 255, 0.28); }
     .chat-author { width: 112px; flex-shrink: 0; }
     .chat-input { flex: 1; min-width: 0; }
 
@@ -492,16 +444,12 @@
       font-weight: 800;
       font-size: 0.84rem;
       cursor: pointer;
-      transition: opacity 0.15s ease;
     }
-
-    .btn-send:hover { opacity: 0.92; }
   </style>
 </head>
 <body>
-  <!-- Fondo Minecraft Parallax -->
-  <div id="bgParallax" class="bg-parallax"></div>
-  <div class="bg-overlay"></div>
+  <canvas id="mcWorldBg"></canvas>
+  <div class="bg-vignette"></div>
 
   <nav class="topbar" aria-label="Navegación">
     <button id="openChatBtn" class="nav-btn" type="button">Comentarios</button>
@@ -570,22 +518,8 @@
 
       <form id="chatForm" class="chat-form">
         <div class="chat-row">
-          <input
-            id="chatAuthor"
-            class="chat-author"
-            type="text"
-            maxlength="24"
-            placeholder="Apodo"
-            required
-          />
-          <input
-            id="chatInput"
-            class="chat-input"
-            type="text"
-            maxlength="260"
-            placeholder="Escribí un mensaje..."
-            required
-          />
+          <input id="chatAuthor" class="chat-author" type="text" maxlength="24" placeholder="Apodo" required />
+          <input id="chatInput" class="chat-input" type="text" maxlength="260" placeholder="Escribí un mensaje..." required />
           <button class="btn-send" type="submit">Enviar</button>
         </div>
       </form>
@@ -604,30 +538,221 @@
       </p>
       <div class="socials">
         <a class="social-link" href="https://www.youtube.com/@Tinoo3D" target="_blank" rel="noopener noreferrer">
-          YouTube
-          <span>@Tinoo3D</span>
+          YouTube <span>@Tinoo3D</span>
         </a>
         <a class="social-link" href="https://www.tiktok.com/@tinnoextra" target="_blank" rel="noopener noreferrer">
-          TikTok
-          <span>@tinnoextra</span>
+          TikTok <span>@tinnoextra</span>
         </a>
         <a class="social-link" href="https://www.instagram.com/tinoo3d/" target="_blank" rel="noopener noreferrer">
-          Instagram
-          <span>@tinoo3d</span>
+          Instagram <span>@tinoo3d</span>
         </a>
       </div>
     </div>
   </div>
 
   <script>
-    // Efecto Parallax de fondo
-    const bgParallax = document.getElementById("bgParallax");
-    document.addEventListener("mousemove", (e) => {
-      const x = (e.clientX - window.innerWidth / 2) / 35;
-      const y = (e.clientY - window.innerHeight / 2) / 35;
-      bgParallax.style.transform = `translate3d(${-x}px, ${-y}px, 0)`;
+    // ====== FONDO 3D/PARALLAX DE MUNDO MINECRAFT ======
+    const canvas = document.getElementById("mcWorldBg");
+    const ctx = canvas.getContext("2d");
+
+    let targetMX = 0, targetMY = 0;
+    let mx = 0, my = 0;
+
+    window.addEventListener("mousemove", (e) => {
+      targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetMY = (e.clientY / window.innerHeight - 0.5) * 2;
     });
 
+    let W = 0, H = 0, block = 32;
+    let stars = [], clouds = [], farCols = [], nearCols = [], trees = [], fireflies = [];
+
+    function initWorld() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      block = Math.max(24, Math.min(40, Math.floor(W / 40)));
+
+      stars = Array.from({ length: 75 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.55,
+        s: Math.random() > 0.7 ? 4 : 2,
+        a: 0.35 + Math.random() * 0.65
+      }));
+
+      clouds = Array.from({ length: 7 }, () => ({
+        x: Math.random() * (W + 300) - 150,
+        y: H * (0.08 + Math.random() * 0.28),
+        w: block * (3 + Math.floor(Math.random() * 5)),
+        h: block * 0.85,
+        sp: 0.15 + Math.random() * 0.2
+      }));
+
+      const totalCols = Math.ceil((W + block * 10) / block);
+      farCols = [];
+      let fh = 6;
+      for (let i = 0; i < totalCols; i++) {
+        fh += Math.floor(Math.random() * 3) - 1;
+        fh = Math.max(4, Math.min(10, fh));
+        farCols.push(fh);
+      }
+
+      nearCols = [];
+      trees = [];
+      let nh = 4;
+      for (let i = 0; i < totalCols; i++) {
+        if (Math.random() > 0.45) {
+          nh += Math.floor(Math.random() * 3) - 1;
+          nh = Math.max(2, Math.min(6, nh));
+        }
+        nearCols.push(nh);
+        if (i > 1 && i < totalCols - 2 && Math.random() > 0.82) {
+          trees.push({ col: i, height: 3 + Math.floor(Math.random() * 2) });
+        }
+      }
+
+      fireflies = Array.from({ length: 18 }, () => ({
+        x: Math.random() * W,
+        y: H * (0.45 + Math.random() * 0.48),
+        vy: -0.18 - Math.random() * 0.25,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function drawBlock(x, y, size, topColor, bodyColor, shadeColor) {
+      ctx.fillStyle = bodyColor;
+      ctx.fillRect(x, y, size, size);
+      if (topColor) {
+        ctx.fillStyle = topColor;
+        ctx.fillRect(x, y, size, Math.max(6, Math.floor(size * 0.28)));
+      }
+      ctx.fillStyle = shadeColor;
+      ctx.fillRect(x + size - 3, y, 3, size);
+      ctx.fillRect(x, y + size - 3, size, 3);
+    }
+
+    function drawTree(x, groundY, size, trunkH) {
+      // Tronco
+      for (let t = 1; t <= trunkH; t++) {
+        drawBlock(x, groundY - t * size, size, null, "#5c3c24", "#3e2716");
+      }
+      // Hojas cúbicas
+      const topY = groundY - trunkH * size;
+      const leaves = [
+        [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0],
+        [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1],
+        [-1, -2], [0, -2], [1, -2],
+        [0, -3]
+      ];
+      for (const [dx, dy] of leaves) {
+        drawBlock(x + dx * size, topY + dy * size, size, "#2f7a32", "#1e5b24", "#133d18");
+      }
+    }
+
+    let tick = 0;
+    function renderWorld() {
+      tick += 0.02;
+      mx += (targetMX - mx) * 0.08;
+      my += (targetMY - my) * 0.08;
+
+      // Cielo nocturno degradado estilo Minecraft
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#090f24");
+      sky.addColorStop(0.5, "#152347");
+      sky.addColorStop(1, "#1e3a5f");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Estrellas cuadradas
+      for (const s of stars) {
+        const px = s.x - mx * 8;
+        const py = s.y - my * 6;
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.a * (0.75 + Math.sin(tick + s.x) * 0.25)})`;
+        ctx.fillRect(px, py, s.s, s.s);
+      }
+
+      // Luna cuadrada de Minecraft
+      const moonSize = block * 2.2;
+      const moonX = W * 0.16 - mx * 14;
+      const moonY = H * 0.13 - my * 10;
+      ctx.fillStyle = "rgba(226, 232, 240, 0.12)";
+      ctx.fillRect(moonX - 10, moonY - 10, moonSize + 20, moonSize + 20);
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(moonX, moonY, moonSize, moonSize);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(moonX + 8, moonY + 10, moonSize * 0.28, moonSize * 0.25);
+      ctx.fillRect(moonX + moonSize * 0.55, moonY + moonSize * 0.55, moonSize * 0.26, moonSize * 0.22);
+
+      // Nubes cuadradas flotando
+      ctx.fillStyle = "rgba(203, 213, 225, 0.16)";
+      for (const c of clouds) {
+        c.x += c.sp;
+        if (c.x > W + 200) c.x = -c.w - 100;
+        ctx.fillRect(c.x - mx * 20, c.y - my * 12, c.w, c.h);
+      }
+
+      // Montañas lejanas de bloques (parallax suave)
+      const farOffsetX = -block * 5 - mx * 26;
+      const farOffsetY = H - my * 12;
+      for (let i = 0; i < farCols.length; i++) {
+        const colH = farCols[i];
+        const x = farOffsetX + i * block;
+        for (let r = 0; r < colH; r++) {
+          const y = farOffsetY - (r + 1) * block;
+          const isTop = r === colH - 1;
+          drawBlock(
+            x, y, block,
+            isTop ? "#215a36" : null,
+            isTop ? "#1c2d3b" : "#15212e",
+            "#0f1722"
+          );
+        }
+      }
+
+      // Terreno cercano con bloques de pasto, tierra, piedra y árboles (parallax fuerte)
+      const nearOffsetX = -block * 5 - mx * 52;
+      const nearOffsetY = H + block * 0.6 - my * 24;
+
+      for (const tr of trees) {
+        const groundH = nearCols[tr.col] || 3;
+        const tx = nearOffsetX + tr.col * block;
+        const ty = nearOffsetY - groundH * block;
+        drawTree(tx, ty, block, tr.height);
+      }
+
+      for (let i = 0; i < nearCols.length; i++) {
+        const colH = nearCols[i];
+        const x = nearOffsetX + i * block;
+        for (let r = 0; r < colH; r++) {
+          const y = nearOffsetY - (r + 1) * block;
+          if (r === colH - 1) {
+            drawBlock(x, y, block, "#3e9b3f", "#6b472a", "#4d321c");
+          } else if (r >= colH - 2) {
+            drawBlock(x, y, block, null, "#6b472a", "#4d321c");
+          } else {
+            drawBlock(x, y, block, null, "#505763", "#363b45");
+          }
+        }
+      }
+
+      // Partículas cuadradas (luciérnagas/brasas)
+      for (const f of fireflies) {
+        f.y += f.vy;
+        if (f.y < H * 0.35) {
+          f.y = H * 0.95;
+          f.x = Math.random() * W;
+        }
+        const glow = 0.45 + Math.sin(tick * 2 + f.phase) * 0.4;
+        ctx.fillStyle = `rgba(190, 242, 100, ${glow})`;
+        ctx.fillRect(f.x - mx * 64, f.y - my * 28, 4, 4);
+      }
+
+      requestAnimationFrame(renderWorld);
+    }
+
+    window.addEventListener("resize", initWorld);
+    initWorld();
+    renderWorld();
+
+    // ====== LÓGICA DE DESCARGAS, MINICHAT Y SEGURIDAD ======
     const DOWNLOAD_KEY = "tino3d_robleis_horror_downloads_v1";
     const CHAT_KEY = "tino3d_minichat_messages_v2";
     const OWNER_KEY = "tino3d_minichat_owner_id_v1";
@@ -642,10 +767,8 @@
     }
 
     const currentOwnerId = getOwnerId();
-
     const downloadLink = document.getElementById("downloadLink");
     const downloadCountEl = document.getElementById("downloadCount");
-
     const openChatBtn = document.getElementById("openChatBtn");
     const closeChatBtn = document.getElementById("closeChatBtn");
     const chatModal = document.getElementById("chatModal");
@@ -653,7 +776,6 @@
     const chatAuthor = document.getElementById("chatAuthor");
     const chatInput = document.getElementById("chatInput");
     const chatMessages = document.getElementById("chatMessages");
-
     const openSecurityBtn = document.getElementById("openSecurityBtn");
     const closeSecurityBtn = document.getElementById("closeSecurityBtn");
     const securityModal = document.getElementById("securityModal");
@@ -662,73 +784,49 @@
       modal.classList.add("open");
       if (focusEl) focusEl.focus({ preventScroll: true });
     }
+    function closeModal(modal) { modal.classList.remove("open"); }
 
-    function closeModal(modal) {
-      modal.classList.remove("open");
-    }
-
-    openChatBtn.addEventListener("click", () => {
-      renderMessages();
-      openModal(chatModal, chatInput);
-    });
+    openChatBtn.addEventListener("click", () => { renderMessages(); openModal(chatModal, chatInput); });
     closeChatBtn.addEventListener("click", () => closeModal(chatModal));
-
     openSecurityBtn.addEventListener("click", () => openModal(securityModal));
     closeSecurityBtn.addEventListener("click", () => closeModal(securityModal));
 
     for (const modal of [chatModal, securityModal]) {
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal(modal);
-      });
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(modal); });
     }
-
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeModal(chatModal);
-        closeModal(securityModal);
-      }
+      if (e.key === "Escape") { closeModal(chatModal); closeModal(securityModal); }
     });
 
     function getDownloads() {
       const val = Number(localStorage.getItem(DOWNLOAD_KEY) || "0");
       return Number.isFinite(val) && val >= 0 ? val : 0;
     }
-
     function renderDownloads() {
       const n = getDownloads();
       downloadCountEl.textContent = `${n.toLocaleString("es-AR")} ${n === 1 ? "descarga" : "descargas"}`;
     }
-
     downloadLink.addEventListener("click", () => {
-      const next = getDownloads() + 1;
-      localStorage.setItem(DOWNLOAD_KEY, String(next));
+      localStorage.setItem(DOWNLOAD_KEY, String(getDownloads() + 1));
       renderDownloads();
     });
 
     function getMessages() {
       try {
-        const raw = localStorage.getItem(CHAT_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
+        const parsed = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
         return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
+      } catch { return []; }
     }
-
     function saveMessages(messages) {
       localStorage.setItem(CHAT_KEY, JSON.stringify(messages.slice(-80)));
     }
-
     function deleteMessage(id) {
-      const filtered = getMessages().filter((msg) => msg.id !== id || msg.ownerId !== currentOwnerId);
-      saveMessages(filtered);
+      saveMessages(getMessages().filter((msg) => msg.id !== id || msg.ownerId !== currentOwnerId));
       renderMessages();
     }
-
     function renderMessages() {
       const messages = getMessages();
       chatMessages.innerHTML = "";
-
       if (!messages.length) {
         const empty = document.createElement("div");
         empty.className = "empty-msg";
@@ -736,25 +834,19 @@
         chatMessages.appendChild(empty);
         return;
       }
-
       for (const msg of messages) {
         const item = document.createElement("article");
         item.className = "msg-item";
-
         const meta = document.createElement("div");
         meta.className = "msg-meta";
-
         const author = document.createElement("span");
         author.className = "msg-author";
         author.textContent = msg.author;
-
         const right = document.createElement("div");
         right.className = "msg-meta-right";
-
         const time = document.createElement("span");
         time.textContent = msg.time;
         right.appendChild(time);
-
         if (msg.ownerId === currentOwnerId) {
           const delBtn = document.createElement("button");
           delBtn.type = "button";
@@ -763,26 +855,20 @@
           delBtn.addEventListener("click", () => deleteMessage(msg.id));
           right.appendChild(delBtn);
         }
-
         meta.append(author, right);
-
         const body = document.createElement("p");
         body.className = "msg-text";
         body.textContent = msg.text;
-
         item.append(meta, body);
         chatMessages.appendChild(item);
       }
-
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
-
     chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const author = chatAuthor.value.trim();
       const text = chatInput.value.trim();
       if (!author || !text) return;
-
       const messages = getMessages();
       messages.push({
         id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2)),
@@ -791,7 +877,6 @@
         text,
         time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
       });
-
       saveMessages(messages);
       chatInput.value = "";
       renderMessages();
