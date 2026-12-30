@@ -718,7 +718,7 @@
       <div class="drawer-stats">
         <div class="stat-box">
           <span class="stat-label">Versión del mod</span>
-          <span class="stat-value" id="drawerVersion">v4 (26.3)</span>
+          <span class="stat-value" id="drawerVersion">v12 (26.3)</span>
         </div>
         <div class="stat-box">
           <span class="stat-label">Descargas globales</span>
@@ -735,15 +735,15 @@
 
       <div class="drawer-section">
         <h3>Archivo</h3>
-        <div class="file-box" id="drawerFile">robleis_stalker-neoforge-26.3-v4.jar</div>
+        <div class="file-box" id="drawerFile">robleis_stalker-neoforge-26.3-v12.jar</div>
       </div>
 
       <div class="mine-wrapper">
         <a
           id="downloadLink"
           class="btn-download"
-          href="./robleis_stalker-neoforge-26.3-v4.jar"
-          download="robleis_stalker-neoforge-26.3-v4.jar"
+          href="./robleis_stalker-neoforge-26.3-v12.jar"
+          download="robleis_stalker-neoforge-26.3-v12.jar"
         >
           <span class="mine-label" id="mineLabel">Descargar .JAR</span>
           <canvas id="crackCanvas"></canvas>
@@ -969,7 +969,6 @@
       const ns = "tino3dweb-tinomods-v3";
       const key = "robleis-horror";
 
-      // 1) Intento principal: api.countapi.xyz
       try {
         const url = increment
           ? `https://api.countapi.xyz/hit/${ns}/${key}`
@@ -981,7 +980,6 @@
         }
       } catch (_) {}
 
-      // 2) Respaldo: api.counterapi.dev/v1
       try {
         const url = increment
           ? `https://api.counterapi.dev/v1/${ns}/${key}/up`
@@ -993,7 +991,6 @@
         }
       } catch (_) {}
 
-      // 3) Fallback local solo si ambos servicios están bloqueados/caídos
       if (increment) {
         setDownloadCounts(getLocalCount() + 1);
       }
@@ -1094,7 +1091,7 @@
       showToast(`Descarga iniciada desde ${browserName}`);
       const a = document.createElement("a");
       a.href = downloadLink.getAttribute("href");
-      a.download = downloadLink.getAttribute("download") || "robleis_stalker-neoforge-26.3-v4.jar";
+      a.download = downloadLink.getAttribute("download") || "robleis_stalker-neoforge-26.3-v12.jar";
       document.body.appendChild(a);
       a.click();
       a.remove();
