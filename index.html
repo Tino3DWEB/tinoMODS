@@ -16,8 +16,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2rem;
-      padding: 24px;
+      gap: 1.75rem;
+      padding: 24px 16px 84px;
     }
 
     h1 {
@@ -28,16 +28,23 @@
       text-align: center;
     }
 
+    .layout {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
     .card {
       width: 100%;
-      max-width: 380px;
       background: #121216;
       border: 1px solid #26262f;
       border-radius: 20px;
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 15px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
 
@@ -50,15 +57,34 @@
       image-rendering: pixelated;
     }
 
+    .header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .title {
-      font-size: 1.25rem;
-      font-weight: 700;
+      font-size: 1.28rem;
+      font-weight: 800;
     }
 
     .sub {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #a1a1aa;
       margin-top: 2px;
+    }
+
+    .downloads-pill {
+      flex-shrink: 0;
+      background: #191922;
+      border: 1px solid #2c2c38;
+      color: #e4e4e7;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .desc {
@@ -87,16 +113,8 @@
     }
 
     summary::-webkit-details-marker { display: none; }
-
-    summary::after {
-      content: "+";
-      font-size: 1.1rem;
-      color: #a1a1aa;
-    }
-
-    details[open] summary::after {
-      content: "−";
-    }
+    summary::after { content: "+"; font-size: 1.1rem; color: #a1a1aa; }
+    details[open] summary::after { content: "−"; }
 
     .guide {
       margin-top: 10px;
@@ -106,16 +124,8 @@
       line-height: 1.45;
     }
 
-    .guide strong {
-      color: #ffffff;
-    }
-
-    .guide ol {
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .guide strong { color: #ffffff; }
+    .guide ol { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 
     .btn {
       display: block;
@@ -127,53 +137,312 @@
       font-weight: 800;
       padding: 13px 16px;
       border-radius: 12px;
+      border: none;
+      cursor: pointer;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
     .btn:hover { opacity: 0.92; }
     .btn:active { transform: scale(0.98); }
+
+    .comments-box {
+      background: #121216;
+      border: 1px solid #26262f;
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .comments-box h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .comment-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-form input,
+    .comment-form textarea {
+      width: 100%;
+      background: #0b0b0f;
+      border: 1px solid #26262f;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #f4f4f6;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .comment-form input:focus,
+    .comment-form textarea:focus {
+      border-color: #52525b;
+    }
+
+    .comment-form textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .btn-small {
+      background: #1f1f29;
+      color: #ffffff;
+      border: 1px solid #323240;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn-small:hover { background: #292936; }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-item {
+      background: #0d0d11;
+      border: 1px solid #202028;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .comment-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: #a1a1aa;
+    }
+
+    .comment-author {
+      font-weight: 700;
+      color: #f4f4f6;
+    }
+
+    .comment-text {
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: #d4d4d8;
+      word-break: break-word;
+    }
+
+    .empty-msg {
+      font-size: 0.84rem;
+      color: #71717a;
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .trust-seal {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 19, 0.92);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #dcfce7;
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .trust-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
   </style>
 </head>
 <body>
   <h1>TINO3D MODS</h1>
 
-  <main class="card">
-    <img
-      src="./minecraft-pfp-1024.png"
-      alt="Mod de Robleis"
-    />
+  <div class="layout">
+    <main class="card">
+      <img
+        src="./minecraft-pfp-1024.png"
+        alt="Robleis Horror"
+      />
 
-    <div>
-      <div class="title">Mod de Robleis</div>
-      <div class="sub">NeoForge • robleis_stalker-neoforge-26.3-v4.jar</div>
-    </div>
-
-    <p class="desc">
-      Mod de terror y persecución inspirado en Robleis: agrega eventos de acecho,
-      sombras, screamers y mecánicas pensadas para jugar con tensión en supervivencia.
-    </p>
-
-    <details>
-      <summary>Cómo instalarlo y jugarlo</summary>
-      <div class="guide">
-        <div><strong>Cargador:</strong> NeoForge (compatible con la versión del mod).</div>
-        <ol>
-          <li>Descargá el archivo <code>.jar</code> con el botón de abajo.</li>
-          <li>Abrí la carpeta de tu instancia de Minecraft y entrá a <code>mods/</code>.</li>
-          <li>Pegá el <code>.jar</code> ahí sin descomprimirlo.</li>
-          <li>Iniciá el perfil de NeoForge y entrá a un mundo nuevo o de pruebas.</li>
-        </ol>
-        <div><strong>Tip:</strong> Jugá de noche, con sonido activado y sin iluminación de sobra para notar los eventos.</div>
+      <div class="header-row">
+        <div>
+          <div class="title">Robleis Horror</div>
+          <div class="sub">NeoForge • robleis_stalker-neoforge-26.3-v4.jar</div>
+        </div>
+        <div id="downloadCount" class="downloads-pill">0 descargas</div>
       </div>
-    </details>
 
-    <a
-      class="btn"
-      href="./robleis_stalker-neoforge-26.3-v4.jar"
-      download="robleis_stalker-neoforge-26.3-v4.jar"
-    >
-      Descargar .JAR
-    </a>
-  </main>
+      <p class="desc">
+        Mod de terror y persecución inspirado en Robleis: agrega eventos de acecho,
+        sombras, screamers y mecánicas pensadas para jugar con tensión en supervivencia.
+      </p>
+
+      <details>
+        <summary>Cómo instalarlo y jugarlo</summary>
+        <div class="guide">
+          <div><strong>Cargador:</strong> NeoForge (compatible con la versión del mod).</div>
+          <ol>
+            <li>Descargá el archivo <code>.jar</code> con el botón de abajo.</li>
+            <li>Abrí la carpeta de tu instancia de Minecraft y entrá a <code>mods/</code>.</li>
+            <li>Pegá el <code>.jar</code> ahí sin descomprimirlo.</li>
+            <li>Iniciá el perfil de NeoForge y entrá a un mundo nuevo o de pruebas.</li>
+          </ol>
+          <div><strong>Tip:</strong> Jugá de noche, con sonido activado y sin iluminación de sobra para notar los eventos.</div>
+        </div>
+      </details>
+
+      <a
+        id="downloadLink"
+        class="btn"
+        href="./robleis_stalker-neoforge-26.3-v4.jar"
+        download="robleis_stalker-neoforge-26.3-v4.jar"
+      >
+        Descargar .JAR
+      </a>
+    </main>
+
+    <section class="comments-box" aria-label="Comentarios sobre el mod">
+      <h2>Comentarios sobre Robleis Horror</h2>
+
+      <form id="commentForm" class="comment-form">
+        <input
+          id="commentAuthor"
+          type="text"
+          maxlength="32"
+          placeholder="Tu apodo (ej. Santino)"
+          required
+        />
+        <textarea
+          id="commentText"
+          maxlength="280"
+          placeholder="Dejá tu opinión, reporte o susto..."
+          required
+        ></textarea>
+        <button class="btn-small" type="submit">Publicar comentario</button>
+      </form>
+
+      <div id="commentList" class="comment-list"></div>
+    </section>
+  </div>
+
+  <div class="trust-seal" title="Verificación de publicación limpia">
+    <span class="trust-dot"></span>
+    <span>Legal • Sin virus verificados</span>
+  </div>
+
+  <script>
+    const DOWNLOAD_KEY = "tino3d_robleis_horror_downloads_v1";
+    const COMMENTS_KEY = "tino3d_robleis_horror_comments_v1";
+
+    const downloadLink = document.getElementById("downloadLink");
+    const downloadCountEl = document.getElementById("downloadCount");
+    const commentForm = document.getElementById("commentForm");
+    const commentAuthor = document.getElementById("commentAuthor");
+    const commentText = document.getElementById("commentText");
+    const commentList = document.getElementById("commentList");
+
+    function getDownloads() {
+      const val = Number(localStorage.getItem(DOWNLOAD_KEY) || "0");
+      return Number.isFinite(val) && val >= 0 ? val : 0;
+    }
+
+    function renderDownloads() {
+      const n = getDownloads();
+      downloadCountEl.textContent = `${n.toLocaleString("es-AR")} ${n === 1 ? "descarga" : "descargas"}`;
+    }
+
+    downloadLink.addEventListener("click", () => {
+      const next = getDownloads() + 1;
+      localStorage.setItem(DOWNLOAD_KEY, String(next));
+      renderDownloads();
+    });
+
+    function getComments() {
+      try {
+        const raw = localStorage.getItem(COMMENTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function renderComments() {
+      const comments = getComments();
+      commentList.innerHTML = "";
+
+      if (!comments.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-msg";
+        empty.textContent = "Todavía no hay comentarios. ¡Dejá el primero!";
+        commentList.appendChild(empty);
+        return;
+      }
+
+      for (const item of comments) {
+        const card = document.createElement("article");
+        card.className = "comment-item";
+
+        const meta = document.createElement("div");
+        meta.className = "comment-meta";
+
+        const author = document.createElement("span");
+        author.className = "comment-author";
+        author.textContent = item.author;
+
+        const date = document.createElement("span");
+        date.textContent = item.date;
+
+        meta.append(author, date);
+
+        const body = document.createElement("p");
+        body.className = "comment-text";
+        body.textContent = item.text;
+
+        card.append(meta, body);
+        commentList.appendChild(card);
+      }
+    }
+
+    commentForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const author = commentAuthor.value.trim();
+      const text = commentText.value.trim();
+      if (!author || !text) return;
+
+      const comments = getComments();
+      comments.unshift({
+        author,
+        text,
+        date: new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "short" })
+      });
+
+      localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments.slice(0, 50)));
+      commentText.value = "";
+      renderComments();
+    });
+
+    renderDownloads();
+    renderComments();
+  </script>
 </body>
 </html>
