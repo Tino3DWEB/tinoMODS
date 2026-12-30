@@ -9,15 +9,16 @@
 
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 18%, #16161e 0%, #09090b 65%);
+      background:
+        radial-gradient(ellipse 70% 40% at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 70%),
+        #09090c;
       color: #f4f4f6;
       font-family: Inter, system-ui, -apple-system, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 1.75rem;
-      padding: 84px 16px 48px;
+      padding: 88px 20px 56px;
+      gap: 2.25rem;
     }
 
     .topbar {
@@ -27,56 +28,81 @@
       z-index: 30;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .nav-btn {
-      background: rgba(18, 18, 22, 0.92);
+      background: rgba(17, 17, 22, 0.85);
       color: #f4f4f6;
-      border: 1px solid #2b2b36;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 999px;
-      padding: 9px 15px;
-      font-size: 0.84rem;
+      padding: 8px 14px;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .nav-btn:hover {
-      background: #1f1f29;
-      border-color: #464658;
+      background: rgba(30, 30, 39, 0.95);
+      border-color: rgba(255, 255, 255, 0.25);
     }
 
     .nav-btn:active { transform: scale(0.97); }
 
-    h1 {
-      font-size: clamp(2.2rem, 6vw, 3.6rem);
-      font-weight: 900;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
+    header {
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #8e8e9a;
+      letter-spacing: 0.04em;
+    }
+
+    .mods-row {
+      width: 100%;
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 310px));
+      justify-content: center;
+      gap: 20px;
     }
 
     .card {
-      width: 100%;
-      max-width: 420px;
-      background: #121216;
-      border: 1px solid #26262f;
-      border-radius: 20px;
-      padding: 20px;
+      background: #101015;
+      border: 1px solid #20202a;
+      border-radius: 18px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 15px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      gap: 12px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: #323242;
+      transform: translateY(-2px);
     }
 
     .card img {
       width: 100%;
       aspect-ratio: 1 / 1;
       object-fit: cover;
-      border-radius: 14px;
-      background: #000;
+      border-radius: 12px;
+      background: #050507;
       image-rendering: pixelated;
     }
 
@@ -84,45 +110,46 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .title {
-      font-size: 1.28rem;
+      font-size: 1.08rem;
       font-weight: 800;
     }
 
     .sub {
-      font-size: 0.84rem;
-      color: #a1a1aa;
+      font-size: 0.74rem;
+      color: #8e8e9a;
       margin-top: 2px;
+      word-break: break-all;
     }
 
     .downloads-pill {
       flex-shrink: 0;
-      background: #191922;
-      border: 1px solid #2c2c38;
-      color: #e4e4e7;
-      font-size: 0.78rem;
+      background: #17171f;
+      border: 1px solid #282835;
+      color: #d4d4dc;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 6px 10px;
+      padding: 5px 9px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
     .desc {
-      font-size: 0.92rem;
-      line-height: 1.5;
-      color: #d4d4d8;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: #c5c5d0;
     }
 
     details {
-      background: #0d0d11;
-      border: 1px solid #23232c;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.86rem;
-      color: #c4c4cc;
+      background: #0b0b0f;
+      border: 1px solid #1d1d26;
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      color: #b4b4c0;
     }
 
     summary {
@@ -136,19 +163,19 @@
     }
 
     summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; font-size: 1.1rem; color: #a1a1aa; }
+    summary::after { content: "+"; font-size: 1rem; color: #8e8e9a; }
     details[open] summary::after { content: "−"; }
 
     .guide {
-      margin-top: 10px;
+      margin-top: 8px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      line-height: 1.45;
+      gap: 6px;
+      line-height: 1.42;
     }
 
     .guide strong { color: #ffffff; }
-    .guide ol { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .guide ol { padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
 
     .btn {
       display: block;
@@ -156,10 +183,11 @@
       text-align: center;
       text-decoration: none;
       background: #ffffff;
-      color: #09090b;
+      color: #09090c;
       font-weight: 800;
-      padding: 13px 16px;
-      border-radius: 12px;
+      font-size: 0.88rem;
+      padding: 11px 14px;
+      border-radius: 11px;
       border: none;
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.15s ease;
@@ -185,13 +213,13 @@
     .modal {
       width: 100%;
       max-width: 440px;
-      background: #121216;
-      border: 1px solid #2c2c38;
-      border-radius: 20px;
-      padding: 22px;
+      background: #111116;
+      border: 1px solid #282835;
+      border-radius: 18px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
     }
 
@@ -203,32 +231,31 @@
     }
 
     .modal-head h2 {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
     }
 
     .close-btn {
-      background: #1d1d26;
+      background: #1a1a23;
       color: #f4f4f6;
-      border: 1px solid #30303e;
+      border: 1px solid #2c2c3a;
       border-radius: 999px;
-      width: 32px;
-      height: 32px;
-      font-size: 1rem;
+      width: 30px;
+      height: 30px;
+      font-size: 0.95rem;
       cursor: pointer;
     }
 
     .modal p {
-      font-size: 0.92rem;
-      line-height: 1.55;
-      color: #d4d4d8;
+      font-size: 0.89rem;
+      line-height: 1.52;
+      color: #cfcfd9;
     }
 
     .socials {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 2px;
     }
 
     .social-link {
@@ -236,44 +263,44 @@
       align-items: center;
       justify-content: space-between;
       text-decoration: none;
-      background: #0d0d11;
-      border: 1px solid #262632;
-      border-radius: 12px;
-      padding: 11px 14px;
+      background: #0b0b0f;
+      border: 1px solid #22222d;
+      border-radius: 11px;
+      padding: 10px 13px;
       color: #f4f4f6;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .social-link:hover {
-      background: #17171f;
-      border-color: #464658;
+      background: #16161e;
+      border-color: #3d3d4f;
     }
 
     .social-link span {
-      color: #a1a1aa;
+      color: #8e8e9a;
       font-weight: 500;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
 
     .chat-messages {
-      height: 280px;
+      height: 270px;
       overflow-y: auto;
-      background: #0b0b0f;
-      border: 1px solid #23232e;
-      border-radius: 14px;
-      padding: 12px;
+      background: #0a0a0e;
+      border: 1px solid #20202a;
+      border-radius: 13px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
     .msg-item {
-      background: #13131a;
-      border: 1px solid #22222d;
-      border-radius: 12px;
-      padding: 9px 12px;
+      background: #121218;
+      border: 1px solid #20202a;
+      border-radius: 11px;
+      padding: 9px 11px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -281,9 +308,17 @@
 
     .msg-meta {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      font-size: 0.74rem;
-      color: #a1a1aa;
+      gap: 8px;
+      font-size: 0.73rem;
+      color: #8e8e9a;
+    }
+
+    .msg-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .msg-author {
@@ -291,17 +326,30 @@
       color: #ffffff;
     }
 
+    .msg-delete {
+      background: transparent;
+      border: none;
+      color: #9e9eab;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    .msg-delete:hover { color: #f87171; }
+
     .msg-text {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       line-height: 1.4;
-      color: #e4e4e7;
+      color: #e4e4ec;
       word-break: break-word;
     }
 
     .empty-msg {
       margin: auto;
-      font-size: 0.84rem;
-      color: #71717a;
+      font-size: 0.82rem;
+      color: #71717d;
       text-align: center;
       padding: 12px;
     }
@@ -314,32 +362,32 @@
 
     .chat-row {
       display: flex;
-      gap: 8px;
+      gap: 7px;
     }
 
     .chat-form input {
-      background: #0b0b0f;
-      border: 1px solid #26262f;
+      background: #0a0a0e;
+      border: 1px solid #23232e;
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       color: #f4f4f6;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       outline: none;
     }
 
-    .chat-form input:focus { border-color: #52525b; }
-    .chat-author { width: 128px; flex-shrink: 0; }
+    .chat-form input:focus { border-color: #4f4f63; }
+    .chat-author { width: 112px; flex-shrink: 0; }
     .chat-input { flex: 1; min-width: 0; }
 
     .btn-send {
       background: #ffffff;
-      color: #09090b;
+      color: #09090c;
       border: none;
       border-radius: 10px;
-      padding: 0 15px;
+      padding: 0 14px;
       font-weight: 800;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
 
@@ -352,50 +400,51 @@
     <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
   </nav>
 
-  <h1>TINO3D MODS</h1>
+  <header>
+    <h1>TINO3D MODS</h1>
+    <p class="subtitle">Mods en fila • NeoForge</p>
+  </header>
 
-  <main class="card">
-    <img
-      src="./minecraft-pfp-1024.png"
-      alt="Robleis Horror"
-    />
+  <section class="mods-row" aria-label="Lista de mods">
+    <article class="card">
+      <img src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
 
-    <div class="header-row">
-      <div>
-        <div class="title">Robleis Horror</div>
-        <div class="sub">NeoForge • robleis_stalker-neoforge-26.3-v4.jar</div>
+      <div class="header-row">
+        <div>
+          <div class="title">Robleis Horror</div>
+          <div class="sub">robleis_stalker-neoforge-26.3-v4.jar</div>
+        </div>
+        <div id="downloadCount" class="downloads-pill">0 descargas</div>
       </div>
-      <div id="downloadCount" class="downloads-pill">0 descargas</div>
-    </div>
 
-    <p class="desc">
-      Mod de terror y persecución inspirado en Robleis: agrega eventos de acecho,
-      sombras, screamers y mecánicas pensadas para jugar con tensión en supervivencia.
-    </p>
+      <p class="desc">
+        Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.
+      </p>
 
-    <details>
-      <summary>Cómo instalarlo y jugarlo</summary>
-      <div class="guide">
-        <div><strong>Cargador:</strong> NeoForge (compatible con la versión del mod).</div>
-        <ol>
-          <li>Descargá el archivo <code>.jar</code> con el botón de abajo.</li>
-          <li>Abrí la carpeta de tu instancia de Minecraft y entrá a <code>mods/</code>.</li>
-          <li>Pegá el <code>.jar</code> ahí sin descomprimirlo.</li>
-          <li>Iniciá el perfil de NeoForge y entrá a un mundo nuevo o de pruebas.</li>
-        </ol>
-        <div><strong>Tip:</strong> Jugá de noche, con sonido activado y sin iluminación de sobra para notar los eventos.</div>
-      </div>
-    </details>
+      <details>
+        <summary>Cómo instalarlo y jugarlo</summary>
+        <div class="guide">
+          <div><strong>Cargador:</strong> NeoForge.</div>
+          <ol>
+            <li>Descargá el <code>.jar</code>.</li>
+            <li>Abrí tu instancia y entrá a <code>mods/</code>.</li>
+            <li>Pegá el archivo sin descomprimir.</li>
+            <li>Iniciá NeoForge y entrá a un mundo.</li>
+          </ol>
+          <div><strong>Tip:</strong> Jugá de noche y con sonido.</div>
+        </div>
+      </details>
 
-    <a
-      id="downloadLink"
-      class="btn"
-      href="./robleis_stalker-neoforge-26.3-v4.jar"
-      download="robleis_stalker-neoforge-26.3-v4.jar"
-    >
-      Descargar .JAR
-    </a>
-  </main>
+      <a
+        id="downloadLink"
+        class="btn"
+        href="./robleis_stalker-neoforge-26.3-v4.jar"
+        download="robleis_stalker-neoforge-26.3-v4.jar"
+      >
+        Descargar .JAR
+      </a>
+    </article>
+  </section>
 
   <div id="chatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
     <div class="modal">
@@ -403,7 +452,7 @@
         <h2 id="chatTitle">Minichat • TINO3D MODS</h2>
         <button id="closeChatBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
-      <p>Opiná sobre los mods, reportá bugs o charlá de cualquier cosa.</p>
+      <p>Opiná sobre los mods o charlá de cualquier cosa. Solo podés borrar tus propios mensajes.</p>
 
       <div id="chatMessages" class="chat-messages"></div>
 
@@ -449,9 +498,9 @@
           TikTok
           <span>@tinnoextra</span>
         </a>
-        <a class="social-link" href="https://www.instagram.com/szntinoo_/" target="_blank" rel="noopener noreferrer">
+        <a class="social-link" href="https://www.instagram.com/tinoo3d/" target="_blank" rel="noopener noreferrer">
           Instagram
-          <span>@szntinoo_</span>
+          <span>@tinoo3d</span>
         </a>
       </div>
     </div>
@@ -459,7 +508,19 @@
 
   <script>
     const DOWNLOAD_KEY = "tino3d_robleis_horror_downloads_v1";
-    const CHAT_KEY = "tino3d_minichat_messages_v1";
+    const CHAT_KEY = "tino3d_minichat_messages_v2";
+    const OWNER_KEY = "tino3d_minichat_owner_id_v1";
+
+    function getOwnerId() {
+      let id = localStorage.getItem(OWNER_KEY);
+      if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
+        localStorage.setItem(OWNER_KEY, id);
+      }
+      return id;
+    }
+
+    const currentOwnerId = getOwnerId();
 
     const downloadLink = document.getElementById("downloadLink");
     const downloadCountEl = document.getElementById("downloadCount");
@@ -533,6 +594,16 @@
       }
     }
 
+    function saveMessages(messages) {
+      localStorage.setItem(CHAT_KEY, JSON.stringify(messages.slice(-80)));
+    }
+
+    function deleteMessage(id) {
+      const filtered = getMessages().filter((msg) => msg.id !== id || msg.ownerId !== currentOwnerId);
+      saveMessages(filtered);
+      renderMessages();
+    }
+
     function renderMessages() {
       const messages = getMessages();
       chatMessages.innerHTML = "";
@@ -556,10 +627,23 @@
         author.className = "msg-author";
         author.textContent = msg.author;
 
+        const right = document.createElement("div");
+        right.className = "msg-meta-right";
+
         const time = document.createElement("span");
         time.textContent = msg.time;
+        right.appendChild(time);
 
-        meta.append(author, time);
+        if (msg.ownerId === currentOwnerId) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "msg-delete";
+          delBtn.textContent = "Borrar";
+          delBtn.addEventListener("click", () => deleteMessage(msg.id));
+          right.appendChild(delBtn);
+        }
+
+        meta.append(author, right);
 
         const body = document.createElement("p");
         body.className = "msg-text";
@@ -580,12 +664,14 @@
 
       const messages = getMessages();
       messages.push({
+        id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2)),
+        ownerId: currentOwnerId,
         author,
         text,
         time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
       });
 
-      localStorage.setItem(CHAT_KEY, JSON.stringify(messages.slice(-80)));
+      saveMessages(messages);
       chatInput.value = "";
       renderMessages();
     });
