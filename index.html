@@ -7,8 +7,6 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { scroll-behavior: smooth; }
-
     body {
       min-height: 100vh;
       background: radial-gradient(circle at 50% 18%, #16161e 0%, #09090b 65%);
@@ -60,16 +58,9 @@
       text-align: center;
     }
 
-    .layout {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
     .card {
       width: 100%;
+      max-width: 420px;
       background: #121216;
       border: 1px solid #26262f;
       border-radius: 20px;
@@ -177,113 +168,6 @@
     .btn:hover { opacity: 0.92; }
     .btn:active { transform: scale(0.98); }
 
-    .comments-box {
-      background: #121216;
-      border: 1px solid #26262f;
-      border-radius: 20px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      scroll-margin-top: 84px;
-    }
-
-    .comments-box h2 {
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-    }
-
-    .comments-sub {
-      font-size: 0.82rem;
-      color: #a1a1aa;
-      margin-top: -6px;
-    }
-
-    .comment-form {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .comment-form input,
-    .comment-form textarea {
-      width: 100%;
-      background: #0b0b0f;
-      border: 1px solid #26262f;
-      border-radius: 10px;
-      padding: 10px 12px;
-      color: #f4f4f6;
-      font-family: inherit;
-      font-size: 0.88rem;
-      outline: none;
-    }
-
-    .comment-form input:focus,
-    .comment-form textarea:focus {
-      border-color: #52525b;
-    }
-
-    .comment-form textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
-
-    .btn-small {
-      background: #1f1f29;
-      color: #ffffff;
-      border: 1px solid #323240;
-      padding: 10px 14px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-
-    .btn-small:hover { background: #292936; }
-
-    .comment-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .comment-item {
-      background: #0d0d11;
-      border: 1px solid #202028;
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .comment-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      color: #a1a1aa;
-    }
-
-    .comment-author {
-      font-weight: 700;
-      color: #f4f4f6;
-    }
-
-    .comment-text {
-      font-size: 0.88rem;
-      line-height: 1.4;
-      color: #d4d4d8;
-      word-break: break-word;
-    }
-
-    .empty-msg {
-      font-size: 0.84rem;
-      color: #71717a;
-      text-align: center;
-      padding: 8px 0;
-    }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -300,7 +184,7 @@
 
     .modal {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: #121216;
       border: 1px solid #2c2c38;
       border-radius: 20px;
@@ -372,83 +256,179 @@
       font-weight: 500;
       font-size: 0.8rem;
     }
+
+    .chat-messages {
+      height: 280px;
+      overflow-y: auto;
+      background: #0b0b0f;
+      border: 1px solid #23232e;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .msg-item {
+      background: #13131a;
+      border: 1px solid #22222d;
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: #a1a1aa;
+    }
+
+    .msg-author {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .msg-text {
+      font-size: 0.88rem;
+      line-height: 1.4;
+      color: #e4e4e7;
+      word-break: break-word;
+    }
+
+    .empty-msg {
+      margin: auto;
+      font-size: 0.84rem;
+      color: #71717a;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .chat-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-form input {
+      background: #0b0b0f;
+      border: 1px solid #26262f;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #f4f4f6;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .chat-form input:focus { border-color: #52525b; }
+    .chat-author { width: 128px; flex-shrink: 0; }
+    .chat-input { flex: 1; min-width: 0; }
+
+    .btn-send {
+      background: #ffffff;
+      color: #09090b;
+      border: none;
+      border-radius: 10px;
+      padding: 0 15px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-send:hover { opacity: 0.92; }
   </style>
 </head>
 <body>
   <nav class="topbar" aria-label="Navegación">
-    <button id="goCommentsBtn" class="nav-btn" type="button">Comentarios</button>
+    <button id="openChatBtn" class="nav-btn" type="button">Comentarios</button>
     <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
   </nav>
 
   <h1>TINO3D MODS</h1>
 
-  <div class="layout">
-    <main class="card">
-      <img
-        src="./minecraft-pfp-1024.png"
-        alt="Robleis Horror"
-      />
+  <main class="card">
+    <img
+      src="./minecraft-pfp-1024.png"
+      alt="Robleis Horror"
+    />
 
-      <div class="header-row">
-        <div>
-          <div class="title">Robleis Horror</div>
-          <div class="sub">NeoForge • robleis_stalker-neoforge-26.3-v4.jar</div>
-        </div>
-        <div id="downloadCount" class="downloads-pill">0 descargas</div>
+    <div class="header-row">
+      <div>
+        <div class="title">Robleis Horror</div>
+        <div class="sub">NeoForge • robleis_stalker-neoforge-26.3-v4.jar</div>
       </div>
+      <div id="downloadCount" class="downloads-pill">0 descargas</div>
+    </div>
 
-      <p class="desc">
-        Mod de terror y persecución inspirado en Robleis: agrega eventos de acecho,
-        sombras, screamers y mecánicas pensadas para jugar con tensión en supervivencia.
-      </p>
+    <p class="desc">
+      Mod de terror y persecución inspirado en Robleis: agrega eventos de acecho,
+      sombras, screamers y mecánicas pensadas para jugar con tensión en supervivencia.
+    </p>
 
-      <details>
-        <summary>Cómo instalarlo y jugarlo</summary>
-        <div class="guide">
-          <div><strong>Cargador:</strong> NeoForge (compatible con la versión del mod).</div>
-          <ol>
-            <li>Descargá el archivo <code>.jar</code> con el botón de abajo.</li>
-            <li>Abrí la carpeta de tu instancia de Minecraft y entrá a <code>mods/</code>.</li>
-            <li>Pegá el <code>.jar</code> ahí sin descomprimirlo.</li>
-            <li>Iniciá el perfil de NeoForge y entrá a un mundo nuevo o de pruebas.</li>
-          </ol>
-          <div><strong>Tip:</strong> Jugá de noche, con sonido activado y sin iluminación de sobra para notar los eventos.</div>
+    <details>
+      <summary>Cómo instalarlo y jugarlo</summary>
+      <div class="guide">
+        <div><strong>Cargador:</strong> NeoForge (compatible con la versión del mod).</div>
+        <ol>
+          <li>Descargá el archivo <code>.jar</code> con el botón de abajo.</li>
+          <li>Abrí la carpeta de tu instancia de Minecraft y entrá a <code>mods/</code>.</li>
+          <li>Pegá el <code>.jar</code> ahí sin descomprimirlo.</li>
+          <li>Iniciá el perfil de NeoForge y entrá a un mundo nuevo o de pruebas.</li>
+        </ol>
+        <div><strong>Tip:</strong> Jugá de noche, con sonido activado y sin iluminación de sobra para notar los eventos.</div>
+      </div>
+    </details>
+
+    <a
+      id="downloadLink"
+      class="btn"
+      href="./robleis_stalker-neoforge-26.3-v4.jar"
+      download="robleis_stalker-neoforge-26.3-v4.jar"
+    >
+      Descargar .JAR
+    </a>
+  </main>
+
+  <div id="chatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="chatTitle">Minichat • TINO3D MODS</h2>
+        <button id="closeChatBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <p>Opiná sobre los mods, reportá bugs o charlá de cualquier cosa.</p>
+
+      <div id="chatMessages" class="chat-messages"></div>
+
+      <form id="chatForm" class="chat-form">
+        <div class="chat-row">
+          <input
+            id="chatAuthor"
+            class="chat-author"
+            type="text"
+            maxlength="24"
+            placeholder="Apodo"
+            required
+          />
+          <input
+            id="chatInput"
+            class="chat-input"
+            type="text"
+            maxlength="260"
+            placeholder="Escribí un mensaje..."
+            required
+          />
+          <button class="btn-send" type="submit">Enviar</button>
         </div>
-      </details>
-
-      <a
-        id="downloadLink"
-        class="btn"
-        href="./robleis_stalker-neoforge-26.3-v4.jar"
-        download="robleis_stalker-neoforge-26.3-v4.jar"
-      >
-        Descargar .JAR
-      </a>
-    </main>
-
-    <section id="commentsSection" class="comments-box" aria-label="Comentarios sobre el mod">
-      <h2>Comentarios sobre Robleis Horror</h2>
-      <p class="comments-sub">Reportá errores, bugs o dejá tu opinión sobre el mod.</p>
-
-      <form id="commentForm" class="comment-form">
-        <input
-          id="commentAuthor"
-          type="text"
-          maxlength="32"
-          placeholder="Tu apodo"
-          required
-        />
-        <textarea
-          id="commentText"
-          maxlength="280"
-          placeholder="Contá si encontraste algún bug, crash o error en Robleis Horror..."
-          required
-        ></textarea>
-        <button class="btn-small" type="submit">Publicar comentario</button>
       </form>
-
-      <div id="commentList" class="comment-list"></div>
-    </section>
+    </div>
   </div>
 
   <div id="securityModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="securityTitle">
@@ -466,11 +446,11 @@
           <span>@Tinoo3D</span>
         </a>
         <a class="social-link" href="https://www.tiktok.com/@tinnoextra" target="_blank" rel="noopener noreferrer">
-          ¡SIGUEME EN TIKTOK!
+          TikTok
           <span>@tinnoextra</span>
         </a>
         <a class="social-link" href="https://www.instagram.com/szntinoo_/" target="_blank" rel="noopener noreferrer">
-          ¡SIGUEME EN INSTA!
+          Instagram
           <span>@szntinoo_</span>
         </a>
       </div>
@@ -479,42 +459,52 @@
 
   <script>
     const DOWNLOAD_KEY = "tino3d_robleis_horror_downloads_v1";
-    const COMMENTS_KEY = "tino3d_robleis_horror_comments_v1";
+    const CHAT_KEY = "tino3d_minichat_messages_v1";
 
     const downloadLink = document.getElementById("downloadLink");
     const downloadCountEl = document.getElementById("downloadCount");
-    const commentForm = document.getElementById("commentForm");
-    const commentAuthor = document.getElementById("commentAuthor");
-    const commentText = document.getElementById("commentText");
-    const commentList = document.getElementById("commentList");
 
-    const goCommentsBtn = document.getElementById("goCommentsBtn");
+    const openChatBtn = document.getElementById("openChatBtn");
+    const closeChatBtn = document.getElementById("closeChatBtn");
+    const chatModal = document.getElementById("chatModal");
+    const chatForm = document.getElementById("chatForm");
+    const chatAuthor = document.getElementById("chatAuthor");
+    const chatInput = document.getElementById("chatInput");
+    const chatMessages = document.getElementById("chatMessages");
+
     const openSecurityBtn = document.getElementById("openSecurityBtn");
     const closeSecurityBtn = document.getElementById("closeSecurityBtn");
     const securityModal = document.getElementById("securityModal");
 
-    goCommentsBtn.addEventListener("click", () => {
-      document.getElementById("commentsSection").scrollIntoView({ behavior: "smooth" });
-      commentText.focus({ preventScroll: true });
-    });
-
-    function openSecurity() {
-      securityModal.classList.add("open");
+    function openModal(modal, focusEl) {
+      modal.classList.add("open");
+      if (focusEl) focusEl.focus({ preventScroll: true });
     }
 
-    function closeSecurity() {
-      securityModal.classList.remove("open");
+    function closeModal(modal) {
+      modal.classList.remove("open");
     }
 
-    openSecurityBtn.addEventListener("click", openSecurity);
-    closeSecurityBtn.addEventListener("click", closeSecurity);
-
-    securityModal.addEventListener("click", (e) => {
-      if (e.target === securityModal) closeSecurity();
+    openChatBtn.addEventListener("click", () => {
+      renderMessages();
+      openModal(chatModal, chatInput);
     });
+    closeChatBtn.addEventListener("click", () => closeModal(chatModal));
+
+    openSecurityBtn.addEventListener("click", () => openModal(securityModal));
+    closeSecurityBtn.addEventListener("click", () => closeModal(securityModal));
+
+    for (const modal of [chatModal, securityModal]) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal(modal);
+      });
+    }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeSecurity();
+      if (e.key === "Escape") {
+        closeModal(chatModal);
+        closeModal(securityModal);
+      }
     });
 
     function getDownloads() {
@@ -533,9 +523,9 @@
       renderDownloads();
     });
 
-    function getComments() {
+    function getMessages() {
       try {
-        const raw = localStorage.getItem(COMMENTS_KEY);
+        const raw = localStorage.getItem(CHAT_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
       } catch {
@@ -543,63 +533,65 @@
       }
     }
 
-    function renderComments() {
-      const comments = getComments();
-      commentList.innerHTML = "";
+    function renderMessages() {
+      const messages = getMessages();
+      chatMessages.innerHTML = "";
 
-      if (!comments.length) {
+      if (!messages.length) {
         const empty = document.createElement("div");
         empty.className = "empty-msg";
-        empty.textContent = "Todavía no hay comentarios. ¡Reportá el primer bug o dejá tu opinión!";
-        commentList.appendChild(empty);
+        empty.textContent = "Todavía no hay mensajes. ¡Arrancá el minichat!";
+        chatMessages.appendChild(empty);
         return;
       }
 
-      for (const item of comments) {
-        const card = document.createElement("article");
-        card.className = "comment-item";
+      for (const msg of messages) {
+        const item = document.createElement("article");
+        item.className = "msg-item";
 
         const meta = document.createElement("div");
-        meta.className = "comment-meta";
+        meta.className = "msg-meta";
 
         const author = document.createElement("span");
-        author.className = "comment-author";
-        author.textContent = item.author;
+        author.className = "msg-author";
+        author.textContent = msg.author;
 
-        const date = document.createElement("span");
-        date.textContent = item.date;
+        const time = document.createElement("span");
+        time.textContent = msg.time;
 
-        meta.append(author, date);
+        meta.append(author, time);
 
         const body = document.createElement("p");
-        body.className = "comment-text";
-        body.textContent = item.text;
+        body.className = "msg-text";
+        body.textContent = msg.text;
 
-        card.append(meta, body);
-        commentList.appendChild(card);
+        item.append(meta, body);
+        chatMessages.appendChild(item);
       }
+
+      chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
-    commentForm.addEventListener("submit", (e) => {
+    chatForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const author = commentAuthor.value.trim();
-      const text = commentText.value.trim();
+      const author = chatAuthor.value.trim();
+      const text = chatInput.value.trim();
       if (!author || !text) return;
 
-      const comments = getComments();
-      comments.unshift({
+      const messages = getMessages();
+      messages.push({
         author,
         text,
-        date: new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "short" })
+        time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
       });
 
-      localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments.slice(0, 50)));
-      commentText.value = "";
-      renderComments();
+      localStorage.setItem(CHAT_KEY, JSON.stringify(messages.slice(-80)));
+      chatInput.value = "";
+      renderMessages();
     });
 
     renderDownloads();
-    renderComments();
+    renderMessages();
   </script>
 </body>
 </html>
