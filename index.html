@@ -351,7 +351,7 @@
       top: 12px;
       right: 12px;
       bottom: 12px;
-      width: min(460px, calc(100vw - 24px));
+      width: min(500px, calc(100vw - 24px));
       background: rgba(11, 13, 19, 0.98);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 14px;
@@ -425,8 +425,8 @@
     .stat-label { font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
     .stat-value { font-size: 0.9rem; font-weight: 800; color: #ffffff; font-family: monospace; }
 
-    .drawer-section { display: flex; flex-direction: column; gap: 7px; }
-    .drawer-section h3 { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 800; }
+    .drawer-section { display: flex; flex-direction: column; gap: 8px; }
+    .drawer-section h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 800; }
     .drawer-section p { font-size: 0.87rem; line-height: 1.55; color: #cbd5e1; }
 
     .file-box {
@@ -482,58 +482,124 @@
 
     #crackCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; image-rendering: pixelated; }
 
-    .drawer-divider { height: 1px; background: rgba(255, 255, 255, 0.09); width: 100%; }
-    .comments-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .comments-count { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
-
-    .chat-messages {
-      max-height: 220px;
-      min-height: 110px;
-      overflow-y: auto;
-      background: rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      padding: 10px;
+    /* ====== COMENTARIOS GRANDES A TODO LO ANCHO ABAJO ====== */
+    .comments-section {
+      flex: 1 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      min-height: 360px;
     }
 
-    .msg-item { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 8px 11px; display: flex; flex-direction: column; gap: 3px; }
-    .msg-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--text-muted); }
-    .msg-meta-right { display: flex; align-items: center; gap: 8px; }
-    .msg-author { font-weight: 700; color: #ffffff; }
-    .msg-delete { background: transparent; border: none; color: #f87171; font-size: 0.7rem; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; }
-    .msg-text { font-size: 0.84rem; line-height: 1.4; color: #e2e8f0; word-break: break-word; }
-    .empty-msg { margin: auto; font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 12px; }
+    .comments-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-    .chat-form { display: flex; flex-direction: column; gap: 8px; }
-    .chat-row { display: flex; gap: 7px; }
+    .comments-head h3 {
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .comments-count {
+      background: var(--btn-bg);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      min-height: 230px;
+      max-height: 380px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-messages::-webkit-scrollbar { width: 6px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+
+    .msg-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .msg-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--text-muted); }
+    .msg-meta-right { display: flex; align-items: center; gap: 10px; }
+    .msg-author { font-weight: 800; color: #ffffff; font-size: 0.82rem; }
+    .msg-delete { background: transparent; border: none; color: #f87171; font-size: 0.73rem; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }
+    .msg-text { font-size: 0.9rem; line-height: 1.48; color: #f1f5f9; word-break: break-word; }
+    .empty-msg { margin: auto; font-size: 0.88rem; color: var(--text-muted); text-align: center; padding: 18px; }
+
+    .chat-form {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
     .chat-form input {
-      background: rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 6px;
-      padding: 9px 11px;
+      width: 100%;
+      background: rgba(11, 13, 19, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px;
+      padding: 11px 13px;
       color: #ffffff;
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.9rem;
       outline: none;
     }
-    .chat-form input:focus { border-color: rgba(255, 255, 255, 0.35); }
-    .chat-author { width: 108px; flex-shrink: 0; }
-    .chat-input { flex: 1; min-width: 0; }
+
+    .chat-form input:focus { border-color: rgba(255, 255, 255, 0.4); }
+
+    .chat-submit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-note {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
 
     .btn-send {
       background: var(--btn-bg);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 6px;
-      padding: 0 13px;
-      font-weight: 700;
-      font-size: 0.82rem;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 7px;
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: 0.86rem;
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .btn-send:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.34); }
+    .btn-send:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.42); }
 
     #particleCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; pointer-events: none; image-rendering: pixelated; }
 
@@ -822,19 +888,21 @@
         <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
       </div>
 
-      <div class="drawer-divider"></div>
-
-      <section class="drawer-section" aria-label="Comentarios del mod">
+      <!-- Comentarios grandes a todo lo ancho abajo -->
+      <section class="comments-section" aria-label="Comentarios del mod">
         <div class="comments-head">
           <h3>Comentarios del mod</h3>
           <span class="comments-count" id="commentsCount">0</span>
         </div>
+
         <div id="chatMessages" class="chat-messages"></div>
+
         <form id="chatForm" class="chat-form">
-          <div class="chat-row">
-            <input id="chatAuthor" class="chat-author" type="text" maxlength="24" placeholder="Apodo" required />
-            <input id="chatInput" class="chat-input" type="text" maxlength="260" placeholder="Opiná sobre este mod..." required />
-            <button class="btn-send" type="submit">Enviar</button>
+          <input id="chatAuthor" type="text" maxlength="24" placeholder="Tu apodo" required />
+          <input id="chatInput" type="text" maxlength="260" placeholder="Escribí tu opinión, bugs o ideas para este mod..." required />
+          <div class="chat-submit-row">
+            <span class="chat-note">Solo podés borrar tus propios comentarios</span>
+            <button class="btn-send" type="submit">Publicar</button>
           </div>
         </form>
       </section>
@@ -849,7 +917,7 @@
         <button id="closeSecurityBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <p>
-        Esta página está hecha 100% por un desarrollador de 16 años que no busca malas intenciones con estos mods y que además es creador de contenido.
+        Esta página está hecha 100% por un desarrollador indie que no busca malas intenciones con estos mods y que además es creador de contenido.
       </p>
       <ul class="trust-list">
         <li><strong>Solo un mod de Minecraft (.jar):</strong> no es un ejecutable <code>.exe</code> ni un instalador externo.</li>
@@ -1227,7 +1295,7 @@
 
     function renderMessages() {
       const messages = getMessages();
-      commentsCount.textContent = String(messages.length);
+      commentsCount.textContent = `${messages.length} ${messages.length === 1 ? "comentario" : "comentarios"}`;
       chatMessages.innerHTML = "";
       if (!messages.length) {
         const empty = document.createElement("div");
