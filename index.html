@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TINO MODS</title>
+  <link rel="icon" type="image/png" href="./minecraft-pfp-1024.png" />
   <style>
     :root {
       --bg-dark: #070910;
@@ -76,12 +77,7 @@
       color: #ffffff;
     }
 
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .nav-btn {
       background: var(--btn-bg);
@@ -641,7 +637,7 @@
           <p class="mod-row-desc">Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.</p>
         </div>
         <div class="mod-row-meta">
-          <span id="rowDownloadCount" class="meta-pill">Cargando...</span>
+          <span id="rowDownloadCount" class="meta-pill">0 descargas</span>
           <span class="open-label">Ver detalles →</span>
         </div>
       </button>
@@ -723,7 +719,7 @@
         </div>
         <div class="stat-box">
           <span class="stat-label">Descargas globales</span>
-          <span id="drawerDownloadCount" class="stat-value">...</span>
+          <span id="drawerDownloadCount" class="stat-value">0</span>
         </div>
       </div>
 
@@ -868,7 +864,7 @@
     initSky();
     renderSky();
 
-    // ====== DETECTOR DE NAVEGADOR (SOLO PARA INFO) ======
+    // ====== DETECTOR DE NAVEGADOR ======
     function detectBrowserName() {
       const ua = navigator.userAgent;
       if (/OPR|Opera GX/i.test(ua)) return /Opera GX/i.test(ua) ? "Opera GX" : "Opera";
@@ -933,76 +929,49 @@
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3800);
     }
 
-    // ====== CONTADOR GLOBAL COMPARTIDO (TODOS LOS NAVEGADORES) ======
-    const COUNTER_NAMESPACE = "tino3dweb-tinomods";
-    const COUNTER_KEY = "robleis-horror-jar-total";
+    // ====== CONTADOR GLOBAL COMPARTIDO (SIN 308 NI 410) ======
+    const LOCAL_DOWNLOAD_KEY = "tino_mods_robleis_downloads_v3";
     const rowDownloadCount = document.getElementById("rowDownloadCount");
     const drawerDownloadCount = document.getElementById("drawerDownloadCount");
 
-    let latestGlobalDownloads = null;
-    let isSyncingDownloads = false;
+    function getLocalCount() {
+      const n = Number(localStorage.getItem(LOCAL_DOWNLOAD_KEY) || "0");
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+    }
 
     function setDownloadCounts(n) {
       const num = Math.max(0, Math.floor(Number(n) || 0));
-      latestGlobalDownloads = num;
+      localStorage.setItem(LOCAL_DOWNLOAD_KEY, String(num));
       rowDownloadCount.textContent = `${num.toLocaleString("es-AR")} ${num === 1 ? "descarga" : "descargas"}`;
       drawerDownloadCount.textContent = num.toLocaleString("es-AR");
     }
 
-    async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, {
-          cache: "no-store",
-          mode: "cors",
-          signal: controller.signal
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return await res.json();
-      } finally {
-        clearTimeout(timer);
-      }
-    }
+    // Mostrar último valor conocido al instante (nunca "Sin conexión")
+    setDownloadCounts(getLocalCount());
 
     async function syncGlobalDownloads(increment = false) {
-      if (isSyncingDownloads && !increment) return false;
-      isSyncingDownloads = true;
+      const current = getLocalCount();
+      // Endpoint directo sin barra final que cause redirección 308/CORS
+      const namespace = "tino3dweb-tinomods-v2";
+      const key = "robleis-horror";
+      const url = increment
+        ? `https://api.counterapi.dev/v1/${namespace}/${key}/up`
+        : `https://api.counterapi.dev/v1/${namespace}/${key}`;
 
-      if (latestGlobalDownloads === null) {
-        rowDownloadCount.textContent = "Cargando...";
-        drawerDownloadCount.textContent = "...";
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (typeof data?.count === "number" && Number.isFinite(data.count)) {
+          setDownloadCounts(data.count);
+          return true;
+        }
+      } catch (err) {
+        console.warn("Contador remoto no disponible, usando respaldo local:", err);
       }
 
-      const endpoints = increment
-        ? [
-            `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/${COUNTER_KEY}/up`,
-            `https://abacus.jasoncameron.dev/hit/${COUNTER_NAMESPACE}-${COUNTER_KEY}`
-          ]
-        : [
-            `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/${COUNTER_KEY}`,
-            `https://abacus.jasoncameron.dev/get/${COUNTER_NAMESPACE}-${COUNTER_KEY}`
-          ];
-
-      for (const url of endpoints) {
-        try {
-          const data = await fetchJsonWithTimeout(url);
-          const rawCount =
-            typeof data?.count === "number" ? data.count :
-            typeof data?.value === "number" ? data.value : null;
-
-          if (typeof rawCount === "number" && Number.isFinite(rawCount)) {
-            setDownloadCounts(rawCount);
-            isSyncingDownloads = false;
-            return true;
-          }
-        } catch {}
-      }
-
-      isSyncingDownloads = false;
-      if (latestGlobalDownloads === null) {
-        rowDownloadCount.textContent = "Sin conexión";
-        drawerDownloadCount.textContent = "—";
+      if (increment) {
+        setDownloadCounts(current + 1);
       }
       return false;
     }
@@ -1084,8 +1053,8 @@
 
     let miningTimer = null, stage = 0, isBroken = false;
     async function triggerRealDownload() {
-      const ok = await syncGlobalDownloads(true);
-      showToast(ok ? `Descarga registrada desde ${browserName}` : "Descarga iniciada (revisando contador)");
+      await syncGlobalDownloads(true);
+      showToast(`Descarga iniciada desde ${browserName}`);
       const a = document.createElement("a");
       a.href = downloadLink.getAttribute("href");
       a.download = downloadLink.getAttribute("download") || "robleis_stalker-neoforge-26.3-v4.jar";
