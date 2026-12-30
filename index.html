@@ -30,7 +30,7 @@
 
     .card {
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
       background: #121216;
       border: 1px solid #26262f;
       border-radius: 20px;
@@ -56,9 +56,65 @@
     }
 
     .sub {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: #a1a1aa;
       margin-top: 2px;
+    }
+
+    .desc {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #d4d4d8;
+    }
+
+    details {
+      background: #0d0d11;
+      border: 1px solid #23232c;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      color: #c4c4cc;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #f4f4f6;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: "+";
+      font-size: 1.1rem;
+      color: #a1a1aa;
+    }
+
+    details[open] summary::after {
+      content: "−";
+    }
+
+    .guide {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      line-height: 1.45;
+    }
+
+    .guide strong {
+      color: #ffffff;
+    }
+
+    .guide ol {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .btn {
@@ -86,10 +142,31 @@
       src="./minecraft-pfp-1024.png"
       alt="Mod de Robleis"
     />
+
     <div>
       <div class="title">Mod de Robleis</div>
       <div class="sub">NeoForge • robleis_stalker-neoforge-26.3-v4.jar</div>
     </div>
+
+    <p class="desc">
+      Mod de terror y persecución inspirado en Robleis: agrega eventos de acecho,
+      sombras, screamers y mecánicas pensadas para jugar con tensión en supervivencia.
+    </p>
+
+    <details>
+      <summary>Cómo instalarlo y jugarlo</summary>
+      <div class="guide">
+        <div><strong>Cargador:</strong> NeoForge (compatible con la versión del mod).</div>
+        <ol>
+          <li>Descargá el archivo <code>.jar</code> con el botón de abajo.</li>
+          <li>Abrí la carpeta de tu instancia de Minecraft y entrá a <code>mods/</code>.</li>
+          <li>Pegá el <code>.jar</code> ahí sin descomprimirlo.</li>
+          <li>Iniciá el perfil de NeoForge y entrá a un mundo nuevo o de pruebas.</li>
+        </ol>
+        <div><strong>Tip:</strong> Jugá de noche, con sonido activado y sin iluminación de sobra para notar los eventos.</div>
+      </div>
+    </details>
+
     <a
       class="btn"
       href="./robleis_stalker-neoforge-26.3-v4.jar"
