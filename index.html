@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TINO3D MODS</title>
+  <title>TINO MODS</title>
   <style>
     :root {
       --bg-dark: #070910;
-      --card-bg: rgba(10, 12, 18, 0.86);
-      --card-border: rgba(255, 255, 255, 0.12);
+      --surface: rgba(10, 12, 18, 0.86);
+      --surface-solid: #0b0d13;
+      --surface-hover: #141722;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.28);
       --btn-bg: #0b0b0f;
       --btn-hover: #17171f;
-      --btn-border: rgba(255, 255, 255, 0.18);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -26,9 +28,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 88px 20px 64px;
-      gap: 2.25rem;
+      padding: 84px 20px 64px;
+      gap: 2rem;
       overflow-x: hidden;
       position: relative;
     }
@@ -46,53 +47,75 @@
     .bg-vignette {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 42%, rgba(7, 9, 16, 0.08) 0%, rgba(5, 7, 13, 0.68) 100%);
+      background: radial-gradient(circle at 50% 38%, rgba(7, 9, 16, 0.12) 0%, rgba(5, 7, 13, 0.72) 100%);
       z-index: -1;
       pointer-events: none;
     }
 
+    /* Barra superior fija */
     .topbar {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(7, 9, 16, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       z-index: 30;
+    }
+
+    .brand {
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .nav-actions {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      justify-content: flex-end;
     }
 
     .nav-btn {
       background: var(--btn-bg);
       color: var(--text-main);
-      border: 1px solid var(--btn-border);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 6px;
-      padding: 8px 14px;
-      font-size: 0.8rem;
+      padding: 7px 13px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      text-decoration: none;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .nav-btn:hover {
       background: var(--btn-hover);
-      border-color: rgba(255, 255, 255, 0.34);
+      border-color: var(--border-strong);
     }
 
     .nav-btn:active { transform: translateY(1px); }
 
+    /* Hero minimalista */
     header {
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
+      margin-top: 12px;
       z-index: 5;
     }
 
     h1 {
-      font-size: clamp(2.2rem, 5.5vw, 3.4rem);
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
       font-weight: 900;
       letter-spacing: 0.18em;
       text-transform: uppercase;
@@ -101,97 +124,342 @@
     }
 
     .subtitle {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: #cbd5e1;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      font-weight: 700;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      font-weight: 600;
     }
 
-    .mods-row {
+    /* Pestañas estilo Modrinth / CurseForge */
+    .catalog-shell {
       width: 100%;
-      max-width: 1040px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 310px));
-      justify-content: center;
-      gap: 24px;
+      max-width: 880px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
       z-index: 5;
     }
 
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: rgba(10, 12, 18, 0.78);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+      padding: 8px;
+      backdrop-filter: blur(14px);
     }
 
-    .img-container {
-      position: relative;
+    .tab-btn {
+      background: var(--btn-bg);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+      padding: 13px 16px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-hover);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .tab-btn.active {
+      background: #141824;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow: inset 0 -2px 0 #ffffff;
+    }
+
+    .tab-count {
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Lista de mods */
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .mod-row {
       width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+      cursor: pointer;
+      backdrop-filter: blur(16px);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .mod-row:hover {
+      background: rgba(18, 22, 34, 0.94);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .mod-row-img {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      border-radius: 8px;
       overflow: hidden;
       background: #050507;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    .card img {
+    .mod-row-img img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       image-rendering: pixelated;
     }
 
-    .tag-horror {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(11, 11, 15, 0.92);
-      color: #ffffff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 4px 8px;
-      border-radius: 3px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-    }
-
-    .header-row {
+    .mod-row-info {
+      flex: 1;
+      min-width: 0;
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      gap: 5px;
     }
 
-    .title { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
-    .sub { font-size: 0.73rem; color: var(--text-muted); margin-top: 2px; font-family: monospace; word-break: break-all; }
+    .mod-row-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    .downloads-pill {
+    .mod-row-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: var(--btn-bg);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+    }
+
+    .mod-row-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mod-row-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
       flex-shrink: 0;
-      background: #0b0b0f;
+    }
+
+    .meta-pill {
+      background: var(--btn-bg);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: #e2e8f0;
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 4px;
+      padding: 4px 9px;
+      border-radius: 5px;
       white-space: nowrap;
     }
 
-    .desc { font-size: 0.85rem; line-height: 1.5; color: #cbd5e1; }
+    .open-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 42px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      backdrop-filter: blur(14px);
+    }
+
+    .empty-state h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .empty-state p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Panel lateral derecho (Drawer) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.65);
+      backdrop-filter: blur(5px);
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(440px, 100vw);
+      height: 100vh;
+      background: rgba(10, 12, 18, 0.98);
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: -24px 0 60px rgba(0, 0, 0, 0.75);
+      z-index: 46;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .drawer-head h2 {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .drawer-cover {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #050507;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .drawer-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+    }
+
+    .drawer-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--btn-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #ffffff;
+      font-family: monospace;
+      word-break: break-all;
+    }
+
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-section h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .drawer-section p {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
 
     /* Botón de Descarga negro minimalista + pico animado y minado */
     .mine-wrapper {
       position: relative;
       width: 100%;
+      margin-top: auto;
+      padding-top: 8px;
     }
 
     .btn-download {
@@ -209,17 +477,17 @@
       font-weight: 800;
       font-size: 0.9rem;
       letter-spacing: 0.04em;
-      padding: 13px 16px;
+      padding: 14px 16px;
       cursor: none;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-download:hover {
       background-color: var(--btn-hover);
-      border-color: rgba(255, 255, 255, 0.4);
+      border-color: rgba(255, 255, 255, 0.42);
     }
 
     .btn-download.mining { animation: mcShake 0.08s infinite; }
@@ -359,7 +627,7 @@
       font-size: 0.95rem;
       background: var(--btn-bg);
       color: #ffffff;
-      border: 1px solid var(--btn-border);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 6px;
       cursor: pointer;
     }
@@ -384,13 +652,7 @@
       border-radius: 4px;
     }
 
-    .trust-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    .trust-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
     .trust-list li {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -400,11 +662,9 @@
       line-height: 1.45;
       color: #e2e8f0;
     }
-
     .trust-list strong { color: #ffffff; }
 
     .socials { display: flex; flex-direction: column; gap: 8px; }
-
     .social-link {
       display: flex;
       align-items: center;
@@ -419,7 +679,6 @@
       font-weight: 700;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
-
     .social-link:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.28); }
     .social-link span { color: var(--text-muted); font-weight: 500; font-size: 0.78rem; }
 
@@ -448,24 +707,12 @@
     .msg-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.73rem; color: var(--text-muted); }
     .msg-meta-right { display: flex; align-items: center; gap: 8px; }
     .msg-author { font-weight: 700; color: #ffffff; }
-
-    .msg-delete {
-      background: transparent;
-      border: none;
-      color: #f87171;
-      font-size: 0.72rem;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 0;
-      text-decoration: underline;
-    }
-
+    .msg-delete { background: transparent; border: none; color: #f87171; font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; }
     .msg-text { font-size: 0.86rem; line-height: 1.42; color: #e2e8f0; word-break: break-word; }
     .empty-msg { margin: auto; font-size: 0.82rem; color: var(--text-muted); text-align: center; padding: 12px; }
 
     .chat-form { display: flex; flex-direction: column; gap: 8px; }
     .chat-row { display: flex; gap: 7px; }
-
     .chat-form input {
       background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -476,7 +723,6 @@
       font-size: 0.86rem;
       outline: none;
     }
-
     .chat-form input:focus { border-color: rgba(255, 255, 255, 0.35); }
     .chat-author { width: 112px; flex-shrink: 0; }
     .chat-input { flex: 1; min-width: 0; }
@@ -484,15 +730,22 @@
     .btn-send {
       background: var(--btn-bg);
       color: #ffffff;
-      border: 1px solid var(--btn-border);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 6px;
       padding: 0 14px;
       font-weight: 700;
       font-size: 0.84rem;
       cursor: pointer;
     }
-
     .btn-send:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.34); }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 0 12px; }
+      .brand { display: none; }
+      .mod-row-meta { display: none; }
+      .tabs-bar { gap: 6px; padding: 6px; }
+      .tab-btn { font-size: 0.78rem; padding: 10px 8px; }
+    }
   </style>
 </head>
 <body>
@@ -533,51 +786,122 @@
     </svg>
   </div>
 
-  <nav class="topbar" aria-label="Navegación">
-    <button id="openChatBtn" class="nav-btn" type="button">Comentarios</button>
-    <button id="openGuideBtn" class="nav-btn" type="button">Guía</button>
-    <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
-    <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
+  <!-- Navbar -->
+  <nav class="topbar" aria-label="Navegación principal">
+    <div class="brand">TINO MODS</div>
+    <div class="nav-actions">
+      <button id="openChatBtn" class="nav-btn" type="button">Comentarios</button>
+      <button id="openGuideBtn" class="nav-btn" type="button">Guía</button>
+      <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
+      <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
+    </div>
   </nav>
 
   <header>
-    <h1>TINO3D MODS</h1>
-    <p class="subtitle">NeoForge</p>
+    <h1>TINO MODS</h1>
+    <p class="subtitle">Elegí una plataforma para ver los proyectos</p>
   </header>
 
-  <section class="mods-row" aria-label="Lista de mods">
-    <article class="card">
-      <div class="img-container">
-        <img src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
-        <span class="tag-horror">Terror</span>
-      </div>
+  <main class="catalog-shell">
+    <!-- 3 Pestañas: NeoForge, Forge, Plugins -->
+    <div class="tabs-bar" role="tablist" aria-label="Categorías">
+      <button class="tab-btn active" type="button" role="tab" data-tab="neoforge" aria-selected="true">
+        NeoForge <span class="tab-count">1</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" data-tab="forge" aria-selected="false">
+        Forge <span class="tab-count">0</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" data-tab="plugins" aria-selected="false">
+        Plugins <span class="tab-count">0</span>
+      </button>
+    </div>
 
-      <div class="header-row">
-        <div>
-          <div class="title">Robleis Horror</div>
-          <div class="sub">robleis_stalker-neoforge-26.3-v4.jar</div>
+    <!-- Lista NeoForge -->
+    <section id="panel-neoforge" class="tab-panel active" role="tabpanel">
+      <button class="mod-row" type="button" id="openRobleisDrawer">
+        <div class="mod-row-img">
+          <img src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
         </div>
-        <div id="downloadCount" class="downloads-pill">...</div>
-      </div>
+        <div class="mod-row-info">
+          <div class="mod-row-top">
+            <span class="mod-row-title">Robleis Horror</span>
+            <span class="badge">Terror</span>
+            <span class="badge">NeoForge 26.3</span>
+          </div>
+          <p class="mod-row-desc">Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.</p>
+        </div>
+        <div class="mod-row-meta">
+          <span id="rowDownloadCount" class="meta-pill">...</span>
+          <span class="open-label">Ver detalles →</span>
+        </div>
+      </button>
+    </section>
 
-      <p class="desc">
-        Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.
+    <!-- Lista Forge -->
+    <section id="panel-forge" class="tab-panel" role="tabpanel">
+      <div class="empty-state">
+        <h3>Próximamente en Forge</h3>
+        <p>Todavía no hay mods adaptados a Forge. Cuando haya un port o mod nuevo va a aparecer acá.</p>
+      </div>
+    </section>
+
+    <!-- Lista Plugins -->
+    <section id="panel-plugins" class="tab-panel" role="tabpanel">
+      <div class="empty-state">
+        <h3>Próximamente Plugins</h3>
+        <p>Sección lista para plugins de servidores Spigot / Paper / Bukkit.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Drawer lateral derecho con detalles del mod -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="modDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <h2 id="drawerTitle">Robleis Horror</h2>
+      <button id="closeDrawerBtn" class="close-btn" type="button" aria-label="Cerrar panel">✕</button>
+    </div>
+
+    <div class="drawer-cover">
+      <img src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
+    </div>
+
+    <div class="drawer-stats">
+      <div class="stat-box">
+        <span class="stat-label">Versión del mod</span>
+        <span class="stat-value">v4 (NeoForge 26.3)</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Descargas</span>
+        <span id="drawerDownloadCount" class="stat-value">...</span>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <h3>Archivo</h3>
+      <p style="font-family: monospace; font-size: 0.8rem;">robleis_stalker-neoforge-26.3-v4.jar</p>
+    </div>
+
+    <div class="drawer-section">
+      <h3>Descripción del mod</h3>
+      <p>
+        Mod de terror y persecución inspirado en Robleis para Minecraft NeoForge. Añade eventos de acecho, apariciones inesperadas, sombras y screamers pensados para partidas de supervivencia nocturnas.
       </p>
+    </div>
 
-      <div class="mine-wrapper">
-        <a
-          id="downloadLink"
-          class="btn-download"
-          href="./robleis_stalker-neoforge-26.3-v4.jar"
-          download="robleis_stalker-neoforge-26.3-v4.jar"
-        >
-          <span class="mine-label" id="mineLabel">Descargar .JAR</span>
-          <canvas id="crackCanvas"></canvas>
-        </a>
-        <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
-      </div>
-    </article>
-  </section>
+    <div class="mine-wrapper">
+      <a
+        id="downloadLink"
+        class="btn-download"
+        href="./robleis_stalker-neoforge-26.3-v4.jar"
+        download="robleis_stalker-neoforge-26.3-v4.jar"
+      >
+        <span class="mine-label" id="mineLabel">Descargar .JAR</span>
+        <canvas id="crackCanvas"></canvas>
+      </a>
+      <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
+    </div>
+  </aside>
 
   <!-- Modal Guía -->
   <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
@@ -588,12 +912,12 @@
       </div>
       <p><strong>Cargador:</strong> NeoForge (compatible con la versión del mod).</p>
       <ol class="guide-list">
-        <li>Mantené apretado el botón <strong>Descargar .JAR</strong> hasta romper el bloque.</li>
-        <li>Abrí la carpeta de tu instancia de Minecraft y entrá a <code>mods/</code>.</li>
-        <li>Pegá <code>robleis_stalker-neoforge-26.3-v4.jar</code> ahí sin descomprimir.</li>
-        <li>Iniciá el perfil de NeoForge y entrá a un mundo nuevo o de pruebas.</li>
+        <li>Abrí la pestaña <strong>NeoForge</strong> y hacé click en el mod.</li>
+        <li>Mantené apretado <strong>Descargar .JAR</strong> hasta romper el bloque.</li>
+        <li>Abrí tu instancia de Minecraft y entrá a la carpeta <code>mods/</code>.</li>
+        <li>Pegá el archivo <code>.jar</code> ahí sin descomprimir e iniciá el juego.</li>
       </ol>
-      <p><strong>Tip:</strong> Jugá de noche, con sonido activado y sin iluminación de sobra para notar los eventos.</p>
+      <p><strong>Tip:</strong> Jugá de noche y con sonido para notar todos los eventos.</p>
     </div>
   </div>
 
@@ -601,13 +925,11 @@
   <div id="chatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="chatTitle">Minichat • TINO3D MODS</h2>
+        <h2 id="chatTitle">Minichat • TINO MODS</h2>
         <button id="closeChatBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <p>Opiná sobre los mods o charlá de cualquier cosa. Solo podés borrar tus propios mensajes.</p>
-
       <div id="chatMessages" class="chat-messages"></div>
-
       <form id="chatForm" class="chat-form">
         <div class="chat-row">
           <input id="chatAuthor" class="chat-author" type="text" maxlength="24" placeholder="Apodo" required />
@@ -654,7 +976,6 @@
     // ====== CIELO DE MINECRAFT ======
     const skyCanvas = document.getElementById("mcSkyBg");
     const skyCtx = skyCanvas.getContext("2d");
-
     let targetMX = 0, targetMY = 0, mx = 0, my = 0;
     window.addEventListener("mousemove", (e) => {
       targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -683,23 +1004,18 @@
       skyTick += 0.02;
       mx += (targetMX - mx) * 0.08;
       my += (targetMY - my) * 0.08;
-
       const grad = skyCtx.createLinearGradient(0, 0, 0, H);
       grad.addColorStop(0, "#050814");
       grad.addColorStop(0.55, "#101c3a");
       grad.addColorStop(1, "#1a2f56");
       skyCtx.fillStyle = grad;
       skyCtx.fillRect(0, 0, W, H);
-
       for (const s of stars) {
         const alpha = s.a * (0.72 + Math.sin(skyTick + s.phase) * 0.28);
         skyCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
         skyCtx.fillRect(s.x - mx * 10, s.y - my * 8, s.s, s.s);
       }
-
-      const moonSize = unit * 2.5;
-      const moonX = W * 0.18 - mx * 18;
-      const moonY = H * 0.16 - my * 14;
+      const moonSize = unit * 2.5, moonX = W * 0.18 - mx * 18, moonY = H * 0.16 - my * 14;
       skyCtx.fillStyle = "rgba(226, 232, 240, 0.14)";
       skyCtx.fillRect(moonX - 12, moonY - 12, moonSize + 24, moonSize + 24);
       skyCtx.fillStyle = "#f8fafc";
@@ -707,16 +1023,13 @@
       skyCtx.fillStyle = "#cbd5e1";
       skyCtx.fillRect(moonX + moonSize * 0.14, moonY + moonSize * 0.18, moonSize * 0.26, moonSize * 0.22);
       skyCtx.fillRect(moonX + moonSize * 0.56, moonY + moonSize * 0.54, moonSize * 0.28, moonSize * 0.24);
-
       for (const c of clouds) {
         c.x += c.sp;
         if (c.x > W + 240) c.x = -c.w - 140;
-        const cx = c.x - mx * 28;
-        const cy = c.y - my * 18;
         skyCtx.fillStyle = "rgba(226, 232, 240, 0.2)";
-        skyCtx.fillRect(cx, cy, c.w, c.h);
+        skyCtx.fillRect(c.x - mx * 28, c.y - my * 18, c.w, c.h);
         skyCtx.fillStyle = "rgba(148, 163, 184, 0.14)";
-        skyCtx.fillRect(cx, cy + c.h * 0.72, c.w, c.h * 0.28);
+        skyCtx.fillRect(c.x - mx * 28, c.y - my * 18 + c.h * 0.72, c.w, c.h * 0.28);
       }
       requestAnimationFrame(renderSky);
     }
@@ -724,7 +1037,46 @@
     initSky();
     renderSky();
 
-    // ====== TOAST ABAJO A LA IZQUIERDA ======
+    // ====== PESTAÑAS ======
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = {
+      neoforge: document.getElementById("panel-neoforge"),
+      forge: document.getElementById("panel-forge"),
+      plugins: document.getElementById("panel-plugins")
+    };
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        Object.entries(panels).forEach(([key, el]) => el.classList.toggle("active", key === target));
+      });
+    });
+
+    // ====== DRAWER DERECHO ======
+    const openRobleisDrawer = document.getElementById("openRobleisDrawer");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const modDrawer = document.getElementById("modDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    function openDrawer() {
+      modDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    }
+    function closeDrawer() {
+      modDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+      pickaxeCursor.classList.remove("visible", "mining");
+    }
+    openRobleisDrawer.addEventListener("click", openDrawer);
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    // ====== TOAST ======
     const toastEl = document.getElementById("downloadToast");
     let toastTimer = null;
     function showToast(text) {
@@ -734,19 +1086,23 @@
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3600);
     }
 
-    // ====== CONTADOR GLOBAL (CON RESPALDO LOCAL) ======
+    // ====== CONTADOR GLOBAL ======
     const LOCAL_DOWNLOAD_KEY = "tino3d_robleis_horror_downloads_local_v1";
     const COUNTER_NAMESPACE = "tino3d-mods";
     const COUNTER_KEY = "robleis-horror-jar";
-    const downloadCountEl = document.getElementById("downloadCount");
+    const rowDownloadCount = document.getElementById("rowDownloadCount");
+    const drawerDownloadCount = document.getElementById("drawerDownloadCount");
 
     function getLocalDownloads() {
       const n = Number(localStorage.getItem(LOCAL_DOWNLOAD_KEY) || "0");
       return Number.isFinite(n) && n >= 0 ? n : 0;
     }
 
-    function setDownloadPill(n) {
-      downloadCountEl.textContent = `${Number(n).toLocaleString("es-AR")} ${Number(n) === 1 ? "descarga" : "descargas"}`;
+    function setDownloadCounts(n) {
+      const num = Number(n);
+      const label = `${num.toLocaleString("es-AR")} ${num === 1 ? "descarga" : "descargas"}`;
+      rowDownloadCount.textContent = label;
+      drawerDownloadCount.textContent = num.toLocaleString("es-AR");
     }
 
     async function fetchGlobalDownloads(increment = false) {
@@ -758,17 +1114,16 @@
         const data = await res.json();
         if (typeof data.count === "number") {
           localStorage.setItem(LOCAL_DOWNLOAD_KEY, String(data.count));
-          setDownloadPill(data.count);
+          setDownloadCounts(data.count);
           return true;
         }
       } catch {
         const next = increment ? getLocalDownloads() + 1 : getLocalDownloads();
         localStorage.setItem(LOCAL_DOWNLOAD_KEY, String(next));
-        setDownloadPill(next);
+        setDownloadCounts(next);
       }
       return false;
     }
-
     fetchGlobalDownloads(false);
 
     // ====== PICO ANIMADO Y MINADO ======
@@ -801,11 +1156,9 @@
         particles.push({
           x: rect.left + Math.random() * rect.width,
           y: rect.top + Math.random() * rect.height,
-          vx: (Math.random() - 0.5) * 7,
-          vy: -Math.random() * 6 - 1.5,
+          vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 6 - 1.5,
           size: 4 + Math.floor(Math.random() * 5),
-          color: colors[Math.floor(Math.random() * colors.length)],
-          life: 1
+          color: colors[Math.floor(Math.random() * colors.length)], life: 1
         });
       }
     }
@@ -847,7 +1200,6 @@
     }
 
     let miningTimer = null, stage = 0, isBroken = false;
-
     async function triggerRealDownload() {
       await fetchGlobalDownloads(true);
       showToast("Un usuario descargó el mod");
@@ -872,7 +1224,6 @@
     }
 
     downloadLink.addEventListener("click", (e) => e.preventDefault());
-
     downloadLink.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       if (isBroken) return;
@@ -889,7 +1240,6 @@
         stage += 1;
         drawCracks(stage);
         spawnParticles(downloadLink.getBoundingClientRect(), 5, darkColors);
-
         if (stage >= 10) {
           clearInterval(miningTimer);
           miningTimer = null;
@@ -902,7 +1252,6 @@
           mineLabel.textContent = "¡Descargando!";
           mineHint.textContent = "Bloque roto — iniciando descarga";
           triggerRealDownload();
-
           setTimeout(() => {
             isBroken = false;
             downloadLink.classList.remove("broken");
@@ -912,11 +1261,10 @@
         }
       }, 95);
     });
-
     window.addEventListener("pointerup", () => stopMining(true));
     window.addEventListener("pointercancel", () => stopMining(true));
 
-    // ====== BOTONES EXTRA, MODALES Y MINICHAT ======
+    // ====== MODALES Y MINICHAT ======
     const openChatBtn = document.getElementById("openChatBtn");
     const closeChatBtn = document.getElementById("closeChatBtn");
     const chatModal = document.getElementById("chatModal");
@@ -928,10 +1276,7 @@
     const securityModal = document.getElementById("securityModal");
     const copyLinkBtn = document.getElementById("copyLinkBtn");
 
-    function openModal(modal, focusEl) {
-      modal.classList.add("open");
-      if (focusEl) focusEl.focus({ preventScroll: true });
-    }
+    function openModal(modal, focusEl) { modal.classList.add("open"); if (focusEl) focusEl.focus({ preventScroll: true }); }
     function closeModal(modal) { modal.classList.remove("open"); }
 
     openChatBtn.addEventListener("click", () => { renderMessages(); openModal(chatModal, chatInput); });
@@ -955,6 +1300,7 @@
     }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        closeDrawer();
         closeModal(guideModal);
         closeModal(chatModal);
         closeModal(securityModal);
@@ -977,14 +1323,9 @@
     const chatInput = document.getElementById("chatInput");
     const chatMessages = document.getElementById("chatMessages");
 
-    function getMessages() {
-      try { return JSON.parse(localStorage.getItem(CHAT_KEY) || "[]"); } catch { return []; }
-    }
+    function getMessages() { try { return JSON.parse(localStorage.getItem(CHAT_KEY) || "[]"); } catch { return []; } }
     function saveMessages(messages) { localStorage.setItem(CHAT_KEY, JSON.stringify(messages.slice(-80))); }
-    function deleteMessage(id) {
-      saveMessages(getMessages().filter((msg) => msg.id !== id || msg.ownerId !== currentOwnerId));
-      renderMessages();
-    }
+    function deleteMessage(id) { saveMessages(getMessages().filter((msg) => msg.id !== id || msg.ownerId !== currentOwnerId)); renderMessages(); }
     function renderMessages() {
       const messages = getMessages();
       chatMessages.innerHTML = "";
