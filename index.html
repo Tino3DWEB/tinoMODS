@@ -6,8 +6,8 @@
   <title>TINO3D MODS</title>
   <style>
     :root {
-      --bg-dark: #070910;
-      --card-bg: rgba(14, 17, 26, 0.8);
+      --bg-dark: #04070f;
+      --card-bg: rgba(11, 15, 25, 0.78);
       --card-border: rgba(255, 255, 255, 0.14);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -30,21 +30,25 @@
       position: relative;
     }
 
-    /* Solo cielo de Minecraft con luna, estrellas y nubes */
-    #mcSkyBg {
+    /* Fondo de cielo de Minecraft (tu imagen/GIF) con Parallax */
+    #skyBg {
       position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
+      inset: -4%;
+      width: 108%;
+      height: 108%;
+      background:
+        linear-gradient(to bottom, rgba(4, 7, 15, 0.25), rgba(4, 7, 15, 0.65)),
+        url('./3d26b27f2fccb8a8139d1b577b311fa1.jpg') center/cover no-repeat;
       z-index: -2;
-      display: block;
-      image-rendering: pixelated;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.12s cubic-bezier(0.25, 0.8, 0.25, 1);
+      pointer-events: none;
     }
 
     .bg-vignette {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 42%, rgba(7, 9, 16, 0.08) 0%, rgba(5, 7, 13, 0.65) 100%);
+      background: radial-gradient(circle at 50% 45%, rgba(4, 7, 15, 0.05) 0%, rgba(2, 4, 10, 0.72) 100%);
       z-index: -1;
       pointer-events: none;
     }
@@ -59,46 +63,27 @@
       gap: 10px;
     }
 
-    /* Teclas cuadradas con animación de rotura estilo Minecraft */
-    .mc-key {
-      position: relative;
-      overflow: hidden;
-      background: rgba(18, 22, 34, 0.88);
-      color: var(--text-main);
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.55), 0 4px 0 rgba(0, 0, 0, 0.45);
-      border-radius: 4px;
-      font-weight: 800;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
-    }
-
-    .mc-key:hover {
-      background: rgba(30, 36, 54, 0.96);
-      border-color: rgba(255, 255, 255, 0.42);
-    }
-
-    .mc-key:active {
-      transform: translateY(2px);
-      box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.6);
-    }
-
+    /* Botones normales (sin romper) */
     .nav-btn {
-      padding: 9px 15px;
+      background: rgba(14, 19, 31, 0.78);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 9px 16px;
       font-size: 0.82rem;
-      letter-spacing: 0.04em;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
-    .crack-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 5;
-      image-rendering: pixelated;
+    .nav-btn:hover {
+      background: rgba(26, 34, 54, 0.92);
+      border-color: rgba(255, 255, 255, 0.34);
     }
+
+    .nav-btn:active { transform: translateY(1px); }
 
     header {
       text-align: center;
@@ -114,16 +99,16 @@
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #ffffff;
-      text-shadow: 0 4px 0 #0f172a, 0 12px 28px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 4px 0 #0b1120, 0 12px 30px rgba(0, 0, 0, 0.85);
     }
 
     .subtitle {
       font-size: 0.86rem;
       color: #cbd5e1;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       font-weight: 700;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
     }
 
     .mods-row {
@@ -139,21 +124,21 @@
     .card {
       background: var(--card-bg);
       border: 2px solid var(--card-border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 13px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
     }
 
     .img-container {
       position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
-      border-radius: 4px;
+      border-radius: 6px;
       overflow: hidden;
       background: #050507;
       border: 2px solid rgba(255, 255, 255, 0.12);
@@ -177,7 +162,7 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       padding: 4px 8px;
-      border-radius: 2px;
+      border-radius: 3px;
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
@@ -206,9 +191,9 @@
     .desc { font-size: 0.85rem; line-height: 1.5; color: #e2e8f0; }
 
     details {
-      background: rgba(0, 0, 0, 0.34);
+      background: rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 10px 12px;
       font-size: 0.8rem;
       color: #cbd5e1;
@@ -232,27 +217,94 @@
     .guide strong { color: #ffffff; }
     .guide ol { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
 
+    /* Tecla de Descarga minable estilo Minecraft */
+    .mine-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
     .btn-download {
+      position: relative;
       display: block;
       width: 100%;
+      overflow: hidden;
       text-align: center;
       text-decoration: none;
       background: #4ade80;
       color: #052e16;
-      border-color: #bbf7d0;
+      border: 2px solid #bbf7d0;
+      box-shadow: inset 0 -4px 0 #16a34a, 0 5px 0 rgba(0, 0, 0, 0.5);
+      border-radius: 4px;
       font-weight: 900;
       font-size: 0.9rem;
-      padding: 12px 16px;
+      padding: 13px 16px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: background 0.15s ease, transform 0.08s ease;
     }
 
     .btn-download:hover { background: #86efac; }
+
+    .btn-download.mining {
+      animation: mcShake 0.08s infinite;
+    }
+
+    .btn-download.broken {
+      background: rgba(20, 30, 24, 0.65);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #86efac;
+      box-shadow: none;
+    }
+
+    @keyframes mcShake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2px, 1px); }
+      50% { transform: translate(2px, -1px); }
+      75% { transform: translate(-1px, -2px); }
+      100% { transform: translate(1px, 2px); }
+    }
+
+    .mine-label {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .mine-hint {
+      text-align: center;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    #crackCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
+
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 60;
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
 
     /* Modales */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(5, 7, 13, 0.78);
+      background: rgba(4, 7, 15, 0.78);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -265,9 +317,9 @@
     .modal {
       width: 100%;
       max-width: 440px;
-      background: rgba(15, 19, 30, 0.96);
-      border: 2px solid rgba(255, 255, 255, 0.16);
-      border-radius: 8px;
+      background: rgba(14, 19, 31, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
       padding: 22px;
       display: flex;
       flex-direction: column;
@@ -282,10 +334,14 @@
       width: 32px;
       height: 32px;
       font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      cursor: pointer;
     }
+
+    .close-btn:hover { background: rgba(255, 255, 255, 0.16); }
 
     .modal p { font-size: 0.89rem; line-height: 1.55; color: #cbd5e1; }
     .socials { display: flex; flex-direction: column; gap: 8px; }
@@ -297,7 +353,7 @@
       text-decoration: none;
       background: rgba(0, 0, 0, 0.3);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 11px 14px;
       color: #ffffff;
       font-size: 0.86rem;
@@ -312,7 +368,7 @@
       overflow-y: auto;
       background: rgba(0, 0, 0, 0.36);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -322,7 +378,7 @@
     .msg-item {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 9px 12px;
       display: flex;
       flex-direction: column;
@@ -353,7 +409,7 @@
     .chat-form input {
       background: rgba(0, 0, 0, 0.34);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 10px 12px;
       color: #ffffff;
       font-family: inherit;
@@ -368,19 +424,23 @@
     .btn-send {
       background: #ffffff;
       color: #09090c;
-      border-color: #ffffff;
+      border: none;
+      border-radius: 6px;
       padding: 0 14px;
+      font-weight: 800;
       font-size: 0.84rem;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <canvas id="mcSkyBg"></canvas>
+  <div id="skyBg"></div>
   <div class="bg-vignette"></div>
+  <canvas id="particleCanvas"></canvas>
 
   <nav class="topbar" aria-label="Navegación">
-    <button id="openChatBtn" class="mc-key nav-btn" type="button">Comentarios</button>
-    <button id="openSecurityBtn" class="mc-key nav-btn" type="button">Seguridad</button>
+    <button id="openChatBtn" class="nav-btn" type="button">Comentarios</button>
+    <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
   </nav>
 
   <header>
@@ -412,23 +472,27 @@
         <div class="guide">
           <div><strong>Cargador:</strong> NeoForge.</div>
           <ol>
-            <li>Descargá el <code>.jar</code>.</li>
+            <li>Mantené presionado el botón de abajo para minarlo.</li>
             <li>Abrí tu instancia y entrá a <code>mods/</code>.</li>
-            <li>Pegá el archivo sin descomprimir.</li>
+            <li>Pegá el archivo <code>.jar</code> sin descomprimir.</li>
             <li>Iniciá NeoForge y entrá a un mundo.</li>
           </ol>
           <div><strong>Tip:</strong> Jugá de noche y con sonido.</div>
         </div>
       </details>
 
-      <a
-        id="downloadLink"
-        class="mc-key btn-download"
-        href="./robleis_stalker-neoforge-26.3-v4.jar"
-        download="robleis_stalker-neoforge-26.3-v4.jar"
-      >
-        Descargar .JAR
-      </a>
+      <div class="mine-wrapper">
+        <a
+          id="downloadLink"
+          class="btn-download"
+          href="./robleis_stalker-neoforge-26.3-v4.jar"
+          download="robleis_stalker-neoforge-26.3-v4.jar"
+        >
+          <span class="mine-label" id="mineLabel">Descargar .JAR</span>
+          <canvas id="crackCanvas"></canvas>
+        </a>
+        <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
+      </div>
     </article>
   </section>
 
@@ -437,7 +501,7 @@
     <div class="modal">
       <div class="modal-head">
         <h2 id="chatTitle">Minichat • TINO3D MODS</h2>
-        <button id="closeChatBtn" class="mc-key close-btn" type="button" aria-label="Cerrar">✕</button>
+        <button id="closeChatBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <p>Opiná sobre los mods o charlá de cualquier cosa. Solo podés borrar tus propios mensajes.</p>
 
@@ -447,7 +511,7 @@
         <div class="chat-row">
           <input id="chatAuthor" class="chat-author" type="text" maxlength="24" placeholder="Apodo" required />
           <input id="chatInput" class="chat-input" type="text" maxlength="260" placeholder="Escribí un mensaje..." required />
-          <button class="mc-key btn-send" type="submit">Enviar</button>
+          <button class="btn-send" type="submit">Enviar</button>
         </div>
       </form>
     </div>
@@ -458,7 +522,7 @@
     <div class="modal">
       <div class="modal-head">
         <h2 id="securityTitle">Seguridad</h2>
-        <button id="closeSecurityBtn" class="mc-key close-btn" type="button" aria-label="Cerrar">✕</button>
+        <button id="closeSecurityBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <p>
         Esta página está hecha 100% por un desarrollador de 16 años que no busca malas intenciones con estos mods y que además es creador de contenido.
@@ -478,155 +542,188 @@
   </div>
 
   <script>
-    // ====== SOLO CIELO DE MINECRAFT (LUNA, ESTRELLAS, NUBES) ======
-    const skyCanvas = document.getElementById("mcSkyBg");
-    const skyCtx = skyCanvas.getContext("2d");
-
-    let targetMX = 0, targetMY = 0;
-    let mx = 0, my = 0;
-
-    window.addEventListener("mousemove", (e) => {
-      targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetMY = (e.clientY / window.innerHeight - 0.5) * 2;
+    // ====== PARALLAX SUAVE DEL CIELO ======
+    const skyBg = document.getElementById("skyBg");
+    document.addEventListener("mousemove", (e) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 28;
+      const y = (e.clientY / window.innerHeight - 0.5) * 18;
+      skyBg.style.transform = `translate3d(${-x}px, ${-y}px, 0)`;
     });
 
-    let W = 0, H = 0, unit = 32;
-    let stars = [], clouds = [];
+    // ====== PARTÍCULAS Y ROTURA ESTILO MINECRAFT (SOLO EN DESCARGAR .JAR) ======
+    const downloadLink = document.getElementById("downloadLink");
+    const mineLabel = document.getElementById("mineLabel");
+    const mineHint = document.getElementById("mineHint");
+    const crackCanvas = document.getElementById("crackCanvas");
+    const cctx = crackCanvas.getContext("2d");
 
-    function initSky() {
-      W = skyCanvas.width = window.innerWidth;
-      H = skyCanvas.height = window.innerHeight;
-      unit = Math.max(24, Math.min(42, Math.floor(W / 38)));
+    const pCanvas = document.getElementById("particleCanvas");
+    const pctx = pCanvas.getContext("2d");
+    let particles = [];
 
-      stars = Array.from({ length: 110 }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H * 0.85,
-        s: Math.random() > 0.72 ? 4 : 2,
-        a: 0.35 + Math.random() * 0.65,
-        phase: Math.random() * Math.PI * 2
-      }));
+    function resizeParticleCanvas() {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeParticleCanvas);
+    resizeParticleCanvas();
 
-      clouds = Array.from({ length: 8 }, () => ({
-        x: Math.random() * (W + 360) - 180,
-        y: H * (0.14 + Math.random() * 0.55),
-        w: unit * (3 + Math.floor(Math.random() * 5)),
-        h: unit * 0.9,
-        sp: 0.16 + Math.random() * 0.22
-      }));
+    function spawnParticles(rect, count, colors) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: rect.left + Math.random() * rect.width,
+          y: rect.top + Math.random() * rect.height,
+          vx: (Math.random() - 0.5) * 7,
+          vy: -Math.random() * 6 - 1.5,
+          size: 4 + Math.floor(Math.random() * 5),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
     }
 
-    let skyTick = 0;
-    function renderSky() {
-      skyTick += 0.02;
-      mx += (targetMX - mx) * 0.08;
-      my += (targetMY - my) * 0.08;
-
-      const grad = skyCtx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, "#050814");
-      grad.addColorStop(0.55, "#101c3a");
-      grad.addColorStop(1, "#1a2f56");
-      skyCtx.fillStyle = grad;
-      skyCtx.fillRect(0, 0, W, H);
-
-      // Estrellas cuadradas
-      for (const s of stars) {
-        const px = s.x - mx * 10;
-        const py = s.y - my * 8;
-        const alpha = s.a * (0.72 + Math.sin(skyTick + s.phase) * 0.28);
-        skyCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-        skyCtx.fillRect(px, py, s.s, s.s);
+    function updateParticles() {
+      pctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28; // gravedad
+        p.life -= 0.025;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        pctx.globalAlpha = Math.max(0, p.life);
+        pctx.fillStyle = p.color;
+        pctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
       }
-
-      // Luna cuadrada de Minecraft
-      const moonSize = unit * 2.5;
-      const moonX = W * 0.18 - mx * 18;
-      const moonY = H * 0.16 - my * 14;
-      skyCtx.fillStyle = "rgba(226, 232, 240, 0.14)";
-      skyCtx.fillRect(moonX - 12, moonY - 12, moonSize + 24, moonSize + 24);
-      skyCtx.fillStyle = "#f8fafc";
-      skyCtx.fillRect(moonX, moonY, moonSize, moonSize);
-      skyCtx.fillStyle = "#cbd5e1";
-      skyCtx.fillRect(moonX + moonSize * 0.14, moonY + moonSize * 0.18, moonSize * 0.26, moonSize * 0.22);
-      skyCtx.fillRect(moonX + moonSize * 0.56, moonY + moonSize * 0.54, moonSize * 0.28, moonSize * 0.24);
-
-      // Nubes cuadradas flotando
-      for (const c of clouds) {
-        c.x += c.sp;
-        if (c.x > W + 240) c.x = -c.w - 140;
-        const cx = c.x - mx * 28;
-        const cy = c.y - my * 18;
-        skyCtx.fillStyle = "rgba(226, 232, 240, 0.2)";
-        skyCtx.fillRect(cx, cy, c.w, c.h);
-        skyCtx.fillStyle = "rgba(148, 163, 184, 0.14)";
-        skyCtx.fillRect(cx, cy + c.h * 0.72, c.w, c.h * 0.28);
-      }
-
-      requestAnimationFrame(renderSky);
+      pctx.globalAlpha = 1;
+      requestAnimationFrame(updateParticles);
     }
+    updateParticles();
 
-    window.addEventListener("resize", initSky);
-    initSky();
-    renderSky();
+    // Grietas pixeladas por etapas (0 a 10)
+    const CRACK_CELLS = [
+      [2, 1], [5, 2], [7, 1], [3, 2], [6, 1],
+      [1, 2], [4, 1], [8, 2], [0, 1], [9, 1],
+      [2, 0], [5, 0], [7, 2], [3, 0], [6, 2],
+      [1, 1], [4, 2], [8, 0], [0, 2], [9, 0],
+      [3, 1], [5, 1], [6, 0], [2, 2], [4, 0]
+    ];
 
-    // ====== ROTURA DE TECLAS ESTILO MINECRAFT AL CLICK ======
-    function attachBlockBreak(el) {
-      const overlay = document.createElement("canvas");
-      overlay.className = "crack-canvas";
-      el.appendChild(overlay);
-      const octx = overlay.getContext("2d");
+    function drawCracks(stage) {
+      const w = (crackCanvas.width = downloadLink.clientWidth || 260);
+      const h = (crackCanvas.height = downloadLink.clientHeight || 48);
+      cctx.clearRect(0, 0, w, h);
+      if (stage <= 0) return;
 
-      let stage = 0;
-      let timer = null;
+      const cols = 10, rows = 3;
+      const cw = w / cols;
+      const ch = h / rows;
+      const count = Math.min(CRACK_CELLS.length, Math.floor((stage / 10) * CRACK_CELLS.length) + 1);
 
-      function drawCracks(level) {
-        const w = (overlay.width = Math.max(1, el.clientWidth));
-        const h = (overlay.height = Math.max(1, el.clientHeight));
-        octx.clearRect(0, 0, w, h);
-        if (level <= 0) return;
-
-        octx.strokeStyle = `rgba(9, 10, 15, ${0.35 + level * 0.12})`;
-        octx.lineWidth = 2;
-
-        const steps = level * 4;
-        for (let i = 0; i < steps; i++) {
-          const sx = ((i * 37) % 100) * 0.01 * w;
-          const sy = ((i * 61) % 100) * 0.01 * h;
-          octx.beginPath();
-          octx.moveTo(sx, sy);
-          octx.lineTo(sx + ((i % 2 === 0 ? 1 : -1) * 14 * level), sy + 9);
-          octx.lineTo(sx + 6, sy + 18);
-          octx.stroke();
+      cctx.fillStyle = `rgba(5, 20, 10, ${0.22 + stage * 0.055})`;
+      for (let i = 0; i < count; i++) {
+        const [cx, cy] = CRACK_CELLS[i];
+        const x = cx * cw;
+        const y = cy * ch;
+        cctx.fillRect(x + cw * 0.15, y + ch * 0.1, 4, ch * 0.8);
+        cctx.fillRect(x + cw * 0.1, y + ch * 0.45, cw * 0.75, 3);
+        if (stage >= 4) {
+          cctx.fillRect(x + cw * 0.65, y + ch * 0.2, 3, ch * 0.65);
+        }
+        if (stage >= 7) {
+          cctx.fillRect(x + cw * 0.35, y, 4, ch);
         }
       }
-
-      el.addEventListener("pointerdown", () => {
-        clearInterval(timer);
-        stage = 1;
-        drawCracks(stage);
-        timer = setInterval(() => {
-          stage += 1;
-          if (stage > 5) {
-            clearInterval(timer);
-            setTimeout(() => drawCracks(0), 180);
-            return;
-          }
-          drawCracks(stage);
-        }, 55);
-      });
-
-      window.addEventListener("pointerup", () => {
-        setTimeout(() => {
-          clearInterval(timer);
-          stage = 0;
-          drawCracks(0);
-        }, 220);
-      });
     }
 
-    document.querySelectorAll(".mc-key").forEach(attachBlockBreak);
-
-    // ====== DESCARGAS, MINICHAT Y SEGURIDAD ======
     const DOWNLOAD_KEY = "tino3d_robleis_horror_downloads_v1";
+    const downloadCountEl = document.getElementById("downloadCount");
+
+    function getDownloads() {
+      const val = Number(localStorage.getItem(DOWNLOAD_KEY) || "0");
+      return Number.isFinite(val) && val >= 0 ? val : 0;
+    }
+    function renderDownloads() {
+      const n = getDownloads();
+      downloadCountEl.textContent = `${n.toLocaleString("es-AR")} ${n === 1 ? "descarga" : "descargas"}`;
+    }
+
+    let miningTimer = null;
+    let stage = 0;
+    let isBroken = false;
+
+    function triggerRealDownload() {
+      localStorage.setItem(DOWNLOAD_KEY, String(getDownloads() + 1));
+      renderDownloads();
+      const a = document.createElement("a");
+      a.href = downloadLink.getAttribute("href");
+      a.download = downloadLink.getAttribute("download") || "robleis_stalker-neoforge-26.3-v4.jar";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function stopMining(reset = true) {
+      clearInterval(miningTimer);
+      miningTimer = null;
+      downloadLink.classList.remove("mining");
+      if (reset && !isBroken) {
+        stage = 0;
+        drawCracks(0);
+        mineHint.textContent = "Mantené apretado para minar y descargar";
+      }
+    }
+
+    downloadLink.addEventListener("click", (e) => {
+      e.preventDefault(); // se descarga al terminar de minar
+    });
+
+    downloadLink.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (isBroken) return;
+      e.preventDefault();
+      downloadLink.classList.add("mining");
+      mineHint.textContent = "Minando...";
+      const colors = ["#4ade80", "#16a34a", "#bbf7d0", "#052e16"];
+
+      stage = 1;
+      drawCracks(stage);
+      spawnParticles(downloadLink.getBoundingClientRect(), 4, colors);
+
+      miningTimer = setInterval(() => {
+        stage += 1;
+        drawCracks(stage);
+        spawnParticles(downloadLink.getBoundingClientRect(), 5, colors);
+
+        if (stage >= 10) {
+          clearInterval(miningTimer);
+          miningTimer = null;
+          isBroken = true;
+          downloadLink.classList.remove("mining");
+          downloadLink.classList.add("broken");
+          drawCracks(0);
+          spawnParticles(downloadLink.getBoundingClientRect(), 28, colors);
+          mineLabel.textContent = "¡Descargando!";
+          mineHint.textContent = "Bloque roto — iniciando descarga";
+          triggerRealDownload();
+
+          setTimeout(() => {
+            isBroken = false;
+            downloadLink.classList.remove("broken");
+            mineLabel.textContent = "Descargar .JAR";
+            mineHint.textContent = "Mantené apretado para minar y descargar";
+          }, 2200);
+        }
+      }, 95);
+    });
+
+    window.addEventListener("pointerup", () => stopMining(true));
+    window.addEventListener("pointercancel", () => stopMining(true));
+
+    // ====== MINICHAT Y SEGURIDAD ======
     const CHAT_KEY = "tino3d_minichat_messages_v2";
     const OWNER_KEY = "tino3d_minichat_owner_id_v1";
 
@@ -640,8 +737,6 @@
     }
 
     const currentOwnerId = getOwnerId();
-    const downloadLink = document.getElementById("downloadLink");
-    const downloadCountEl = document.getElementById("downloadCount");
     const openChatBtn = document.getElementById("openChatBtn");
     const closeChatBtn = document.getElementById("closeChatBtn");
     const chatModal = document.getElementById("chatModal");
@@ -669,19 +764,6 @@
     }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { closeModal(chatModal); closeModal(securityModal); }
-    });
-
-    function getDownloads() {
-      const val = Number(localStorage.getItem(DOWNLOAD_KEY) || "0");
-      return Number.isFinite(val) && val >= 0 ? val : 0;
-    }
-    function renderDownloads() {
-      const n = getDownloads();
-      downloadCountEl.textContent = `${n.toLocaleString("es-AR")} ${n === 1 ? "descarga" : "descargas"}`;
-    }
-    downloadLink.addEventListener("click", () => {
-      localStorage.setItem(DOWNLOAD_KEY, String(getDownloads() + 1));
-      renderDownloads();
     });
 
     function getMessages() {
