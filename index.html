@@ -302,7 +302,7 @@
 
     .guide-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px;
     }
 
@@ -310,15 +310,28 @@
       background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 8px;
-      padding: 14px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
-    .guide-card h3 { font-size: 0.92rem; font-weight: 800; color: #ffffff; }
-    .guide-card p { font-size: 0.82rem; line-height: 1.48; color: #cbd5e1; }
-    .guide-card code { background: rgba(255, 255, 255, 0.08); padding: 1px 5px; border-radius: 4px; color: #f8fafc; }
+    .guide-card h3 { font-size: 0.94rem; font-weight: 800; color: #ffffff; }
+    .guide-steps {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: #cbd5e1;
+    }
+    .guide-card code, .guide-steps code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #f8fafc;
+    }
 
     /* Drawer lateral derecho */
     .drawer-backdrop {
@@ -717,21 +730,36 @@
     </section>
   </main>
 
-  <!-- Guía al final de las 3 categorías -->
-  <section class="guide-footer-section" aria-label="Guía por categoría">
+  <!-- Guía detallada al final de las 3 categorías -->
+  <section class="guide-footer-section" aria-label="Guía detallada por categoría">
     <h2>Guía de descarga e instalación</h2>
     <div class="guide-grid">
       <article class="guide-card">
         <h3>NeoForge</h3>
-        <p>Entrá a la pestaña <strong>NeoForge</strong>, abrí el mod, mantené apretado <strong>Descargar .JAR</strong> y copiá el archivo a <code>mods/</code> en tu instancia NeoForge.</p>
+        <ol class="guide-steps">
+          <li>Descargá el archivo <code>.jar</code> desde el panel del mod.</li>
+          <li>Apretá <strong>Windows + R</strong>, escribí <code>%appdata%</code> y dale Enter.</li>
+          <li>Entrá a <code>.minecraft/mods/</code> (o a la carpeta <code>mods</code> de tu instancia) y pegá el <code>.jar</code>.</li>
+          <li>Iniciá Minecraft con NeoForge y ya debería funcionar.</li>
+        </ol>
       </article>
       <article class="guide-card">
         <h3>Forge</h3>
-        <p>Cuando haya mods en <strong>Forge</strong>, descargá el <code>.jar</code> desde su panel lateral y colocalo en <code>mods/</code> de tu perfil Forge (sin descomprimir).</p>
+        <ol class="guide-steps">
+          <li>Descargá el <code>.jar</code> de Forge cuando esté disponible.</li>
+          <li>Apretá <strong>Windows + R</strong> y abrí <code>%appdata%</code>.</li>
+          <li>Pegá el archivo dentro de la carpeta <code>mods</code> de tu perfil Forge sin descomprimir.</li>
+          <li>Abrí el launcher en Forge y entrá a jugar.</li>
+        </ol>
       </article>
       <article class="guide-card">
         <h3>Plugins</h3>
-        <p>Cuando haya <strong>Plugins</strong>, descargá el <code>.jar</code> y ponelo en <code>plugins/</code> de tu servidor Paper, Spigot o Purpur; luego reiniciá el server.</p>
+        <ol class="guide-steps">
+          <li>Descargá el <code>.jar</code> del plugin desde su pestaña.</li>
+          <li>Entrá a los archivos de tu servidor de Minecraft (Paper, Spigot o Purpur).</li>
+          <li>Pegá el archivo dentro de la carpeta <code>plugins/</code> del server.</li>
+          <li>Reiniciá el servidor para que cargue el plugin.</li>
+        </ol>
       </article>
     </div>
   </section>
@@ -962,7 +990,7 @@
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3600);
     }
 
-    // ====== CONTADOR GLOBAL SEGURO (NO SE REINICIA A 0 EN DISCORD) ======
+    // ====== CONTADOR GLOBAL SEGURO ======
     const LOCAL_DOWNLOAD_KEY = "tino_mods_robleis_downloads_v2";
     const COUNTER_NAMESPACE = "tino-mods-portal";
     const COUNTER_KEY = "robleis-horror-neoforge";
@@ -980,7 +1008,6 @@
       drawerDownloadCount.textContent = num.toLocaleString("es-AR");
     }
 
-    // Mostrar caché local al instante
     setDownloadCounts(getLocalDownloads());
 
     async function syncGlobalDownloads(increment = false) {
@@ -1002,9 +1029,7 @@
           setDownloadCounts(finalCount);
           return true;
         }
-      } catch {
-        // Fallback local si la API está bloqueada o sin conexión
-      }
+      } catch {}
 
       const fallback = increment ? localCurrent + 1 : localCurrent;
       localStorage.setItem(LOCAL_DOWNLOAD_KEY, String(fallback));
