@@ -529,6 +529,24 @@
     .social-link:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.28); }
     .social-link span { color: var(--text-muted); font-weight: 500; font-size: 0.78rem; }
 
+    .btn-donate-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      width: 100%;
+      background: #ffffff;
+      color: #070910;
+      border-radius: 7px;
+      padding: 13px 16px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: background 0.15s ease;
+    }
+    .btn-donate-cta:hover { background: #e2e8f0; }
+
     .terms-form { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
     .terms-form label { font-size: 0.78rem; font-weight: 700; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.06em; }
     .terms-form input[type="text"] {
@@ -609,6 +627,7 @@
     <div class="brand">TINO MODS</div>
     <div class="nav-actions">
       <button id="openCommunityBtn" class="nav-btn" type="button">Descargas</button>
+      <button id="openDonationsBtn" class="nav-btn" type="button">Donaciones</button>
       <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
       <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
     </div>
@@ -775,6 +794,31 @@
         <button id="refreshCommunityBtn" class="nav-btn" type="button">Actualizar</button>
       </div>
       <div id="communityList" class="community-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DONACIONES -->
+  <div id="donationsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="donationsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="donationsTitle">Donaciones</h2>
+        <button id="closeDonationsBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <p>
+        Todos los mods base son gratis. Si te sirvieron y querés bancar el desarrollo de nuevos mods de terror, futuros plugins de moderación y la comunidad de TINO MODS, podés invitarme un cafecito.
+      </p>
+      <ul class="trust-list">
+        <li><strong>Aporte opcional:</strong> no bloquea ninguna descarga gratuita del sitio.</li>
+        <li><strong>Destino:</strong> desarrollo de nuevos mods, plugins y soporte para la comunidad.</li>
+      </ul>
+      <a
+        class="btn-donate-cta"
+        href="https://cafecito.app/tinomods"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Ir a Cafecito — @tinomods
+      </a>
     </div>
   </div>
 
@@ -1072,6 +1116,12 @@
     document.getElementById("closeCommunityBtn").addEventListener("click", () => communityModal.classList.remove("open"));
     communityModal.addEventListener("click", (e) => { if (e.target === communityModal) communityModal.classList.remove("open"); });
 
+    // ====== MODAL DONACIONES ======
+    const donationsModal = document.getElementById("donationsModal");
+    document.getElementById("openDonationsBtn").addEventListener("click", () => donationsModal.classList.add("open"));
+    document.getElementById("closeDonationsBtn").addEventListener("click", () => donationsModal.classList.remove("open"));
+    donationsModal.addEventListener("click", (e) => { if (e.target === donationsModal) donationsModal.classList.remove("open"); });
+
     // ====== MODAL LIBRO DE GUÍA ======
     const guideModal = document.getElementById("guideModal");
     document.getElementById("openGuideBookBtn").addEventListener("click", () => guideModal.classList.add("open"));
@@ -1274,6 +1324,7 @@
         closeDrawer();
         securityModal.classList.remove("open");
         communityModal.classList.remove("open");
+        donationsModal.classList.remove("open");
         guideModal.classList.remove("open");
       }
     });
