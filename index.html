@@ -608,7 +608,7 @@
   <nav class="topbar" aria-label="Navegación principal">
     <div class="brand">TINO MODS</div>
     <div class="nav-actions">
-      <button id="openCommunityBtn" class="nav-btn" type="button">Comunidad</button>
+      <button id="openCommunityBtn" class="nav-btn" type="button">Descargas</button>
       <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
       <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
     </div>
@@ -763,11 +763,11 @@
     </div>
   </div>
 
-  <!-- MODAL COMUNIDAD -->
+  <!-- MODAL DESCARGAS -->
   <div id="communityModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="communityTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="communityTitle">Comunidad</h2>
+        <h2 id="communityTitle">Descargas</h2>
         <button id="closeCommunityBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <div class="community-meta">
@@ -832,7 +832,7 @@
   </div>
 
   <script>
-    // ====== CONFIG COMUNIDAD COMPARTIDA (SUPABASE) ======
+    // ====== CONFIG DESCARGAS COMPARTIDAS ======
     const SUPABASE_URL = "https://ppsdrwswdehjkbmbjwpj.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwc2Ryd3N3ZGVoamtibWJqd3BqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2Njg3NzQsImV4cCI6MjExNDI0NDc3NH0.qHC0iXILqlqsLyQJEkooLTFf8ES508r4wVrdiOQ_g4I";
     const SUPABASE_TABLE = "community_downloads";
@@ -925,7 +925,7 @@
       });
     });
 
-    // ====== NICK PERMANENTE, TÉRMINOS Y COMUNIDAD ======
+    // ====== NICK PERMANENTE, TÉRMINOS Y DESCARGAS ======
     const NICK_KEY = "tino_mods_user_nick_v1";
     const TERMS_KEY = "tino_mods_terms_accepted_v1";
     const COMMUNITY_LOCAL_KEY = "tino_mods_community_downloads_v1";
@@ -985,7 +985,7 @@
           Authorization: `Bearer ${SUPABASE_ANON_KEY}`
         }
       });
-      if (!res.ok) throw new Error(`Supabase GET ${res.status}`);
+      if (!res.ok) throw new Error(`GET ${res.status}`);
       const rows = await res.json();
       return rows.map((r) => ({
         nick: r.nick,
@@ -1006,7 +1006,7 @@
         },
         body: JSON.stringify({ nick, mod_name: modName })
       });
-      if (!res.ok) throw new Error(`Supabase POST ${res.status}`);
+      if (!res.ok) throw new Error(`POST ${res.status}`);
     }
 
     function renderCommunityRows(log, sourceText) {
@@ -1033,13 +1033,13 @@
 
     async function renderCommunity() {
       if (!isSupabaseConfigured()) {
-        renderCommunityRows(getLocalCommunityLog(), "Modo local (configurá Supabase para ver a todos)");
+        renderCommunityRows(getLocalCommunityLog(), "Modo local");
         return;
       }
-      communitySourceLabel.textContent = "Sincronizando comunidad...";
+      communitySourceLabel.textContent = "Sincronizando descargas...";
       try {
         const remoteLog = await fetchRemoteCommunityLog();
-        renderCommunityRows(remoteLog, "Feed global (Supabase)");
+        renderCommunityRows(remoteLog, "Feed global");
       } catch {
         renderCommunityRows(getLocalCommunityLog(), "Sin conexión global — mostrando historial local");
       }
