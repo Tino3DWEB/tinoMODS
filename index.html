@@ -377,6 +377,37 @@
     .drawer-section h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 800; }
     .drawer-section p { font-size: 0.87rem; line-height: 1.55; color: #cbd5e1; }
 
+    .jar-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .jar-option-btn {
+      background: var(--btn-bg);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .jar-option-btn small { font-size: 0.68rem; font-weight: 600; opacity: 0.8; }
+    .jar-option-btn:hover { background: var(--btn-hover); color: #ffffff; }
+    .jar-option-btn.active {
+      background: #141824;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 -2px 0 #ffffff;
+    }
+
     .file-box {
       background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -670,9 +701,9 @@
           <div class="mod-row-top">
             <span class="mod-row-title">Robleis Horror</span>
             <span class="badge">Terror</span>
-            <span class="badge">NeoForge 26.3</span>
+            <span class="badge">26.1–26.3 / 1.21.2–1.21.8</span>
           </div>
-          <p class="mod-row-desc">Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.</p>
+          <p class="mod-row-desc">Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia (Release jugable).</p>
         </div>
         <div class="mod-row-meta">
           <span class="open-label">Ver detalles →</span>
@@ -716,21 +747,35 @@
           <h2 id="drawerTitle">Robleis Horror</h2>
           <div class="drawer-badges">
             <span class="badge" id="drawerCategory">Terror</span>
-            <span class="badge" id="drawerLoader">NeoForge 26.3</span>
+            <span class="badge" id="drawerLoader">Release jugable</span>
           </div>
         </div>
       </div>
 
       <div class="stat-box">
-        <span class="stat-label">Versión del mod</span>
-        <span class="stat-value" id="drawerVersion">v12 (26.3)</span>
+        <span class="stat-label">Compatibilidad</span>
+        <span class="stat-value" id="drawerVersion">MC 26.1–26.3 (Moderno)</span>
       </div>
 
       <div class="drawer-section">
         <h3>Descripción del mod</h3>
         <p id="drawerDesc">
-          Mod de terror y persecución inspirado en Robleis para Minecraft NeoForge. Añade eventos de acecho, apariciones inesperadas, sombras y screamers pensados para partidas de supervivencia nocturnas.
+          Mod de terror y persecución inspirado en Robleis para Minecraft. Versión jugable lista para supervivencia nocturna, con dos builds disponibles según tu versión.
         </p>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Elegí tu build (.JAR)</h3>
+        <div class="jar-selector" role="group" aria-label="Seleccionar versión de JAR">
+          <button type="button" class="jar-option-btn active" data-jar="moderno">
+            .Jar Moderno
+            <small>26.1 – 26.3</small>
+          </button>
+          <button type="button" class="jar-option-btn" data-jar="antiguo">
+            .Jar Antiguo
+            <small>1.21.2 – 1.21.8</small>
+          </button>
+        </div>
       </div>
 
       <div class="drawer-section">
@@ -745,7 +790,7 @@
           href="./robleis_stalker-neoforge-26.3-v12.jar"
           download="robleis_stalker-neoforge-26.3-v12.jar"
         >
-          <span class="mine-label" id="mineLabel">Descargar .JAR</span>
+          <span class="mine-label" id="mineLabel">Descargar .Jar Moderno</span>
           <canvas id="crackCanvas"></canvas>
         </a>
         <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
@@ -762,12 +807,12 @@
       </div>
       <div class="guide-grid">
         <article class="guide-card">
-          <h3>NeoForge</h3>
+          <h3>NeoForge / Builds</h3>
           <ol class="guide-steps">
-            <li>Descargá el <code>.jar</code> desde el panel del mod.</li>
+            <li>Elegí <strong>.Jar Moderno</strong> (26.1–26.3) o <strong>.Jar Antiguo</strong> (1.21.2–1.21.8).</li>
             <li>Apretá <strong>Windows + R</strong>, escribí <code>%appdata%</code> y dale Enter.</li>
             <li>Pegá el archivo en <code>.minecraft/mods/</code>.</li>
-            <li>Iniciá Minecraft con NeoForge.</li>
+            <li>Iniciá Minecraft con tu perfil.</li>
           </ol>
         </article>
         <article class="guide-card">
@@ -907,6 +952,26 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwc2Ryd3N3ZGVoamtibWJqd3BqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2Njg3NzQsImV4cCI6MjExNDI0NDc3NH0.qHC0iXILqlqsLyQJEkooLTFf8ES508r4wVrdiOQ_g4I";
     const SUPABASE_TABLE = "community_downloads";
     const SUPABASE_MEMBERS_TABLE = "community_members";
+
+    const JAR_BUILDS = {
+      moderno: {
+        label: ".Jar Moderno",
+        versionText: "MC 26.1–26.3 (Moderno)",
+        loaderText: "Release jugable · 26.1–26.3",
+        file: "robleis_stalker-neoforge-26.3-v12.jar",
+        href: "./robleis_stalker-neoforge-26.3-v12.jar",
+        feedName: "Robleis Horror (.Jar Moderno 26.1–26.3)"
+      },
+      antiguo: {
+        label: ".Jar Antiguo",
+        versionText: "MC 1.21.2–1.21.8 (Antiguo)",
+        loaderText: "Release jugable · 1.21.2–1.21.8",
+        file: "robleis_stalker-1.21.2-1.21.8.jar",
+        href: "./robleis_stalker-1.21.2-1.21.8.jar",
+        feedName: "Robleis Horror (.Jar Antiguo 1.21.2–1.21.8)"
+      }
+    };
+    let activeJarKey = "moderno";
 
     function isSupabaseConfigured() {
       return Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
@@ -1350,6 +1415,27 @@
     const crackCanvas = document.getElementById("crackCanvas");
     const cctx = crackCanvas.getContext("2d");
 
+    function selectJarBuild(key) {
+      if (!JAR_BUILDS[key]) return;
+      activeJarKey = key;
+      const build = JAR_BUILDS[key];
+      document.querySelectorAll(".jar-option-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.jar === key);
+      });
+      document.getElementById("drawerLoader").textContent = build.loaderText;
+      document.getElementById("drawerVersion").textContent = build.versionText;
+      document.getElementById("drawerFile").textContent = build.file;
+      downloadLink.setAttribute("href", build.href);
+      downloadLink.setAttribute("download", build.file);
+      if (!isBroken) {
+        mineLabel.textContent = `Descargar ${build.label}`;
+      }
+    }
+
+    document.querySelectorAll(".jar-option-btn").forEach((btn) => {
+      btn.addEventListener("click", () => selectJarBuild(btn.dataset.jar));
+    });
+
     downloadLink.addEventListener("pointerenter", (e) => {
       if (e.pointerType === "mouse") pickaxeCursor.classList.add("visible");
     });
@@ -1417,12 +1503,12 @@
 
     let miningTimer = null, stage = 0, isBroken = false;
     function triggerRealDownload() {
-      const modTitle = document.getElementById("drawerTitle").textContent || "Robleis Horror";
-      recordDownload(modTitle);
-      showToast(`Descargando ${downloadLink.getAttribute("download")}`);
+      const build = JAR_BUILDS[activeJarKey] || JAR_BUILDS.moderno;
+      recordDownload(build.feedName);
+      showToast(`Descargando ${build.file}`);
       const a = document.createElement("a");
-      a.href = downloadLink.getAttribute("href");
-      a.download = downloadLink.getAttribute("download") || "robleis_stalker-neoforge-26.3-v12.jar";
+      a.href = build.href;
+      a.download = build.file;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1476,7 +1562,8 @@
           setTimeout(() => {
             isBroken = false;
             downloadLink.classList.remove("broken");
-            mineLabel.textContent = "Descargar .JAR";
+            const build = JAR_BUILDS[activeJarKey] || JAR_BUILDS.moderno;
+            mineLabel.textContent = `Descargar ${build.label}`;
             mineHint.textContent = "Mantené apretado para minar y descargar";
           }, 2200);
         }
@@ -1515,6 +1602,7 @@
       }
     });
 
+    selectJarBuild("moderno");
     if (hasAcceptedTerms()) {
       registerMemberJoin(getNick());
     }
