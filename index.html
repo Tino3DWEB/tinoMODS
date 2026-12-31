@@ -562,6 +562,12 @@
       outline: none;
     }
     .terms-form input[type="text"]:focus { border-color: rgba(255, 255, 255, 0.45); }
+    .nick-error {
+      color: #f87171;
+      font-size: 0.82rem;
+      font-weight: 800;
+      min-height: 18px;
+    }
     .check-row { display: flex; align-items: flex-start; gap: 9px; font-size: 0.83rem; color: #cbd5e1; line-height: 1.45; cursor: pointer; text-transform: none !important; font-weight: 500 !important; }
     .check-row input { margin-top: 3px; }
     .btn-accept {
@@ -577,6 +583,7 @@
       cursor: pointer;
     }
     .btn-accept:hover { background: #e2e8f0; }
+    .btn-accept:disabled { opacity: 0.6; cursor: wait; }
 
     @media (max-width: 640px) {
       .topbar { padding: 0 12px; }
@@ -884,11 +891,12 @@
       <form id="termsForm" class="terms-form">
         <label for="nickInput">Tu nombre o nick (no se puede cambiar después)</label>
         <input id="nickInput" type="text" maxlength="24" placeholder="Ej: Pepito11" required />
+        <div id="nickError" class="nick-error" role="alert" aria-live="polite"></div>
         <label class="check-row">
           <input id="termsCheckbox" type="checkbox" required />
           <span>Acepto los términos de uso, entiendo el aviso de seguridad y autorizo descargas de este sitio web.</span>
         </label>
-        <button class="btn-accept" type="submit">Aceptar términos y continuar</button>
+        <button id="acceptTermsBtn" class="btn-accept" type="submit">Aceptar términos y continuar</button>
       </form>
     </div>
   </div>
@@ -997,6 +1005,8 @@
     const warningModal = document.getElementById("warningModal");
     const termsForm = document.getElementById("termsForm");
     const nickInput = document.getElementById("nickInput");
+    const nickError = document.getElementById("nickError");
+    const acceptTermsBtn = document.getElementById("acceptTermsBtn");
     const termsCheckbox = document.getElementById("termsCheckbox");
     const communityModal = document.getElementById("communityModal");
     const communityList = document.getElementById("communityList");
@@ -1010,6 +1020,7 @@
 
     function openWarningModal() {
       if (hasAcceptedTerms()) return;
+      nickError.textContent = "";
       warningModal.classList.add("open");
     }
 
@@ -1017,9 +1028,14 @@
       try { return JSON.parse(localStorage.getItem(MEMBERS_LOCAL_KEY) || "[]"); } catch { return []; }
     }
 
+    function isNickTakenLocally(nick) {
+      const target = nick.trim().toLowerCase();
+      return getLocalMembersLog().some((m) => (m.nick || "").trim().toLowerCase() === target);
+    }
+
     function saveLocalMemberLog(nick) {
       const log = getLocalMembersLog();
-      if (log.some((m) => m.nick.toLowerCase() === nick.toLowerCase())) return;
+      if (isNickTakenLocally(nick)) return;
       log.unshift({
         nick,
         time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
@@ -1043,6 +1059,21 @@
       }));
     }
 
+    async function checkRemoteNickTaken(nick) {
+      if (!isSupabaseConfigured()) return false;
+      const encoded = encodeURIComponent(nick.trim());
+      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_MEMBERS_TABLE}?select=nick&nick=ilike.${encoded}&limit=1`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) return false;
+      const rows = await res.json();
+      return Array.isArray(rows) && rows.length > 0;
+    }
+
     async function insertRemoteMember(nick) {
       const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_MEMBERS_TABLE}`;
       const res = await fetch(url, {
@@ -1055,6 +1086,11 @@
         },
         body: JSON.stringify({ nick })
       });
+      if (res.status === 409) {
+        const err = new Error("DUPLICATE_NICK");
+        err.code = "DUPLICATE_NICK";
+        throw err;
+      }
       if (!res.ok) throw new Error(`POST ${res.status}`);
     }
 
@@ -1100,24 +1136,48 @@
       if (isSupabaseConfigured()) {
         try {
           await insertRemoteMember(nick);
-        } catch {
-          // Si la tabla community_members aún no existe, mantiene el registro local sin romper la UX.
+        } catch (err) {
+          if (err && err.code === "DUPLICATE_NICK") throw err;
         }
       }
     }
 
     if (!hasAcceptedTerms()) openWarningModal();
 
+    nickInput.addEventListener("input", () => {
+      nickError.textContent = "";
+    });
+
     termsForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (hasAcceptedTerms()) return;
       const nick = nickInput.value.trim();
       if (!nick || !termsCheckbox.checked) return;
-      localStorage.setItem(NICK_KEY, nick);
-      localStorage.setItem(TERMS_KEY, "1");
-      warningModal.classList.remove("open");
-      await registerMemberJoin(nick);
-      showToast(`${nick}, bienvenido a la comunidad`);
+
+      acceptTermsBtn.disabled = true;
+      nickError.textContent = "";
+
+      try {
+        if (isNickTakenLocally(nick) || await checkRemoteNickTaken(nick)) {
+          nickError.textContent = "Este nombre ya esta en uso";
+          return;
+        }
+
+        await registerMemberJoin(nick);
+        localStorage.setItem(NICK_KEY, nick);
+        localStorage.setItem(TERMS_KEY, "1");
+        warningModal.classList.remove("open");
+        showToast(`${nick}, bienvenido a la comunidad`);
+        await renderMembers();
+      } catch (err) {
+        if (err && err.code === "DUPLICATE_NICK") {
+          nickError.textContent = "Este nombre ya esta en uso";
+        } else {
+          nickError.textContent = "No se pudo validar el nick. Intentá de nuevo.";
+        }
+      } finally {
+        acceptTermsBtn.disabled = false;
+      }
     });
 
     function getLocalCommunityLog() {
