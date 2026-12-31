@@ -9,839 +9,1142 @@
   <link rel="apple-touch-icon" href="./descarga%20(10).jpeg?v=link1" />
   <style>
     :root {
-      --bg: #05060a;
-      --panel: rgba(12, 14, 21, 0.86);
-      --panel-hi: rgba(18, 22, 33, 0.96);
-      --border: rgba(255, 255, 255, 0.14);
-      --border-hi: rgba(255, 154, 60, 0.58);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #ff6a1a;
-      --accent-2: #ff9a3c;
-      --btn: #0d1018;
-      --btn-hover: #191f2e;
+      --bg-dark: #070910;
+      --surface: rgba(10, 12, 18, 0.86);
+      --surface-hover: #141722;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --btn-bg: #0b0b0f;
+      --btn-hover: #17171f;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
 
     body {
       min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
+      background-color: var(--bg-dark);
+      color: var(--text-main);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 84px 20px 72px;
+      gap: 2rem;
       overflow-x: hidden;
       position: relative;
     }
 
-    #caveCanvas {
+    #mcSkyBg {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      z-index: 1;
-      cursor: none;
-      touch-action: none;
+      z-index: -2;
+      display: block;
       image-rendering: pixelated;
     }
 
-    #particleCanvas {
+    .bg-vignette {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 4;
+      background: radial-gradient(circle at 50% 38%, rgba(7, 9, 16, 0.12) 0%, rgba(5, 7, 13, 0.72) 100%);
+      z-index: -1;
       pointer-events: none;
-      image-rendering: pixelated;
     }
 
     .topbar {
       position: fixed;
-      top: 0; left: 0; right: 0;
+      top: 0;
+      left: 0;
+      right: 0;
       height: 60px;
-      padding: 0 18px;
-      display: flex; align-items: center; justify-content: space-between;
-      background: rgba(7, 8, 12, 0.78);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(7, 9, 16, 0.72);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       z-index: 30;
-      pointer-events: none;
     }
-    .topbar > * { pointer-events: auto; }
 
     .brand {
-      display: flex; align-items: center; gap: 9px;
-      font-size: 0.94rem; font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase;
-    }
-    .brand-dot {
-      width: 10px; height: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 12px rgba(255, 106, 26, 0.85);
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ffffff;
     }
 
-    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     .nav-btn {
-      background: var(--btn); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 7px 12px; font-size: 0.78rem; font-weight: 700;
-      cursor: pointer; text-decoration: none; transition: 0.15s ease;
-    }
-    .nav-btn:hover { background: var(--btn-hover); border-color: var(--border-hi); }
-
-    .cave-hud {
-      position: fixed;
-      left: 50%; bottom: 18px; transform: translateX(-50%);
-      z-index: 28;
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: rgba(10, 12, 18, 0.9);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72);
-    }
-    .hud-stat {
-      font-size: 0.76rem; font-weight: 800; color: #e2e8f0;
-      padding: 6px 10px; border-radius: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-variant-numeric: tabular-nums;
-    }
-    .hud-btn {
-      background: var(--btn); color: #fff; border: 1px solid var(--border);
-      border-radius: 9px; padding: 8px 12px; font-size: 0.78rem; font-weight: 800;
-      cursor: pointer; text-decoration: none; transition: 0.14s ease;
-    }
-    .hud-btn:hover { background: var(--btn-hover); border-color: var(--border-hi); }
-    .hud-btn.active-tool { border-color: #f87171; color: #fecaca; box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); }
-    .hud-btn.cta {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #080a0f; border: none;
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
-    .page-content {
-      position: relative;
-      z-index: 10;
-      padding-top: 86vh;
-      padding-bottom: 112px;
-      pointer-events: none;
-    }
+    .nav-btn:hover { background: var(--btn-hover); border-color: var(--border-strong); }
+    .nav-btn:active { transform: translateY(1px); }
 
-    .hero-hint-card {
-      width: min(640px, calc(100vw - 32px));
-      margin: 0 auto 28px;
-      padding: 18px 20px;
-      border-radius: 16px;
-      background: rgba(10, 12, 18, 0.84);
-      border: 1px solid rgba(255, 154, 60, 0.35);
-      backdrop-filter: blur(12px);
+    header {
       text-align: center;
-      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+      z-index: 5;
     }
-    .hero-hint-card h1 {
-      font-size: clamp(1.8rem, 4.5vw, 2.8rem);
-      font-weight: 950; letter-spacing: 0.08em; text-transform: uppercase;
-    }
-    .hero-hint-card p { color: #cbd5e1; font-size: 0.92rem; margin-top: 6px; }
 
-    .section {
-      width: min(920px, calc(100vw - 32px));
-      margin: 0 auto;
-      display: flex; flex-direction: column; gap: 16px;
-      pointer-events: auto;
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 4px 0 #05070c, 0 12px 28px rgba(0, 0, 0, 0.75);
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .catalog-shell {
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      z-index: 5;
     }
 
     .tabs-bar {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px; backdrop-filter: blur(14px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: rgba(10, 12, 18, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      backdrop-filter: blur(14px);
     }
+
     .tab-btn {
-      background: var(--btn); color: var(--muted); border: 1px solid transparent;
-      border-radius: 9px; padding: 12px 14px; font-size: 0.85rem; font-weight: 800;
-      letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--btn-bg);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+      padding: 13px 16px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    .tab-btn.active { background: #171d2d; color: #fff; border-color: var(--border-hi); }
-    .tab-count { font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+
+    .tab-btn:hover { background: var(--surface-hover); color: #ffffff; border-color: rgba(255, 255, 255, 0.24); }
+    .tab-btn.active {
+      background: #141824;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow: inset 0 -2px 0 #ffffff;
+    }
+
+    .tab-count {
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
 
     .tab-panel { display: none; flex-direction: column; gap: 12px; }
     .tab-panel.active { display: flex; }
 
-    .mod-card {
-      width: 100%; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; display: flex; align-items: center; gap: 18px;
-      text-align: left; cursor: pointer; backdrop-filter: blur(16px); transition: 0.16s ease;
+    .mod-row {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+      cursor: pointer;
+      backdrop-filter: blur(16px);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
-    .mod-card:hover { background: var(--panel-hi); border-color: var(--border-hi); transform: translateY(-2px); }
 
-    .mod-thumb {
-      width: 80px; height: 80px; border-radius: 11px; overflow: hidden; flex-shrink: 0;
-      border: 1px solid var(--border); background: #05070d;
+    .mod-row:hover {
+      background: rgba(18, 22, 34, 0.94);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
     }
-    .mod-thumb img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 
-    .mod-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-    .mod-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .mod-title { font-size: 1.15rem; font-weight: 900; color: #fff; }
+    .mod-row-img {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #050507;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .mod-row-img img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+
+    .mod-row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .mod-row-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mod-row-title { font-size: 1.08rem; font-weight: 800; color: #ffffff; }
+
     .badge {
-      font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
-      padding: 3px 8px; border-radius: 5px;
-      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #e2e8f0;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: var(--btn-bg);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
     }
-    .badge.hot { background: rgba(255,106,26,0.2); border-color: var(--border-hi); color: #fed7aa; }
-    .mod-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
-    .mod-cta { font-size: 0.82rem; font-weight: 800; color: var(--accent-2); flex-shrink: 0; }
+
+    .mod-row-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mod-row-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .open-label { font-size: 0.78rem; color: #e2e8f0; font-weight: 700; }
 
     .empty-state {
-      background: var(--panel); border: 1px dashed var(--border); border-radius: 14px;
-      padding: 38px 20px; text-align: center; color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 42px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      backdrop-filter: blur(14px);
     }
+    .empty-state h3 { font-size: 1rem; font-weight: 800; color: #ffffff; }
+    .empty-state p { font-size: 0.84rem; color: var(--text-muted); }
+
+    .guide-footer-section {
+      width: 100%;
+      max-width: 880px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      backdrop-filter: blur(16px);
+      z-index: 5;
+    }
+
+    .guide-footer-section h2 {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+
+    .guide-card {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guide-card h3 { font-size: 0.94rem; font-weight: 800; color: #ffffff; }
+    .guide-steps { padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; line-height: 1.48; color: #cbd5e1; }
+    .guide-card code, .guide-steps code { background: rgba(255, 255, 255, 0.08); padding: 1px 5px; border-radius: 4px; color: #f8fafc; }
 
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(4,7,15,0.72); backdrop-filter: blur(6px);
-      z-index: 45; opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.68);
+      backdrop-filter: blur(6px);
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
     }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
     .drawer {
-      position: fixed; top: 12px; right: 12px; bottom: 12px;
-      width: min(490px, calc(100vw - 24px));
-      background: rgba(11,14,22,0.98); border: 1px solid var(--border-hi); border-radius: 16px;
-      z-index: 46; display: flex; flex-direction: column; overflow: hidden;
-      transform: translateX(calc(100% + 28px)); transition: transform 0.28s cubic-bezier(0.22,1,0.36,1);
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: min(500px, calc(100vw - 24px));
+      background: rgba(11, 13, 19, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.78);
+      z-index: 46;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(100% + 28px));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .drawer.open { transform: translateX(0); }
-    .drawer-head { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
-    .drawer-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-    .file-box { background: rgba(0,0,0,0.45); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-family: monospace; font-size: 0.8rem; word-break: break-all; }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(7, 9, 14, 0.85);
+      flex-shrink: 0;
+    }
+
+    .drawer-head-title { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+
+    .drawer-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+    .drawer-body::-webkit-scrollbar { width: 6px; }
+    .drawer-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
+
+    .drawer-hero { display: flex; align-items: center; gap: 14px; }
+    .drawer-icon { width: 68px; height: 68px; flex-shrink: 0; border-radius: 10px; overflow: hidden; background: #050507; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .drawer-icon img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+
+    .drawer-hero-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .drawer-hero-info h2 { font-size: 1.32rem; font-weight: 900; color: #ffffff; line-height: 1.15; }
+    .drawer-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .stat-label { font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
+    .stat-value { font-size: 0.9rem; font-weight: 800; color: #ffffff; font-family: monospace; }
+
+    .drawer-section { display: flex; flex-direction: column; gap: 8px; }
+    .drawer-section h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 800; }
+    .drawer-section p { font-size: 0.87rem; line-height: 1.55; color: #cbd5e1; }
+
+    .file-box {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
+
+    .mine-wrapper { position: relative; width: 100%; }
 
     .btn-download {
-      display: block; width: 100%; text-align: center; text-decoration: none;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #080a0f; border-radius: 10px; font-weight: 900; font-size: 0.92rem; padding: 14px 16px;
+      position: relative;
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      text-align: center;
+      text-decoration: none;
+      background-color: var(--btn-bg);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.06), 0 6px 18px rgba(0, 0, 0, 0.45);
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      padding: 13px 16px;
+      cursor: none;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .chat-messages { min-height: 160px; max-height: 260px; overflow-y: auto; background: rgba(0,0,0,0.45); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .msg-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; padding: 9px 11px; }
-    .msg-meta { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
-    .msg-delete { background: none; border: none; color: #f87171; font-size: 0.7rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
-    .chat-form { display: flex; flex-direction: column; gap: 8px; }
-    .chat-form input { width: 100%; background: rgba(8,10,16,0.92); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: #fff; font-size: 0.88rem; outline: none; }
-    .btn-send { align-self: flex-end; background: var(--btn); color: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 9px 16px; font-weight: 800; cursor: pointer; }
+    .btn-download:hover { background-color: var(--btn-hover); border-color: rgba(255, 255, 255, 0.42); }
+    .btn-download.mining { animation: mcShake 0.08s infinite; }
+    .btn-download.broken { background-color: rgba(11, 11, 15, 0.55); border-color: rgba(255, 255, 255, 0.14); color: #94a3b8; box-shadow: none; cursor: pointer; }
+
+    @keyframes mcShake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2px, 1px); }
+      50% { transform: translate(2px, -1px); }
+      75% { transform: translate(-1px, -2px); }
+      100% { transform: translate(1px, 2px); }
+    }
+
+    .mine-label { position: relative; z-index: 2; pointer-events: none; }
+    .mine-hint { text-align: center; font-size: 0.72rem; color: #94a3b8; margin-top: 6px; }
+    #crackCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; image-rendering: pixelated; }
+
+    .comments-section {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      min-height: 360px;
+    }
+
+    .comments-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .comments-head h3 { font-size: 0.92rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #ffffff; }
+    .comments-count {
+      background: var(--btn-bg);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      min-height: 230px;
+      max-height: 380px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-item { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
+    .msg-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--text-muted); }
+    .msg-meta-right { display: flex; align-items: center; gap: 10px; }
+    .msg-author { font-weight: 800; color: #ffffff; font-size: 0.82rem; }
+    .msg-delete { background: transparent; border: none; color: #f87171; font-size: 0.73rem; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }
+    .msg-text { font-size: 0.9rem; line-height: 1.48; color: #f1f5f9; word-break: break-word; }
+    .empty-msg { margin: auto; font-size: 0.88rem; color: var(--text-muted); text-align: center; padding: 18px; }
+
+    .chat-form { display: flex; flex-direction: column; gap: 9px; background: rgba(0, 0, 0, 0.36); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 12px; }
+    .chat-form input { width: 100%; background: rgba(11, 13, 19, 0.92); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 7px; padding: 11px 13px; color: #ffffff; font-family: inherit; font-size: 0.9rem; outline: none; }
+    .chat-form input:focus { border-color: rgba(255, 255, 255, 0.4); }
+    .chat-submit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .chat-note { font-size: 0.74rem; color: var(--text-muted); }
+
+    .btn-send {
+      background: var(--btn-bg);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 7px;
+      padding: 10px 18px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-send:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.42); }
+
+    #particleCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; pointer-events: none; image-rendering: pixelated; }
+
+    #downloadToast {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 80;
+      background: rgba(10, 12, 18, 0.95);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 11px 15px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    #downloadToast.show { opacity: 1; transform: translateY(0); }
 
     #pickaxeCursor {
-      position: fixed; top: 0; left: 0; width: 46px; height: 46px;
-      z-index: 75; pointer-events: none; opacity: 0;
-      transform: translate(-100px, -100px); transition: opacity 0.1s ease;
-      image-rendering: pixelated; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.85));
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 42px;
+      height: 42px;
+      z-index: 70;
+      pointer-events: none;
+      opacity: 0;
+      transform-origin: 85% 85%;
+      transform: translate(-100px, -100px);
+      transition: opacity 0.12s ease;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
     }
     #pickaxeCursor.visible { opacity: 1; }
-    #pickaxeCursor svg { width: 100%; height: 100%; transform-origin: 80% 80%; animation: pickIdle 0.85s ease-in-out infinite; }
-    #pickaxeCursor.mining svg { animation: pickSwing 0.17s ease-in-out infinite; }
-    @keyframes pickIdle { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-28deg); } }
-    @keyframes pickSwing { 0%, 100% { transform: rotate(20deg) scale(1.08); } 50% { transform: rotate(-46deg) scale(1.08); } }
+    #pickaxeCursor svg { width: 100%; height: 100%; display: block; transform-origin: 80% 80%; animation: pickaxeIdleSwing 0.85s ease-in-out infinite; }
+    #pickaxeCursor.mining svg { animation: pickaxeFastSwing 0.22s ease-in-out infinite; }
 
-    .modal-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(4,7,15,0.78); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    @keyframes pickaxeIdleSwing { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-28deg); } }
+    @keyframes pickaxeFastSwing { 0%, 100% { transform: rotate(16deg) scale(1.05); } 50% { transform: rotate(-42deg) scale(1.05); } }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(4, 7, 15, 0.78); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 440px; background: rgba(11,14,22,0.98); border: 1px solid var(--border-hi); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; }
-    .close-btn { width: 32px; height: 32px; border-radius: 7px; background: var(--btn); color: #fff; border: 1px solid var(--border); cursor: pointer; }
-    .socials { display: flex; flex-direction: column; gap: 8px; }
-    .social-link { display: flex; justify-content: space-between; text-decoration: none; color: #fff; background: var(--btn); border: 1px solid var(--border); border-radius: 8px; padding: 10px 13px; font-size: 0.86rem; font-weight: 700; }
 
-    #toast {
-      position: fixed; left: 16px; top: 72px; z-index: 85;
-      background: rgba(11,14,23,0.96); color: #fff; border: 1px solid var(--border-hi);
-      border-radius: 9px; padding: 10px 14px; font-size: 0.82rem; font-weight: 700;
-      opacity: 0; transform: translateY(-8px); pointer-events: none; transition: 0.2s ease;
-    }
-    #toast.show { opacity: 1; transform: translateY(0); }
+    .modal { width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; background: rgba(11, 13, 18, 0.97); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .modal-head h2 { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
+    .close-btn { width: 32px; height: 32px; font-size: 0.95rem; background: var(--btn-bg); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; cursor: pointer; }
+    .close-btn:hover { background: var(--btn-hover); }
+    .modal p { font-size: 0.89rem; line-height: 1.55; color: #cbd5e1; }
+    .trust-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .trust-list li { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px 12px; font-size: 0.83rem; line-height: 1.45; color: #e2e8f0; }
+    .trust-list strong { color: #ffffff; }
+    .socials { display: flex; flex-direction: column; gap: 8px; }
+    .social-link { display: flex; align-items: center; justify-content: space-between; text-decoration: none; background: var(--btn-bg); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; padding: 11px 14px; color: #ffffff; font-size: 0.86rem; font-weight: 700; transition: background 0.15s ease, border-color 0.15s ease; }
+    .social-link:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.28); }
+    .social-link span { color: var(--text-muted); font-weight: 500; font-size: 0.78rem; }
 
     @media (max-width: 640px) {
-      .mod-cta { display: none; }
-      .drawer { top: 0; right: 0; bottom: 0; width: 100vw; border-radius: 0; }
+      .topbar { padding: 0 12px; }
+      .brand { display: none; }
+      .mod-row-meta { display: none; }
+      .tabs-bar { gap: 6px; padding: 6px; }
+      .tab-btn { font-size: 0.78rem; padding: 10px 8px; }
+      .drawer { top: 0; right: 0; bottom: 0; width: 100vw; border-radius: 0; border-left: none; }
     }
   </style>
 </head>
 <body>
-  <canvas id="caveCanvas"></canvas>
+  <canvas id="mcSkyBg"></canvas>
+  <div class="bg-vignette"></div>
   <canvas id="particleCanvas"></canvas>
 
-  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="downloadToast" role="status" aria-live="polite">Descarga iniciada</div>
 
   <div id="pickaxeCursor" aria-hidden="true">
     <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
       <rect x="4" y="1" width="6" height="1" fill="#0f172a"/>
-      <rect x="3" y="2" width="6" height="1" fill="#38bdf8"/>
-      <rect x="10" y="2" width="2" height="1" fill="#0ea5e9"/>
-      <rect x="2" y="3" width="4" height="1" fill="#0284c7"/>
-      <rect x="6" y="3" width="5" height="1" fill="#7dd3fc"/>
-      <rect x="11" y="4" width="2" height="3" fill="#0ea5e9"/>
+      <rect x="3" y="2" width="1" height="1" fill="#0f172a"/>
+      <rect x="4" y="2" width="6" height="1" fill="#67e8f9"/>
+      <rect x="10" y="2" width="2" height="1" fill="#0f172a"/>
+      <rect x="2" y="3" width="1" height="1" fill="#0f172a"/>
+      <rect x="3" y="3" width="3" height="1" fill="#22d3ee"/>
+      <rect x="6" y="3" width="4" height="1" fill="#06b6d4"/>
+      <rect x="10" y="3" width="2" height="1" fill="#67e8f9"/>
+      <rect x="12" y="3" width="1" height="1" fill="#0f172a"/>
+      <rect x="2" y="4" width="1" height="1" fill="#0f172a"/>
+      <rect x="3" y="4" width="2" height="1" fill="#0e7490"/>
+      <rect x="9" y="4" width="3" height="1" fill="#0891b2"/>
+      <rect x="12" y="4" width="2" height="1" fill="#0f172a"/>
+      <rect x="11" y="5" width="2" height="2" fill="#06b6d4"/>
+      <rect x="13" y="5" width="1" height="3" fill="#0f172a"/>
+      <rect x="12" y="7" width="1" height="2" fill="#0e7490"/>
+      <rect x="11" y="8" width="2" height="1" fill="#0f172a"/>
       <rect x="9" y="5" width="2" height="2" fill="#8b5a2b"/>
-      <rect x="7" y="7" width="2" height="2" fill="#6e451e"/>
+      <rect x="8" y="6" width="2" height="2" fill="#6e451e"/>
+      <rect x="7" y="7" width="2" height="2" fill="#8b5a2b"/>
+      <rect x="6" y="8" width="2" height="2" fill="#6e451e"/>
       <rect x="5" y="9" width="2" height="2" fill="#8b5a2b"/>
-      <rect x="3" y="11" width="2" height="2" fill="#4a2e13"/>
+      <rect x="4" y="10" width="2" height="2" fill="#6e451e"/>
+      <rect x="3" y="11" width="2" height="2" fill="#8b5a2b"/>
+      <rect x="2" y="12" width="2" height="2" fill="#4a2e13"/>
     </svg>
   </div>
 
-  <nav class="topbar">
-    <div class="brand"><span class="brand-dot"></span> TINO MODS</div>
+  <nav class="topbar" aria-label="Navegación principal">
+    <div class="brand">TINO MODS</div>
     <div class="nav-actions">
-      <button id="soundToggleBtn" class="nav-btn" type="button">SFX: ON</button>
-      <a class="nav-btn" href="#mods">Mods</a>
       <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
       <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
     </div>
   </nav>
 
-  <div class="page-content">
-    <header class="hero-hint-card">
-      <h1>Cueva de Minecraft</h1>
-      <p>Picá piedra, menas y TNTs con texturas pixeladas. Bajá para ver los mods disponibles.</p>
-    </header>
+  <header>
+    <h1>TINO MODS</h1>
+    <p class="subtitle">Elegí una plataforma para ver los proyectos</p>
+  </header>
 
-    <main id="mods" class="section">
-      <div class="tabs-bar" role="tablist">
-        <button class="tab-btn active" type="button" role="tab" data-tab="neoforge">NeoForge <span class="tab-count">1</span></button>
-        <button class="tab-btn" type="button" role="tab" data-tab="forge">Forge <span class="tab-count">0</span></button>
-        <button class="tab-btn" type="button" role="tab" data-tab="plugins">Plugins <span class="tab-count">0</span></button>
-      </div>
+  <main class="catalog-shell">
+    <div class="tabs-bar" role="tablist" aria-label="Categorías">
+      <button class="tab-btn active" type="button" role="tab" data-tab="neoforge" aria-selected="true">
+        NeoForge <span class="tab-count">1</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" data-tab="forge" aria-selected="false">
+        Forge <span class="tab-count">0</span>
+      </button>
+      <button class="tab-btn" type="button" role="tab" data-tab="plugins" aria-selected="false">
+        Plugins <span class="tab-count">0</span>
+      </button>
+    </div>
 
-      <section id="panel-neoforge" class="tab-panel active">
-        <button id="openRobleisDrawer" class="mod-card" type="button">
-          <div class="mod-thumb"><img src="./minecraft-pfp-1024.png" alt="Robleis Horror" /></div>
-          <div class="mod-info">
-            <div class="mod-top">
-              <span class="mod-title">Robleis Horror</span>
-              <span class="badge hot">v12</span>
-              <span class="badge">Terror</span>
-              <span class="badge">NeoForge 26.3</span>
-            </div>
-            <p class="mod-desc">Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.</p>
+    <section id="panel-neoforge" class="tab-panel active" role="tabpanel">
+      <button class="mod-row" type="button" id="openRobleisDrawer">
+        <div class="mod-row-img">
+          <img src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
+        </div>
+        <div class="mod-row-info">
+          <div class="mod-row-top">
+            <span class="mod-row-title">Robleis Horror</span>
+            <span class="badge">Terror</span>
+            <span class="badge">NeoForge 26.3</span>
           </div>
-          <span class="mod-cta">Descargar →</span>
-        </button>
-      </section>
+          <p class="mod-row-desc">Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.</p>
+        </div>
+        <div class="mod-row-meta">
+          <span class="open-label">Ver detalles →</span>
+        </div>
+      </button>
+    </section>
 
-      <section id="panel-forge" class="tab-panel">
-        <div class="empty-state"><h3>Próximamente en Forge</h3><p>Sin ports publicados todavía.</p></div>
-      </section>
+    <section id="panel-forge" class="tab-panel" role="tabpanel">
+      <div class="empty-state">
+        <h3>Próximamente en Forge</h3>
+        <p>Todavía no hay mods adaptados a Forge. Cuando haya un port o mod nuevo va a aparecer acá.</p>
+      </div>
+    </section>
 
-      <section id="panel-plugins" class="tab-panel">
-        <div class="empty-state"><h3>Próximamente Plugins</h3><p>Sección lista para Paper / Spigot / Purpur.</p></div>
-      </section>
-    </main>
-  </div>
+    <section id="panel-plugins" class="tab-panel" role="tabpanel">
+      <div class="empty-state">
+        <h3>Próximamente Plugins</h3>
+        <p>Sección lista para plugins de servidores Spigot / Paper / Bukkit.</p>
+      </div>
+    </section>
+  </main>
 
-  <div class="cave-hud" aria-label="Controles de la cueva">
-    <span id="hudMined" class="hud-stat">Minados: 0</span>
-    <span id="hudTnt" class="hud-stat">TNTs: 0</span>
-    <button id="placeTntBtn" class="hud-btn" type="button">Colocar TNT</button>
-    <button id="regrowCaveBtn" class="hud-btn" type="button">Regenerar cueva</button>
-    <a class="hud-btn cta" href="#mods">Ir a mods ↓</a>
-  </div>
+  <section class="guide-footer-section" aria-label="Guía detallada por categoría">
+    <h2>Guía de descarga e instalación</h2>
+    <div class="guide-grid">
+      <article class="guide-card">
+        <h3>NeoForge</h3>
+        <ol class="guide-steps">
+          <li>Descargá el archivo <code>.jar</code> desde el panel del mod.</li>
+          <li>Apretá <strong>Windows + R</strong>, escribí <code>%appdata%</code> y dale Enter.</li>
+          <li>Entrá a <code>.minecraft/mods/</code> (o a la carpeta <code>mods</code> de tu instancia) y pegá el <code>.jar</code>.</li>
+          <li>Iniciá Minecraft con NeoForge y ya debería funcionar.</li>
+        </ol>
+      </article>
+      <article class="guide-card">
+        <h3>Forge</h3>
+        <ol class="guide-steps">
+          <li>Descargá el <code>.jar</code> de Forge cuando esté disponible.</li>
+          <li>Apretá <strong>Windows + R</strong> y abrí <code>%appdata%</code>.</li>
+          <li>Pegá el archivo dentro de la carpeta <code>mods</code> de tu perfil Forge sin descomprimir.</li>
+          <li>Abrí el launcher en Forge y entrá a jugar.</li>
+        </ol>
+      </article>
+      <article class="guide-card">
+        <h3>Plugins</h3>
+        <ol class="guide-steps">
+          <li>Descargá el <code>.jar</code> del plugin desde su pestaña.</li>
+          <li>Entrá a los archivos de tu servidor de Minecraft (Paper, Spigot o Purpur).</li>
+          <li>Pegá el archivo dentro de la carpeta <code>plugins/</code> del server.</li>
+          <li>Reiniciá el servidor para que cargue el plugin.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
 
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
   <aside id="modDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
     <div class="drawer-head">
-      <strong>Detalles del mod</strong>
-      <button id="closeDrawerBtn" class="close-btn" type="button">✕</button>
+      <div class="drawer-head-title">Detalles del mod</div>
+      <button id="closeDrawerBtn" class="close-btn" type="button" aria-label="Cerrar panel">✕</button>
     </div>
+
     <div class="drawer-body">
-      <div style="display:flex;gap:12px;align-items:center;">
-        <img src="./minecraft-pfp-1024.png" alt="Robleis Horror" style="width:62px;height:62px;border-radius:10px;image-rendering:pixelated;" />
-        <div>
+      <div class="drawer-hero">
+        <div class="drawer-icon">
+          <img id="drawerImg" src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
+        </div>
+        <div class="drawer-hero-info">
           <h2 id="drawerTitle">Robleis Horror</h2>
-          <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;">
-            <span class="badge hot">v12 (26.3)</span>
-            <span class="badge">NeoForge 26.3</span>
+          <div class="drawer-badges">
+            <span class="badge" id="drawerCategory">Terror</span>
+            <span class="badge" id="drawerLoader">NeoForge 26.3</span>
           </div>
         </div>
       </div>
-      <p style="color:#cbd5e1;font-size:0.88rem;line-height:1.5;">
-        Mod de terror y persecución inspirado en Robleis para Minecraft NeoForge.
-      </p>
-      <div class="file-box">robleis_stalker-neoforge-26.3-v12.jar</div>
-      <a class="btn-download" href="./robleis_stalker-neoforge-26.3-v12.jar" download="robleis_stalker-neoforge-26.3-v12.jar">
-        Descargar .JAR (v12)
-      </a>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
-        <strong style="font-size:0.82rem;text-transform:uppercase;letter-spacing:0.08em;">Comentarios</strong>
-        <span id="commentsCount" class="badge">0</span>
+
+      <div class="stat-box">
+        <span class="stat-label">Versión del mod</span>
+        <span class="stat-value" id="drawerVersion">v12 (26.3)</span>
       </div>
-      <div id="chatMessages" class="chat-messages"></div>
-      <form id="chatForm" class="chat-form">
-        <input id="chatAuthor" type="text" maxlength="24" placeholder="Tu apodo" required />
-        <input id="chatInput" type="text" maxlength="260" placeholder="Escribí tu comentario..." required />
-        <button class="btn-send" type="submit">Publicar</button>
-      </form>
+
+      <div class="drawer-section">
+        <h3>Descripción del mod</h3>
+        <p id="drawerDesc">
+          Mod de terror y persecución inspirado en Robleis para Minecraft NeoForge. Añade eventos de acecho, apariciones inesperadas, sombras y screamers pensados para partidas de supervivencia nocturnas.
+        </p>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Archivo</h3>
+        <div class="file-box" id="drawerFile">robleis_stalker-neoforge-26.3-v12.jar</div>
+      </div>
+
+      <div class="mine-wrapper">
+        <a
+          id="downloadLink"
+          class="btn-download"
+          href="./robleis_stalker-neoforge-26.3-v12.jar"
+          download="robleis_stalker-neoforge-26.3-v12.jar"
+        >
+          <span class="mine-label" id="mineLabel">Descargar .JAR</span>
+          <canvas id="crackCanvas"></canvas>
+        </a>
+        <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
+      </div>
+
+      <section class="comments-section" aria-label="Comentarios del mod">
+        <div class="comments-head">
+          <h3>Comentarios del mod</h3>
+          <span class="comments-count" id="commentsCount">0 comentarios</span>
+        </div>
+
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <form id="chatForm" class="chat-form">
+          <input id="chatAuthor" type="text" maxlength="24" placeholder="Tu apodo" required />
+          <input id="chatInput" type="text" maxlength="260" placeholder="Escribí tu opinión, bugs o ideas para este mod..." required />
+          <div class="chat-submit-row">
+            <span class="chat-note">Solo podés borrar tus propios comentarios</span>
+            <button class="btn-send" type="submit">Publicar</button>
+          </div>
+        </form>
+      </section>
     </div>
   </aside>
 
-  <div id="securityModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="securityModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="securityTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2>Seguridad</h2>
-        <button id="closeSecurityBtn" class="close-btn" type="button">✕</button>
+        <h2 id="securityTitle">Seguridad y transparencia</h2>
+        <button id="closeSecurityBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
-      <p style="color:#cbd5e1;font-size:0.88rem;line-height:1.5;">
-        Solo se distribuyen mods <code>.jar</code> de Minecraft. Podés escanearlo en VirusTotal antes de usarlo.
+      <p>
+        Esta página está hecha 100% por un desarrollador indie que no busca malas intenciones con estos mods y que además es creador de contenido.
       </p>
+      <ul class="trust-list">
+        <li><strong>Solo un mod de Minecraft (.jar):</strong> no es un ejecutable <code>.exe</code> ni un instalador externo.</li>
+        <li><strong>Cero datos personales:</strong> no pedimos contraseñas, cuentas de Microsoft/Mojang ni tarjetas.</li>
+        <li><strong>Verificación libre:</strong> si desconfiás, subí el <code>.jar</code> a VirusTotal o probalo en una instancia limpia.</li>
+      </ul>
       <div class="socials">
-        <a class="social-link" href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">VirusTotal <span>Verificar .JAR</span></a>
-        <a class="social-link" href="https://www.youtube.com/@Tinoo3D" target="_blank" rel="noopener noreferrer">YouTube <span>@Tinoo3D</span></a>
-        <a class="social-link" href="https://www.tiktok.com/@tinnoextra" target="_blank" rel="noopener noreferrer">TikTok <span>@tinnoextra</span></a>
-        <a class="social-link" href="https://www.instagram.com/tinoo3d/" target="_blank" rel="noopener noreferrer">Instagram <span>@tinoo3d</span></a>
+        <a class="social-link" href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">
+          Escanear en VirusTotal <span>Verificar .JAR</span>
+        </a>
+        <a class="social-link" href="https://www.youtube.com/@Tinoo3D" target="_blank" rel="noopener noreferrer">
+          YouTube <span>@Tinoo3D</span>
+        </a>
+        <a class="social-link" href="https://www.tiktok.com/@tinnoextra" target="_blank" rel="noopener noreferrer">
+          TikTok <span>@tinnoextra</span>
+        </a>
+        <a class="social-link" href="https://www.instagram.com/tinoo3d/" target="_blank" rel="noopener noreferrer">
+          Instagram <span>@tinoo3d</span>
+        </a>
       </div>
     </div>
   </div>
 
   <script>
-    // ====== AUDIO WEBAUDIO (SFX MINECRAFT) ======
-    let soundEnabled = true;
-    let audioCtx = null;
-    const soundBtn = document.getElementById("soundToggleBtn");
-    soundBtn.addEventListener("click", () => {
-      soundEnabled = !soundEnabled;
-      soundBtn.textContent = soundEnabled ? "SFX: ON" : "SFX: OFF";
+    // ====== CIELO DE MINECRAFT ======
+    const skyCanvas = document.getElementById("mcSkyBg");
+    const skyCtx = skyCanvas.getContext("2d");
+    let targetMX = 0, targetMY = 0, mx = 0, my = 0;
+    window.addEventListener("mousemove", (e) => {
+      targetMX = (e.clientX / window.innerWidth - 0.5) * 2;
+      targetMY = (e.clientY / window.innerHeight - 0.5) * 2;
     });
 
-    function playSfx(type) {
-      if (!soundEnabled) return;
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        if (type === "hit") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(160 + Math.random() * 40, now);
-          osc.frequency.exponentialRampToValueAtTime(65, now + 0.06);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.065);
-        } else if (type === "break") {
-          osc.type = "square";
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
-          gain.gain.setValueAtTime(0.11, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.16);
-        } else if (type === "boom") {
-          const bufSize = audioCtx.sampleRate * 0.45;
-          const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-          const data = buf.getChannelData(0);
-          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.14));
-          const noise = audioCtx.createBufferSource();
-          noise.buffer = buf;
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = "lowpass"; filter.frequency.setValueAtTime(420, now);
-          gain.gain.setValueAtTime(0.28, now);
-          gain.gain.exponentialRampToValueAtTime(0.005, now + 0.44);
-          noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-          noise.start(now);
-        }
-      } catch (_) {}
+    let W = 0, H = 0, unit = 32, stars = [], clouds = [];
+    function initSky() {
+      W = skyCanvas.width = window.innerWidth;
+      H = skyCanvas.height = window.innerHeight;
+      unit = Math.max(24, Math.min(42, Math.floor(W / 38)));
+      stars = Array.from({ length: 110 }, () => ({
+        x: Math.random() * W, y: Math.random() * H * 0.85,
+        s: Math.random() > 0.72 ? 4 : 2, a: 0.35 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2
+      }));
+      clouds = Array.from({ length: 8 }, () => ({
+        x: Math.random() * (W + 360) - 180, y: H * (0.14 + Math.random() * 0.55),
+        w: unit * (3 + Math.floor(Math.random() * 5)), h: unit * 0.9,
+        sp: 0.16 + Math.random() * 0.22
+      }));
     }
 
-    // ====== TEXTURAS PIXELADAS PROCEDURALES (ESTILO MINECRAFT) ======
-    // 0: aire, 1: piedra, 2: carbon, 3: hierro, 4: oro, 5: diamante, 6: TNT, 7: deepslate
-    const TILE = 48;
-    const TEX_GRID = 16;
-    const PX = TILE / TEX_GRID;
-
-    function hash2(r, c, salt = 0) {
-      let n = (r * 374761393 + c * 668265263 + salt * 1442695041) | 0;
-      n = (n ^ (n >> 13)) * 1274126177;
-      return ((n ^ (n >> 16)) >>> 0) / 4294967295;
+    let skyTick = 0;
+    function renderSky() {
+      skyTick += 0.02;
+      mx += (targetMX - mx) * 0.08;
+      my += (targetMY - my) * 0.08;
+      const grad = skyCtx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "#050814");
+      grad.addColorStop(0.55, "#101c3a");
+      grad.addColorStop(1, "#1a2f56");
+      skyCtx.fillStyle = grad;
+      skyCtx.fillRect(0, 0, W, H);
+      for (const s of stars) {
+        const alpha = s.a * (0.72 + Math.sin(skyTick + s.phase) * 0.28);
+        skyCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        skyCtx.fillRect(s.x - mx * 10, s.y - my * 8, s.s, s.s);
+      }
+      const moonSize = unit * 2.5, moonX = W * 0.18 - mx * 18, moonY = H * 0.16 - my * 14;
+      skyCtx.fillStyle = "rgba(226, 232, 240, 0.14)";
+      skyCtx.fillRect(moonX - 12, moonY - 12, moonSize + 24, moonSize + 24);
+      skyCtx.fillStyle = "#f8fafc";
+      skyCtx.fillRect(moonX, moonY, moonSize, moonSize);
+      skyCtx.fillStyle = "#cbd5e1";
+      skyCtx.fillRect(moonX + moonSize * 0.14, moonY + moonSize * 0.18, moonSize * 0.26, moonSize * 0.22);
+      skyCtx.fillRect(moonX + moonSize * 0.56, moonY + moonSize * 0.54, moonSize * 0.28, moonSize * 0.24);
+      for (const c of clouds) {
+        c.x += c.sp;
+        if (c.x > W + 240) c.x = -c.w - 140;
+        skyCtx.fillStyle = "rgba(226, 232, 240, 0.2)";
+        skyCtx.fillRect(c.x - mx * 28, c.y - my * 18, c.w, c.h);
+        skyCtx.fillStyle = "rgba(148, 163, 184, 0.14)";
+        skyCtx.fillRect(c.x - mx * 28, c.y - my * 18 + c.h * 0.72, c.w, c.h * 0.28);
+      }
+      requestAnimationFrame(renderSky);
     }
+    window.addEventListener("resize", initSky);
+    initSky();
+    renderSky();
 
-    function makeBlockSprite(type, flash = false) {
-      const cvs = document.createElement("canvas");
-      cvs.width = cvs.height = TILE;
-      const g = cvs.getContext("2d");
-
-      if (type === 6) {
-        // TNT estilo bloque Minecraft: franja roja + banda blanca central con "TNT"
-        for (let y = 0; y < TEX_GRID; y++) {
-          for (let x = 0; x < TEX_GRID; x++) {
-            const n = hash2(y, x, 91);
-            let col = "#b91c1c";
-            if (flash) col = (x + y) % 2 === 0 ? "#ffffff" : "#fca5a5";
-            else if (y < 4 || y > 11) {
-              col = n > 0.65 ? "#dc2626" : n < 0.25 ? "#7f1d1d" : "#b91c1c";
-            } else {
-              col = n > 0.7 ? "#e2e8f0" : n < 0.2 ? "#94a3b8" : "#f8fafc";
-            }
-            if (x === 0 || y === 0) col = flash ? "#ffffff" : "#ef4444";
-            if (x === TEX_GRID - 1 || y === TEX_GRID - 1) col = "#450a0a";
-            g.fillStyle = col;
-            g.fillRect(x * PX, y * PX, PX, PX);
-          }
-        }
-        g.fillStyle = "#111827";
-        g.font = "900 12px monospace";
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.fillText("TNT", TILE / 2, TILE / 2 + 1);
-        return cvs;
-      }
-
-      const basePalette = {
-        1: ["#5a5e66", "#6b6f78", "#464950"], // Stone
-        7: ["#2b2d36", "#373a46", "#1d1f26"], // Deepslate
-        2: ["#5a5e66", "#696d76", "#474a52"], // Coal base
-        3: ["#5a5e66", "#696d76", "#474a52"], // Iron base
-        4: ["#5a5e66", "#696d76", "#474a52"], // Gold base
-        5: ["#343844", "#434857", "#232630"]  // Deepslate diamond base
-      }[type] || ["#5a5e66", "#6b6f78", "#464950"];
-
-      for (let y = 0; y < TEX_GRID; y++) {
-        for (let x = 0; x < TEX_GRID; x++) {
-          const r = hash2(y, x, type * 17);
-          g.fillStyle = r > 0.68 ? basePalette[1] : r < 0.28 ? basePalette[2] : basePalette[0];
-          g.fillRect(x * PX, y * PX, PX, PX);
-        }
-      }
-
-      const oreMap = {
-        2: { cols: ["#111318", "#1f232b", "#374151"], coords: [[3,3],[4,3],[3,4],[10,5],[11,5],[10,6],[6,11],[7,11],[6,12],[12,11]] },
-        3: { cols: ["#c29b7a", "#d8b496", "#8c694e"], coords: [[3,4],[4,4],[4,5],[10,3],[11,3],[11,4],[5,10],[6,10],[5,11],[11,11]] },
-        4: { cols: ["#eab308", "#fde047", "#ca8a04"], coords: [[4,3],[5,3],[4,4],[9,6],[10,6],[9,7],[3,11],[4,11],[11,10]] },
-        5: { cols: ["#22d3ee", "#a5f3fc", "#0284c7"], coords: [[3,4],[4,4],[3,5],[10,4],[11,4],[10,5],[6,10],[7,10],[6,11],[11,11]] }
-      };
-
-      const ore = oreMap[type];
-      if (ore) {
-        ore.coords.forEach(([ox, oy], idx) => {
-          g.fillStyle = ore.cols[idx % ore.cols.length];
-          g.fillRect(ox * PX, oy * PX, PX, PX);
-        });
-      }
-
-      // Bisel sutil estilo bloque MC
-      g.fillStyle = "rgba(255,255,255,0.12)";
-      g.fillRect(0, 0, TILE, 2);
-      g.fillStyle = "rgba(0,0,0,0.35)";
-      g.fillRect(0, TILE - 2, TILE, 2);
-      return cvs;
-    }
-
-    const SPRITES = {
-      1: makeBlockSprite(1),
-      2: makeBlockSprite(2),
-      3: makeBlockSprite(3),
-      4: makeBlockSprite(4),
-      5: makeBlockSprite(5),
-      6: makeBlockSprite(6, false),
-      60: makeBlockSprite(6, true),
-      7: makeBlockSprite(7)
+    // ====== PESTAÑAS ======
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = {
+      neoforge: document.getElementById("panel-neoforge"),
+      forge: document.getElementById("panel-forge"),
+      plugins: document.getElementById("panel-plugins")
     };
 
-    // ====== CUEVA MINABLE ======
-    const caveCanvas = document.getElementById("caveCanvas");
-    const cctx = caveCanvas.getContext("2d");
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        Object.entries(panels).forEach(([key, el]) => el.classList.toggle("active", key === target));
+      });
+    });
+
+    // ====== DRAWER DERECHO ======
+    const openRobleisDrawer = document.getElementById("openRobleisDrawer");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const modDrawer = document.getElementById("modDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    let activeModId = "robleis-horror";
+    function openDrawer(modId = "robleis-horror") {
+      activeModId = modId;
+      renderMessages();
+      modDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    }
+    function closeDrawer() {
+      modDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+      pickaxeCursor.classList.remove("visible", "mining");
+    }
+    openRobleisDrawer.addEventListener("click", () => openDrawer("robleis-horror"));
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    // ====== TOAST ======
+    const toastEl = document.getElementById("downloadToast");
+    let toastTimer = null;
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+    }
+
+    // ====== PICO ANIMADO Y MINADO ======
+    const downloadLink = document.getElementById("downloadLink");
+    const pickaxeCursor = document.getElementById("pickaxeCursor");
+    const mineLabel = document.getElementById("mineLabel");
+    const mineHint = document.getElementById("mineHint");
+    const crackCanvas = document.getElementById("crackCanvas");
+    const cctx = crackCanvas.getContext("2d");
+
+    downloadLink.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") pickaxeCursor.classList.add("visible");
+    });
+    downloadLink.addEventListener("pointerleave", () => pickaxeCursor.classList.remove("visible", "mining"));
+    downloadLink.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      pickaxeCursor.style.left = `${e.clientX - 8}px`;
+      pickaxeCursor.style.top = `${e.clientY - 30}px`;
+    });
+
     const pCanvas = document.getElementById("particleCanvas");
     const pctx = pCanvas.getContext("2d");
-    const pick = document.getElementById("pickaxeCursor");
-    const toast = document.getElementById("toast");
+    let particles = [];
+    function resizeParticleCanvas() { pCanvas.width = window.innerWidth; pCanvas.height = window.innerHeight; }
+    window.addEventListener("resize", resizeParticleCanvas);
+    resizeParticleCanvas();
 
-    let cols = 0, rows = 0, grid = [], crackGrid = [], fuseGrid = [];
-    let particles = [], flashes = [], shakeTime = 0;
-    let minedCount = 0, tntCount = 0;
-    let activeCell = null, mineProgress = 0, holdDown = false, placeTntMode = false;
-
-    const BLOCK_HP = { 1: 3, 7: 4, 2: 4, 3: 5, 4: 6, 5: 8, 6: 1 };
-
-    function showToast(msg) {
-      toast.textContent = msg; toast.classList.add("show");
-      clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove("show"), 2600);
-    }
-
-    function genCave() {
-      caveCanvas.width = pCanvas.width = window.innerWidth;
-      caveCanvas.height = pCanvas.height = window.innerHeight;
-      cols = Math.ceil(caveCanvas.width / TILE);
-      rows = Math.ceil(caveCanvas.height / TILE);
-      grid = Array.from({ length: rows }, () => Array(cols).fill(1));
-      crackGrid = Array.from({ length: rows }, () => Array(cols).fill(0));
-      fuseGrid = Array.from({ length: rows }, () => Array(cols).fill(0));
-
-      const cx = Math.floor(cols / 2), cy = Math.floor(rows * 0.42);
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const dist = Math.hypot((c - cx) * 0.85, (r - cy) * 1.15);
-          if (dist < Math.min(cols, rows) * 0.22 && Math.random() < 0.78) {
-            grid[r][c] = 0;
-            continue;
-          }
-          const roll = Math.random();
-          if (roll < 0.035) grid[r][c] = 6;
-          else if (roll < 0.075) grid[r][c] = 5;
-          else if (roll < 0.14) grid[r][c] = 4;
-          else if (roll < 0.25) grid[r][c] = 3;
-          else if (roll < 0.39) grid[r][c] = 2;
-          else if (r > rows * 0.62 && Math.random() < 0.55) grid[r][c] = 7;
-          else grid[r][c] = 1;
-        }
-      }
-    }
-
-    function spawnBurst(x, y, colors, n = 14) {
-      for (let i = 0; i < n; i++) {
+    function spawnParticles(rect, count, colors) {
+      for (let i = 0; i < count; i++) {
         particles.push({
-          x, y,
-          vx: (Math.random() - 0.5) * 9.5,
-          vy: -Math.random() * 7.5 - 1.5,
-          s: 4 + Math.floor(Math.random() * 5),
-          color: colors[Math.floor(Math.random() * colors.length)],
-          life: 1
+          x: rect.left + Math.random() * rect.width,
+          y: rect.top + Math.random() * rect.height,
+          vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 6 - 1.5,
+          size: 4 + Math.floor(Math.random() * 5),
+          color: colors[Math.floor(Math.random() * colors.length)], life: 1
         });
       }
     }
 
-    function explodeAt(centerR, centerC) {
-      tntCount++;
-      shakeTime = 16;
-      playSfx("boom");
-      document.getElementById("hudTnt").textContent = `TNTs: ${tntCount}`;
-      flashes.push({ x: centerC * TILE + TILE / 2, y: centerR * TILE + TILE / 2, rad: 14, alpha: 0.95 });
-      showToast("¡BOOM! TNT detonada");
-
-      for (let r = centerR - 2; r <= centerR + 2; r++) {
-        for (let c = centerC - 2; c <= centerC + 2; c++) {
-          if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
-          const d = Math.hypot(r - centerR, c - centerC);
-          if (d <= 2.35 && grid[r][c] !== 0) {
-            const chainTnt = grid[r][c] === 6 && !(r === centerR && c === centerC);
-            grid[r][c] = 0; crackGrid[r][c] = 0; fuseGrid[r][c] = 0;
-            minedCount++;
-            spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, ["#ff6a1a", "#fde047", "#cbd5e1"], 11);
-            if (chainTnt) setTimeout(() => explodeAt(r, c), 180);
-          }
-        }
-      }
-      document.getElementById("hudMined").textContent = `Minados: ${minedCount}`;
-    }
-
-    function breakBlock(r, c) {
-      const t = grid[r][c];
-      if (!t) return;
-      if (t === 6) { explodeAt(r, c); return; }
-      grid[r][c] = 0; crackGrid[r][c] = 0;
-      minedCount++;
-      playSfx("break");
-      document.getElementById("hudMined").textContent = `Minados: ${minedCount}`;
-      const palette = t === 5 ? ["#22d3ee", "#a5f3fc"] : t === 4 ? ["#fde047", "#eab308"] : t === 3 ? ["#d8b496", "#8c694e"] : ["#6b6f78", "#373a46"];
-      spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, palette, 18);
-    }
-
-    function drawCrackStage(x, y, stage) {
-      cctx.save();
-      cctx.strokeStyle = `rgba(15, 23, 42, ${0.55 + stage * 0.05})`;
-      cctx.lineWidth = 2.4;
-      const lines = [
-        [[0, 7], [14, 18], [26, 15]],
-        [[48, 9], [31, 24], [22, 34]],
-        [[10, 48], [21, 31], [35, 38]],
-        [[18, 0], [25, 14], [12, 26]],
-        [[48, 36], [30, 32], [20, 46]],
-        [[2, 28], [18, 22], [32, 10]],
-        [[36, 0], [28, 22], [44, 46]],
-        [[6, 6], [42, 42]]
-      ];
-      for (let i = 0; i < Math.min(lines.length, stage); i++) {
-        cctx.beginPath();
-        const pts = lines[i];
-        cctx.moveTo(x + pts[0][0], y + pts[0][1]);
-        for (let k = 1; k < pts.length; k++) cctx.lineTo(x + pts[k][0], y + pts[k][1]);
-        cctx.stroke();
-      }
-      cctx.restore();
-    }
-
-    function loop() {
-      cctx.save();
-      cctx.clearRect(0, 0, caveCanvas.width, caveCanvas.height);
-      if (shakeTime > 0) {
-        shakeTime--;
-        const mag = shakeTime * 0.55;
-        cctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
-      }
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = c * TILE, y = r * TILE;
-          const t = grid[r][c];
-          if (t === 0) {
-            cctx.fillStyle = "#06080e";
-            cctx.fillRect(x, y, TILE, TILE);
-            continue;
-          }
-          if (fuseGrid[r][c] > 0) {
-            fuseGrid[r][c]--;
-            if (fuseGrid[r][c] === 1) explodeAt(r, c);
-          }
-          const blink = t === 6 && fuseGrid[r][c] > 0 && Math.floor(fuseGrid[r][c] / 6) % 2 === 0;
-          const sprite = blink ? SPRITES[60] : SPRITES[t];
-          if (sprite) cctx.drawImage(sprite, x, y, TILE, TILE);
-
-          if (crackGrid[r][c] > 0) drawCrackStage(x, y, crackGrid[r][c]);
-        }
-      }
-
-      for (let i = flashes.length - 1; i >= 0; i--) {
-        const f = flashes[i];
-        const grad = cctx.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.rad);
-        grad.addColorStop(0, `rgba(255, 247, 237, ${f.alpha})`);
-        grad.addColorStop(0.5, `rgba(255, 106, 26, ${f.alpha * 0.7})`);
-        grad.addColorStop(1, "rgba(255, 106, 26, 0)");
-        cctx.fillStyle = grad;
-        cctx.beginPath(); cctx.arc(f.x, f.y, f.rad, 0, Math.PI * 2); cctx.fill();
-        f.rad += 14; f.alpha -= 0.065;
-        if (f.alpha <= 0) flashes.splice(i, 1);
-      }
-      cctx.restore();
-
+    function updateParticles() {
       pctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.life -= 0.024;
+        p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.life -= 0.025;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
         pctx.globalAlpha = Math.max(0, p.life);
         pctx.fillStyle = p.color;
-        pctx.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
+        pctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
       }
       pctx.globalAlpha = 1;
+      requestAnimationFrame(updateParticles);
+    }
+    updateParticles();
 
-      if (holdDown && activeCell) {
-        const { r, c } = activeCell;
-        if (grid[r] && grid[r][c] > 0) {
-          mineProgress += 0.14;
-          const hp = BLOCK_HP[grid[r][c]] || 3;
-          crackGrid[r][c] = Math.min(8, Math.floor((mineProgress / hp) * 8) + 1);
-          if (Math.random() < 0.25) playSfx("hit");
-          if (Math.random() < 0.45) spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, ["#6b6f78", "#38bdf8"], 2);
-          if (mineProgress >= hp) { mineProgress = 0; breakBlock(r, c); }
-        }
+    const CRACK_CELLS = [
+      [2, 1], [5, 2], [7, 1], [3, 2], [6, 1], [1, 2], [4, 1], [8, 2], [0, 1], [9, 1],
+      [2, 0], [5, 0], [7, 2], [3, 0], [6, 2], [1, 1], [4, 2], [8, 0], [0, 2], [9, 0]
+    ];
+
+    function drawCracks(stage) {
+      const w = (crackCanvas.width = downloadLink.clientWidth || 260);
+      const h = (crackCanvas.height = downloadLink.clientHeight || 48);
+      cctx.clearRect(0, 0, w, h);
+      if (stage <= 0) return;
+      const cw = w / 10, ch = h / 3;
+      const count = Math.min(CRACK_CELLS.length, Math.floor((stage / 10) * CRACK_CELLS.length) + 1);
+      cctx.fillStyle = `rgba(255, 255, 255, ${0.14 + stage * 0.045})`;
+      for (let i = 0; i < count; i++) {
+        const [cx, cy] = CRACK_CELLS[i];
+        const x = cx * cw, y = cy * ch;
+        cctx.fillRect(x + cw * 0.15, y + ch * 0.1, 3, ch * 0.8);
+        cctx.fillRect(x + cw * 0.1, y + ch * 0.45, cw * 0.75, 2);
       }
-
-      requestAnimationFrame(loop);
     }
 
-    function cellFromEvent(e) {
-      const c = Math.floor(e.clientX / TILE);
-      const r = Math.floor(e.clientY / TILE);
-      if (r < 0 || r >= rows || c < 0 || c >= cols) return null;
-      return { r, c };
+    let miningTimer = null, stage = 0, isBroken = false;
+    function triggerRealDownload() {
+      showToast("Descargando robleis_stalker-neoforge-26.3-v12.jar");
+      const a = document.createElement("a");
+      a.href = downloadLink.getAttribute("href");
+      a.download = downloadLink.getAttribute("download") || "robleis_stalker-neoforge-26.3-v12.jar";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
-    caveCanvas.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pick.classList.add("visible"); });
-    caveCanvas.addEventListener("pointerleave", () => { pick.classList.remove("visible", "mining"); holdDown = false; });
-    caveCanvas.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "mouse") { pick.style.left = `${e.clientX - 8}px`; pick.style.top = `${e.clientY - 32}px`; }
-      const cell = cellFromEvent(e);
-      if (!activeCell || !cell || cell.r !== activeCell.r || cell.c !== activeCell.c) { mineProgress = 0; activeCell = cell; }
-    });
-
-    const placeTntBtn = document.getElementById("placeTntBtn");
-    caveCanvas.addEventListener("pointerdown", (e) => {
-      const cell = cellFromEvent(e);
-      if (!cell) return;
-      if (placeTntMode) {
-        grid[cell.r][cell.c] = 6;
-        fuseGrid[cell.r][cell.c] = 55;
-        placeTntMode = false;
-        placeTntBtn.classList.remove("active-tool");
-        showToast("TNT colocada — ¡alejate!");
-        return;
+    function stopMining(reset = true) {
+      clearInterval(miningTimer);
+      miningTimer = null;
+      downloadLink.classList.remove("mining");
+      pickaxeCursor.classList.remove("mining");
+      if (reset && !isBroken) {
+        stage = 0;
+        drawCracks(0);
+        mineHint.textContent = "Mantené apretado para minar y descargar";
       }
-      if (grid[cell.r][cell.c] === 6 && fuseGrid[cell.r][cell.c] === 0) {
-        fuseGrid[cell.r][cell.c] = 55;
-        showToast("¡Mecha encendida!");
-        return;
-      }
-      holdDown = true; activeCell = cell; pick.classList.add("mining");
-    });
-
-    window.addEventListener("pointerup", () => { holdDown = false; mineProgress = 0; pick.classList.remove("mining"); });
-    window.addEventListener("resize", genCave);
-
-    placeTntBtn.addEventListener("click", () => {
-      placeTntMode = !placeTntMode;
-      placeTntBtn.classList.toggle("active-tool", placeTntMode);
-      if (placeTntMode) showToast("Tocá un bloque para poner TNT");
-    });
-    document.getElementById("regrowCaveBtn").addEventListener("click", () => { genCave(); showToast("Cueva regenerada"); });
-
-    genCave();
-    loop();
-
-    // ====== TABS, DRAWER, MODAL Y COMENTARIOS ======
-    const tabBtns = document.querySelectorAll(".tab-btn");
-    const panels = { neoforge: document.getElementById("panel-neoforge"), forge: document.getElementById("panel-forge"), plugins: document.getElementById("panel-plugins") };
-    tabBtns.forEach((b) => b.addEventListener("click", () => {
-      tabBtns.forEach((x) => x.classList.toggle("active", x === b));
-      Object.entries(panels).forEach(([k, p]) => p.classList.toggle("active", k === b.dataset.tab));
-    }));
-
-    const drawer = document.getElementById("modDrawer");
-    const backdrop = document.getElementById("drawerBackdrop");
-    const openDrawer = () => { drawer.classList.add("open"); backdrop.classList.add("open"); renderMessages(); };
-    const closeDrawer = () => { drawer.classList.remove("open"); backdrop.classList.remove("open"); };
-    document.getElementById("openRobleisDrawer").addEventListener("click", openDrawer);
-    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
-    backdrop.addEventListener("click", closeDrawer);
-
-    const secModal = document.getElementById("securityModal");
-    document.getElementById("openSecurityBtn").addEventListener("click", () => secModal.classList.add("open"));
-    document.getElementById("closeSecurityBtn").addEventListener("click", () => secModal.classList.remove("open"));
-    secModal.addEventListener("click", (e) => { if (e.target === secModal) secModal.classList.remove("open"); });
-    document.getElementById("copyLinkBtn").addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(location.href); showToast("Link copiado"); } catch { showToast("Copiá el link desde la barra"); }
-    });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDrawer(); secModal.classList.remove("open"); } });
-
-    const OWNER_KEY = "tino3d_owner_v1";
-    const ownerId = localStorage.getItem(OWNER_KEY) || (() => { const id = String(Date.now()); localStorage.setItem(OWNER_KEY, id); return id; })();
-    const CHAT_KEY = "tino3d_comments_robleis_v12";
-    const chatBox = document.getElementById("chatMessages");
-    const countEl = document.getElementById("commentsCount");
-
-    function getMsgs() { try { return JSON.parse(localStorage.getItem(CHAT_KEY) || "[]"); } catch { return []; } }
-    function saveMsgs(m) { localStorage.setItem(CHAT_KEY, JSON.stringify(m.slice(-80))); }
-    function renderMessages() {
-      const msgs = getMsgs();
-      countEl.textContent = String(msgs.length);
-      chatBox.innerHTML = "";
-      if (!msgs.length) { chatBox.innerHTML = '<div style="margin:auto;color:#94a3b8;font-size:0.84rem;">Sin comentarios todavía.</div>'; return; }
-      for (const m of msgs) {
-        const item = document.createElement("article"); item.className = "msg-item";
-        const meta = document.createElement("div"); meta.className = "msg-meta";
-        meta.innerHTML = `<strong style="color:#fff;">${m.author}</strong><span>${m.time}</span>`;
-        if (m.ownerId === ownerId) {
-          const del = document.createElement("button"); del.type = "button"; del.className = "msg-delete"; del.textContent = "Borrar";
-          del.addEventListener("click", () => { saveMsgs(getMsgs().filter((x) => x.id !== m.id || x.ownerId !== ownerId)); renderMessages(); });
-          meta.appendChild(del);
-        }
-        const txt = document.createElement("p"); txt.style.fontSize = "0.86rem"; txt.textContent = m.text;
-        item.append(meta, txt); chatBox.appendChild(item);
-      }
-      chatBox.scrollTop = chatBox.scrollHeight;
     }
-    document.getElementById("chatForm").addEventListener("submit", (e) => {
+
+    downloadLink.addEventListener("click", (e) => e.preventDefault());
+    downloadLink.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (isBroken) return;
       e.preventDefault();
-      const author = document.getElementById("chatAuthor").value.trim();
-      const text = document.getElementById("chatInput").value.trim();
+      downloadLink.classList.add("mining");
+      pickaxeCursor.classList.add("mining");
+      mineHint.textContent = "Minando...";
+      const darkColors = ["#0b0b0f", "#1e293b", "#334155", "#64748b", "#e2e8f0"];
+      stage = 1;
+      drawCracks(stage);
+      spawnParticles(downloadLink.getBoundingClientRect(), 4, darkColors);
+
+      miningTimer = setInterval(() => {
+        stage += 1;
+        drawCracks(stage);
+        spawnParticles(downloadLink.getBoundingClientRect(), 5, darkColors);
+        if (stage >= 10) {
+          clearInterval(miningTimer);
+          miningTimer = null;
+          isBroken = true;
+          downloadLink.classList.remove("mining");
+          pickaxeCursor.classList.remove("mining");
+          downloadLink.classList.add("broken");
+          drawCracks(0);
+          spawnParticles(downloadLink.getBoundingClientRect(), 28, darkColors);
+          mineLabel.textContent = "¡Descargando!";
+          mineHint.textContent = "Bloque roto — iniciando descarga";
+          triggerRealDownload();
+          setTimeout(() => {
+            isBroken = false;
+            downloadLink.classList.remove("broken");
+            mineLabel.textContent = "Descargar .JAR";
+            mineHint.textContent = "Mantené apretado para minar y descargar";
+          }, 2200);
+        }
+      }, 95);
+    });
+    window.addEventListener("pointerup", () => stopMining(true));
+    window.addEventListener("pointercancel", () => stopMining(true));
+
+    // ====== MODAL SEGURIDAD & COPIAR LINK ======
+    const openSecurityBtn = document.getElementById("openSecurityBtn");
+    const closeSecurityBtn = document.getElementById("closeSecurityBtn");
+    const securityModal = document.getElementById("securityModal");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+
+    openSecurityBtn.addEventListener("click", () => securityModal.classList.add("open"));
+    closeSecurityBtn.addEventListener("click", () => securityModal.classList.remove("open"));
+    securityModal.addEventListener("click", (e) => { if (e.target === securityModal) securityModal.classList.remove("open"); });
+
+    copyLinkBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast("Link copiado al portapapeles");
+      } catch {
+        showToast("Copiá el link desde la barra del navegador");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeDrawer();
+        securityModal.classList.remove("open");
+      }
+    });
+
+    // ====== COMENTARIOS POR MOD ======
+    const OWNER_KEY = "tino3d_minichat_owner_id_v1";
+    function getOwnerId() {
+      let id = localStorage.getItem(OWNER_KEY);
+      if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
+        localStorage.setItem(OWNER_KEY, id);
+      }
+      return id;
+    }
+    const currentOwnerId = getOwnerId();
+    const chatForm = document.getElementById("chatForm");
+    const chatAuthor = document.getElementById("chatAuthor");
+    const chatInput = document.getElementById("chatInput");
+    const chatMessages = document.getElementById("chatMessages");
+    const commentsCount = document.getElementById("commentsCount");
+
+    function getChatKey() { return `tino3d_mod_comments_${activeModId}_v1`; }
+    function getMessages() { try { return JSON.parse(localStorage.getItem(getChatKey()) || "[]"); } catch { return []; } }
+    function saveMessages(messages) { localStorage.setItem(getChatKey(), JSON.stringify(messages.slice(-80))); }
+    function deleteMessage(id) { saveMessages(getMessages().filter((msg) => msg.id !== id || msg.ownerId !== currentOwnerId)); renderMessages(); }
+
+    function renderMessages() {
+      const messages = getMessages();
+      commentsCount.textContent = `${messages.length} ${messages.length === 1 ? "comentario" : "comentarios"}`;
+      chatMessages.innerHTML = "";
+      if (!messages.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-msg";
+        empty.textContent = "Todavía no hay comentarios en este mod. ¡Sé el primero!";
+        chatMessages.appendChild(empty);
+        return;
+      }
+      for (const msg of messages) {
+        const item = document.createElement("article");
+        item.className = "msg-item";
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const author = document.createElement("span");
+        author.className = "msg-author";
+        author.textContent = msg.author;
+        const right = document.createElement("div");
+        right.className = "msg-meta-right";
+        const time = document.createElement("span");
+        time.textContent = msg.time;
+        right.appendChild(time);
+        if (msg.ownerId === currentOwnerId) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "msg-delete";
+          delBtn.textContent = "Borrar";
+          delBtn.addEventListener("click", () => deleteMessage(msg.id));
+          right.appendChild(delBtn);
+        }
+        meta.append(author, right);
+        const body = document.createElement("p");
+        body.className = "msg-text";
+        body.textContent = msg.text;
+        item.append(meta, body);
+        chatMessages.appendChild(item);
+      }
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const author = chatAuthor.value.trim();
+      const text = chatInput.value.trim();
       if (!author || !text) return;
-      const msgs = getMsgs();
-      msgs.push({ id: String(Date.now()) + Math.random().toString(36).slice(2, 5), ownerId, author, text, time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) });
-      saveMsgs(msgs);
-      document.getElementById("chatInput").value = "";
+      const messages = getMessages();
+      messages.push({
+        id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2)),
+        ownerId: currentOwnerId,
+        author,
+        text,
+        time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+      });
+      saveMessages(messages);
+      chatInput.value = "";
       renderMessages();
     });
+
     renderMessages();
   </script>
 </body>
