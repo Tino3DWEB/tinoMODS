@@ -64,11 +64,63 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       background: rgba(7, 9, 16, 0.72);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .profile-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--btn-bg);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 7px;
+      padding: 4px 10px 4px 5px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .profile-chip:hover {
+      background: var(--btn-hover);
+      border-color: var(--border-strong);
+    }
+
+    .profile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      object-fit: cover;
+      image-rendering: pixelated;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #111622;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar-lg {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+    }
+
+    .profile-chip-nick {
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand {
@@ -77,6 +129,7 @@
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #ffffff;
+      white-space: nowrap;
     }
 
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -359,6 +412,8 @@
     .drawer-hero-info h2 { font-size: 1.32rem; font-weight: 900; color: #ffffff; line-height: 1.15; }
     .drawer-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
     .stat-box {
       background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -369,7 +424,7 @@
       gap: 3px;
     }
     .stat-label { font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; }
-    .stat-value { font-size: 0.9rem; font-weight: 800; color: #ffffff; font-family: monospace; }
+    .stat-value { font-size: 0.96rem; font-weight: 800; color: #ffffff; font-family: monospace; }
 
     .drawer-section { display: flex; flex-direction: column; gap: 8px; }
     .drawer-section h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 800; }
@@ -440,7 +495,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 360px;
+      max-height: 300px;
       overflow-y: auto;
     }
 
@@ -547,6 +602,22 @@
     }
     .btn-donate-cta:hover { background: #e2e8f0; }
 
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .profile-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .terms-form { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
     .terms-form label { font-size: 0.78rem; font-weight: 700; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.06em; }
     .terms-form input[type="text"] {
@@ -577,12 +648,14 @@
     .btn-accept:hover { background: #e2e8f0; }
 
     @media (max-width: 640px) {
-      .topbar { padding: 0 12px; }
+      .topbar { padding: 0 10px; }
       .brand { display: none; }
+      .profile-chip-nick { max-width: 90px; }
       .mod-row-meta { display: none; }
       .tabs-bar { gap: 6px; padding: 6px; }
       .tab-btn { font-size: 0.78rem; padding: 10px 8px; }
       .drawer { top: 0; right: 0; bottom: 0; width: 100vw; border-radius: 0; border-left: none; }
+      .stat-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -624,7 +697,13 @@
   </div>
 
   <nav class="topbar" aria-label="Navegación principal">
-    <div class="brand">TINO MODS</div>
+    <div class="topbar-left">
+      <button id="openProfileBtn" class="profile-chip" type="button" title="Abrir tu perfil">
+        <img id="topbarAvatar" class="profile-avatar" alt="Avatar de perfil" />
+        <span id="topbarNick" class="profile-chip-nick">Jugador</span>
+      </button>
+      <div class="brand">TINO MODS</div>
+    </div>
     <div class="nav-actions">
       <button id="openCommunityBtn" class="nav-btn" type="button">Descargas</button>
       <button id="openDonationsBtn" class="nav-btn" type="button">Donaciones</button>
@@ -743,6 +822,47 @@
     </div>
   </aside>
 
+  <!-- MODAL PERFIL -->
+  <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="profileTitle">Tu Perfil</h2>
+        <button id="closeProfileBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="profile-hero">
+        <img id="profileAvatarLg" class="profile-avatar profile-avatar-lg" alt="Cara de skin de Minecraft" />
+        <div style="display:flex; flex-direction:column; gap:6px; min-width:0;">
+          <span class="stat-label">Jugador de TINO MODS</span>
+          <strong id="profileNickDisplay" style="font-size:1.18rem; color:#fff;">Jugador</strong>
+          <span style="font-size:0.78rem; color:#94a3b8;">Subí una textura de skin (.PNG 64x64 o 64x32) para cambiar la cara.</span>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-box">
+          <span class="stat-label">Nick</span>
+          <span class="stat-value" id="profileNickStat">Jugador</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Mods descargados en la web</span>
+          <span class="stat-value" id="profileDownloadCount">0</span>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <input id="skinUploadInput" type="file" accept="image/png,image/*" hidden />
+        <button id="uploadSkinBtn" class="nav-btn" type="button">Subir textura de skin (.PNG)</button>
+        <button id="resetSkinBtn" class="nav-btn" type="button">Restaurar Steve</button>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Historial de descargas</h3>
+        <div id="profileHistoryList" class="community-list"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL GUÍA DE INSTALACIÓN -->
   <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
     <div class="modal">
@@ -805,7 +925,7 @@
         <button id="closeDonationsBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <p>
-        Todos los mods base son gratis. Si te sirvieron y querés bancar el desarrollo de nuevos mods de terror, futuros plugins de moderación y la comunidad de TINO MODS, podés invitarme un cafecito.
+        Si te copan los mods y querés dar una mano para que salgan más proyectos en <strong>TINO MODS</strong> —y los futuros plugins de moderación—, podés invitarme un cafecito. No es obligatorio, pero suma un montón.
       </p>
       <ul class="trust-list">
         <li><strong>Aporte opcional:</strong> no bloquea ninguna descarga gratuita del sitio.</li>
@@ -861,7 +981,7 @@
         <h2 id="warningTitle"><span class="warning-label">WARNING / ADVERTENCIA</span></h2>
       </div>
       <p>
-        Los mods disponibles en este sitio son proyectos independientes hechos por un creador de contenido de 16 años, sin fines maliciosos ni intención de causar problemas. No deberían traer ningún virus o malware, pero si no confiás, andá al apartado de <strong>Seguridad</strong> y escaneá cualquier mod antes de usarlo. El nick que ingreses quedará guardado de forma permanente en este navegador.
+        Los mods disponibles en este sitio son proyectos independientes hechos por un creador de contenido de 16 años, sin fines maliciosos ni intención de causar problemas. No deberían traer ningún virus o malware, pero si no confiás, andá al apartado de <strong>Seguridad</strong> y escaneá cualquier mod antes de usarlo. El nick que ingreses quedará guardado de forma permanente en este navegador y arrancará con la cara de Steve.
       </p>
       <form id="termsForm" class="terms-form">
         <label for="nickInput">Tu nombre o nick (no se puede cambiar después)</label>
@@ -883,6 +1003,70 @@
 
     function isSupabaseConfigured() {
       return Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
+    }
+
+    // ====== CARA DE STEVE POR DEFECTO & EXTRACTOR DE SKIN ======
+    const SKIN_AVATAR_KEY = "tino_mods_skin_face_v1";
+
+    function buildDefaultSteveFaceDataUrl() {
+      const c = document.createElement("canvas");
+      c.width = 8;
+      c.height = 8;
+      const ctx = c.getContext("2d");
+      const grid = [
+        "BBBBBBBB",
+        "BBBBBBBB",
+        "SSSSSSSS",
+        "SWWBBWWS",
+        "SSSSSSSS",
+        "SSNNNNSS",
+        "SSMMMMSS",
+        "SSMMMMSS"
+      ];
+      const palette = {
+        B: "#3b2314",
+        S: "#c59473",
+        W: "#ffffff",
+        N: "#8c5c43",
+        M: "#6b3e2b"
+      };
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          ctx.fillStyle = palette[grid[y][x]] || "#c59473";
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+      return c.toDataURL("image/png");
+    }
+
+    const DEFAULT_STEVE_FACE = buildDefaultSteveFaceDataUrl();
+
+    function getSkinFace() {
+      return localStorage.getItem(SKIN_AVATAR_KEY) || DEFAULT_STEVE_FACE;
+    }
+
+    function applySkinFaceToUI() {
+      const face = getSkinFace();
+      document.getElementById("topbarAvatar").src = face;
+      document.getElementById("profileAvatarLg").src = face;
+    }
+
+    function extractFaceFromSkinImage(img) {
+      const scale = img.width >= 128 ? 2 : 1;
+      const faceSize = 8 * scale;
+      const out = document.createElement("canvas");
+      out.width = faceSize;
+      out.height = faceSize;
+      const ctx = out.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+
+      // Cara base en (8, 8)
+      ctx.drawImage(img, 8, 8, 8, 8, 0, 0, faceSize, faceSize);
+      // Capa exterior / overlay de cabeza en (40, 8) si existe
+      if (img.width >= 64 && img.height >= 32) {
+        ctx.drawImage(img, 40, 8, 8, 8, 0, 0, faceSize, faceSize);
+      }
+      return out.toDataURL("image/png");
     }
 
     // ====== CIELO DE MINECRAFT ======
@@ -985,11 +1169,18 @@
     function getNick() { return (localStorage.getItem(NICK_KEY) || "").trim(); }
     function hasAcceptedTerms() { return localStorage.getItem(TERMS_KEY) === "1" && Boolean(getNick()); }
 
+    function syncTopbarNick() {
+      const nick = getNick() || "Jugador";
+      document.getElementById("topbarNick").textContent = nick;
+    }
+
     function openWarningModal() {
       if (hasAcceptedTerms()) return;
       warningModal.classList.add("open");
     }
 
+    applySkinFaceToUI();
+    syncTopbarNick();
     if (!hasAcceptedTerms()) openWarningModal();
 
     termsForm.addEventListener("submit", (e) => {
@@ -999,8 +1190,13 @@
       if (!nick || !termsCheckbox.checked) return;
       localStorage.setItem(NICK_KEY, nick);
       localStorage.setItem(TERMS_KEY, "1");
+      if (!localStorage.getItem(SKIN_AVATAR_KEY)) {
+        localStorage.setItem(SKIN_AVATAR_KEY, DEFAULT_STEVE_FACE);
+      }
+      applySkinFaceToUI();
+      syncTopbarNick();
       warningModal.classList.remove("open");
-      showToast(`Nick bloqueado como ${nick}`);
+      showToast(`Perfil creado para ${nick} (skin de Steve)`);
     });
 
     function getLocalCommunityLog() {
@@ -1106,7 +1302,75 @@
         }
       }
       await renderCommunity();
+      if (profileModal.classList.contains("open")) renderProfile();
     }
+
+    // ====== MODAL PERFIL ======
+    const profileModal = document.getElementById("profileModal");
+    const skinUploadInput = document.getElementById("skinUploadInput");
+
+    function renderProfile() {
+      const nick = getNick() || "Jugador";
+      const log = getLocalCommunityLog();
+      document.getElementById("profileNickDisplay").textContent = nick;
+      document.getElementById("profileNickStat").textContent = nick;
+      document.getElementById("profileDownloadCount").textContent = String(log.length);
+      applySkinFaceToUI();
+
+      const hist = document.getElementById("profileHistoryList");
+      hist.innerHTML = "";
+      if (!log.length) {
+        hist.innerHTML = '<div class="empty-state"><p>Todavía no descargaste ningún mod en este navegador.</p></div>';
+        return;
+      }
+      for (const entry of log) {
+        const row = document.createElement("div");
+        row.className = "community-item";
+        const span = document.createElement("span");
+        span.textContent = `Descargaste ${entry.modName}`;
+        const time = document.createElement("span");
+        time.className = "community-time";
+        time.textContent = entry.time;
+        row.append(span, time);
+        hist.appendChild(row);
+      }
+    }
+
+    document.getElementById("openProfileBtn").addEventListener("click", () => {
+      renderProfile();
+      profileModal.classList.add("open");
+    });
+    document.getElementById("closeProfileBtn").addEventListener("click", () => profileModal.classList.remove("open"));
+    profileModal.addEventListener("click", (e) => { if (e.target === profileModal) profileModal.classList.remove("open"); });
+
+    document.getElementById("uploadSkinBtn").addEventListener("click", () => skinUploadInput.click());
+    skinUploadInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          if (img.width < 64 || img.height < 32) {
+            showToast("Subí una textura de skin válida (64x64 o 64x32)");
+            return;
+          }
+          const faceDataUrl = extractFaceFromSkinImage(img);
+          localStorage.setItem(SKIN_AVATAR_KEY, faceDataUrl);
+          applySkinFaceToUI();
+          showToast("Cara de skin actualizada");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      skinUploadInput.value = "";
+    });
+
+    document.getElementById("resetSkinBtn").addEventListener("click", () => {
+      localStorage.setItem(SKIN_AVATAR_KEY, DEFAULT_STEVE_FACE);
+      applySkinFaceToUI();
+      showToast("Volviste a la cara de Steve");
+    });
 
     document.getElementById("openCommunityBtn").addEventListener("click", () => {
       communityModal.classList.add("open");
@@ -1322,6 +1586,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeDrawer();
+        profileModal.classList.remove("open");
         securityModal.classList.remove("open");
         communityModal.classList.remove("open");
         donationsModal.classList.remove("open");
