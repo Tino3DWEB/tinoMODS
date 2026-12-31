@@ -9,11 +9,11 @@
   <link rel="apple-touch-icon" href="./descarga%20(10).jpeg?v=link1" />
   <style>
     :root {
-      --bg: #07080c;
+      --bg: #05060a;
       --panel: rgba(12, 14, 21, 0.86);
       --panel-hi: rgba(18, 22, 33, 0.96);
       --border: rgba(255, 255, 255, 0.14);
-      --border-hi: rgba(255, 154, 60, 0.55);
+      --border-hi: rgba(255, 154, 60, 0.58);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #ff6a1a;
@@ -34,7 +34,6 @@
       position: relative;
     }
 
-    /* FONDO DE CUEVA MINABLE */
     #caveCanvas {
       position: fixed;
       inset: 0;
@@ -56,14 +55,13 @@
       image-rendering: pixelated;
     }
 
-    /* HUD SUPERIOR (deja pasar clicks a la cueva fuera de los botones) */
     .topbar {
       position: fixed;
       top: 0; left: 0; right: 0;
       height: 60px;
       padding: 0 18px;
       display: flex; align-items: center; justify-content: space-between;
-      background: rgba(7, 8, 12, 0.76);
+      background: rgba(7, 8, 12, 0.78);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       z-index: 30;
@@ -89,18 +87,17 @@
     }
     .nav-btn:hover { background: var(--btn-hover); border-color: var(--border-hi); }
 
-    /* BARRA FLOTANTE INFERIOR PARA MINAR / BAJAR A MODS */
     .cave-hud {
       position: fixed;
       left: 50%; bottom: 18px; transform: translateX(-50%);
       z-index: 28;
-      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
       padding: 10px 14px;
       border-radius: 14px;
-      background: rgba(10, 12, 18, 0.86);
+      background: rgba(10, 12, 18, 0.9);
       border: 1px solid var(--border);
       backdrop-filter: blur(14px);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72);
     }
     .hud-stat {
       font-size: 0.76rem; font-weight: 800; color: #e2e8f0;
@@ -111,21 +108,21 @@
     }
     .hud-btn {
       background: var(--btn); color: #fff; border: 1px solid var(--border);
-      border-radius: 9px; padding: 8px 13px; font-size: 0.78rem; font-weight: 800;
+      border-radius: 9px; padding: 8px 12px; font-size: 0.78rem; font-weight: 800;
       cursor: pointer; text-decoration: none; transition: 0.14s ease;
     }
     .hud-btn:hover { background: var(--btn-hover); border-color: var(--border-hi); }
+    .hud-btn.active-tool { border-color: #f87171; color: #fecaca; box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); }
     .hud-btn.cta {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #080a0f; border: none;
     }
 
-    /* CAPA DE CONTENIDO (MODS) */
     .page-content {
       position: relative;
       z-index: 10;
       padding-top: 86vh;
-      padding-bottom: 110px;
+      padding-bottom: 112px;
       pointer-events: none;
     }
 
@@ -134,7 +131,7 @@
       margin: 0 auto 28px;
       padding: 18px 20px;
       border-radius: 16px;
-      background: rgba(10, 12, 18, 0.82);
+      background: rgba(10, 12, 18, 0.84);
       border: 1px solid rgba(255, 154, 60, 0.35);
       backdrop-filter: blur(12px);
       text-align: center;
@@ -200,7 +197,6 @@
       padding: 38px 20px; text-align: center; color: var(--muted);
     }
 
-    /* DRAWER */
     .drawer-backdrop {
       position: fixed; inset: 0; background: rgba(4,7,15,0.72); backdrop-filter: blur(6px);
       z-index: 45; opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
@@ -232,20 +228,18 @@
     .chat-form input { width: 100%; background: rgba(8,10,16,0.92); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; color: #fff; font-size: 0.88rem; outline: none; }
     .btn-send { align-self: flex-end; background: var(--btn); color: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 9px 16px; font-weight: 800; cursor: pointer; }
 
-    /* PICO */
     #pickaxeCursor {
-      position: fixed; top: 0; left: 0; width: 42px; height: 42px;
+      position: fixed; top: 0; left: 0; width: 46px; height: 46px;
       z-index: 75; pointer-events: none; opacity: 0;
       transform: translate(-100px, -100px); transition: opacity 0.1s ease;
-      image-rendering: pixelated; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.75));
+      image-rendering: pixelated; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.85));
     }
     #pickaxeCursor.visible { opacity: 1; }
     #pickaxeCursor svg { width: 100%; height: 100%; transform-origin: 80% 80%; animation: pickIdle 0.85s ease-in-out infinite; }
-    #pickaxeCursor.mining svg { animation: pickSwing 0.18s ease-in-out infinite; }
+    #pickaxeCursor.mining svg { animation: pickSwing 0.17s ease-in-out infinite; }
     @keyframes pickIdle { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-28deg); } }
-    @keyframes pickSwing { 0%, 100% { transform: rotate(18deg) scale(1.06); } 50% { transform: rotate(-44deg) scale(1.06); } }
+    @keyframes pickSwing { 0%, 100% { transform: rotate(20deg) scale(1.08); } 50% { transform: rotate(-46deg) scale(1.08); } }
 
-    /* MODAL & TOAST */
     .modal-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(4,7,15,0.78); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal { width: 100%; max-width: 440px; background: rgba(11,14,22,0.98); border: 1px solid var(--border-hi); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -277,11 +271,11 @@
   <div id="pickaxeCursor" aria-hidden="true">
     <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
       <rect x="4" y="1" width="6" height="1" fill="#0f172a"/>
-      <rect x="3" y="2" width="6" height="1" fill="#ff9a3c"/>
-      <rect x="10" y="2" width="2" height="1" fill="#ff6a1a"/>
-      <rect x="2" y="3" width="4" height="1" fill="#ff6a1a"/>
-      <rect x="6" y="3" width="5" height="1" fill="#ea580c"/>
-      <rect x="11" y="4" width="2" height="3" fill="#ff9a3c"/>
+      <rect x="3" y="2" width="6" height="1" fill="#38bdf8"/>
+      <rect x="10" y="2" width="2" height="1" fill="#0ea5e9"/>
+      <rect x="2" y="3" width="4" height="1" fill="#0284c7"/>
+      <rect x="6" y="3" width="5" height="1" fill="#7dd3fc"/>
+      <rect x="11" y="4" width="2" height="3" fill="#0ea5e9"/>
       <rect x="9" y="5" width="2" height="2" fill="#8b5a2b"/>
       <rect x="7" y="7" width="2" height="2" fill="#6e451e"/>
       <rect x="5" y="9" width="2" height="2" fill="#8b5a2b"/>
@@ -292,6 +286,7 @@
   <nav class="topbar">
     <div class="brand"><span class="brand-dot"></span> TINO MODS</div>
     <div class="nav-actions">
+      <button id="soundToggleBtn" class="nav-btn" type="button">SFX: ON</button>
       <a class="nav-btn" href="#mods">Mods</a>
       <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
       <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
@@ -300,8 +295,8 @@
 
   <div class="page-content">
     <header class="hero-hint-card">
-      <h1>Cueva Minable</h1>
-      <p>Picá piedra, minerales y TNTs en el fondo. Bajá para ver los mods disponibles.</p>
+      <h1>Cueva de Minecraft</h1>
+      <p>Picá piedra, menas y TNTs con texturas pixeladas. Bajá para ver los mods disponibles.</p>
     </header>
 
     <main id="mods" class="section">
@@ -401,9 +396,151 @@
   </div>
 
   <script>
-    // ====== CUEVA MINABLE CON MINERALES Y TNTs ======
-    // 0 = aire/cueva, 1 = piedra, 2 = carbon, 3 = hierro, 4 = oro, 5 = diamante, 6 = TNT
-    const TILE = 44;
+    // ====== AUDIO WEBAUDIO (SFX MINECRAFT) ======
+    let soundEnabled = true;
+    let audioCtx = null;
+    const soundBtn = document.getElementById("soundToggleBtn");
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "SFX: ON" : "SFX: OFF";
+    });
+
+    function playSfx(type) {
+      if (!soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        if (type === "hit") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(160 + Math.random() * 40, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.065);
+        } else if (type === "break") {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.16);
+        } else if (type === "boom") {
+          const bufSize = audioCtx.sampleRate * 0.45;
+          const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.14));
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buf;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "lowpass"; filter.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + 0.44);
+          noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+          noise.start(now);
+        }
+      } catch (_) {}
+    }
+
+    // ====== TEXTURAS PIXELADAS PROCEDURALES (ESTILO MINECRAFT) ======
+    // 0: aire, 1: piedra, 2: carbon, 3: hierro, 4: oro, 5: diamante, 6: TNT, 7: deepslate
+    const TILE = 48;
+    const TEX_GRID = 16;
+    const PX = TILE / TEX_GRID;
+
+    function hash2(r, c, salt = 0) {
+      let n = (r * 374761393 + c * 668265263 + salt * 1442695041) | 0;
+      n = (n ^ (n >> 13)) * 1274126177;
+      return ((n ^ (n >> 16)) >>> 0) / 4294967295;
+    }
+
+    function makeBlockSprite(type, flash = false) {
+      const cvs = document.createElement("canvas");
+      cvs.width = cvs.height = TILE;
+      const g = cvs.getContext("2d");
+
+      if (type === 6) {
+        // TNT estilo bloque Minecraft: franja roja + banda blanca central con "TNT"
+        for (let y = 0; y < TEX_GRID; y++) {
+          for (let x = 0; x < TEX_GRID; x++) {
+            const n = hash2(y, x, 91);
+            let col = "#b91c1c";
+            if (flash) col = (x + y) % 2 === 0 ? "#ffffff" : "#fca5a5";
+            else if (y < 4 || y > 11) {
+              col = n > 0.65 ? "#dc2626" : n < 0.25 ? "#7f1d1d" : "#b91c1c";
+            } else {
+              col = n > 0.7 ? "#e2e8f0" : n < 0.2 ? "#94a3b8" : "#f8fafc";
+            }
+            if (x === 0 || y === 0) col = flash ? "#ffffff" : "#ef4444";
+            if (x === TEX_GRID - 1 || y === TEX_GRID - 1) col = "#450a0a";
+            g.fillStyle = col;
+            g.fillRect(x * PX, y * PX, PX, PX);
+          }
+        }
+        g.fillStyle = "#111827";
+        g.font = "900 12px monospace";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText("TNT", TILE / 2, TILE / 2 + 1);
+        return cvs;
+      }
+
+      const basePalette = {
+        1: ["#5a5e66", "#6b6f78", "#464950"], // Stone
+        7: ["#2b2d36", "#373a46", "#1d1f26"], // Deepslate
+        2: ["#5a5e66", "#696d76", "#474a52"], // Coal base
+        3: ["#5a5e66", "#696d76", "#474a52"], // Iron base
+        4: ["#5a5e66", "#696d76", "#474a52"], // Gold base
+        5: ["#343844", "#434857", "#232630"]  // Deepslate diamond base
+      }[type] || ["#5a5e66", "#6b6f78", "#464950"];
+
+      for (let y = 0; y < TEX_GRID; y++) {
+        for (let x = 0; x < TEX_GRID; x++) {
+          const r = hash2(y, x, type * 17);
+          g.fillStyle = r > 0.68 ? basePalette[1] : r < 0.28 ? basePalette[2] : basePalette[0];
+          g.fillRect(x * PX, y * PX, PX, PX);
+        }
+      }
+
+      const oreMap = {
+        2: { cols: ["#111318", "#1f232b", "#374151"], coords: [[3,3],[4,3],[3,4],[10,5],[11,5],[10,6],[6,11],[7,11],[6,12],[12,11]] },
+        3: { cols: ["#c29b7a", "#d8b496", "#8c694e"], coords: [[3,4],[4,4],[4,5],[10,3],[11,3],[11,4],[5,10],[6,10],[5,11],[11,11]] },
+        4: { cols: ["#eab308", "#fde047", "#ca8a04"], coords: [[4,3],[5,3],[4,4],[9,6],[10,6],[9,7],[3,11],[4,11],[11,10]] },
+        5: { cols: ["#22d3ee", "#a5f3fc", "#0284c7"], coords: [[3,4],[4,4],[3,5],[10,4],[11,4],[10,5],[6,10],[7,10],[6,11],[11,11]] }
+      };
+
+      const ore = oreMap[type];
+      if (ore) {
+        ore.coords.forEach(([ox, oy], idx) => {
+          g.fillStyle = ore.cols[idx % ore.cols.length];
+          g.fillRect(ox * PX, oy * PX, PX, PX);
+        });
+      }
+
+      // Bisel sutil estilo bloque MC
+      g.fillStyle = "rgba(255,255,255,0.12)";
+      g.fillRect(0, 0, TILE, 2);
+      g.fillStyle = "rgba(0,0,0,0.35)";
+      g.fillRect(0, TILE - 2, TILE, 2);
+      return cvs;
+    }
+
+    const SPRITES = {
+      1: makeBlockSprite(1),
+      2: makeBlockSprite(2),
+      3: makeBlockSprite(3),
+      4: makeBlockSprite(4),
+      5: makeBlockSprite(5),
+      6: makeBlockSprite(6, false),
+      60: makeBlockSprite(6, true),
+      7: makeBlockSprite(7)
+    };
+
+    // ====== CUEVA MINABLE ======
     const caveCanvas = document.getElementById("caveCanvas");
     const cctx = caveCanvas.getContext("2d");
     const pCanvas = document.getElementById("particleCanvas");
@@ -412,18 +549,11 @@
     const toast = document.getElementById("toast");
 
     let cols = 0, rows = 0, grid = [], crackGrid = [], fuseGrid = [];
-    let particles = [], flashes = [];
+    let particles = [], flashes = [], shakeTime = 0;
     let minedCount = 0, tntCount = 0;
     let activeCell = null, mineProgress = 0, holdDown = false, placeTntMode = false;
 
-    const BLOCK_HP = { 1: 3, 2: 4, 3: 5, 4: 6, 5: 8, 6: 1 };
-    const BLOCK_COLORS = {
-      1: { base: "#282c38", hi: "#3a4052", lo: "#171a22", ore: null },
-      2: { base: "#252832", hi: "#383d4a", lo: "#14161c", ore: "#0b0d12" },
-      3: { base: "#2a2e3a", hi: "#3d4252", lo: "#171a22", ore: "#d6b499" },
-      4: { base: "#2b2f3b", hi: "#3f4454", lo: "#181b23", ore: "#fbbf24" },
-      5: { base: "#272c38", hi: "#3a4152", lo: "#151820", ore: "#38bdf8" }
-    };
+    const BLOCK_HP = { 1: 3, 7: 4, 2: 4, 3: 5, 4: 6, 5: 8, 6: 1 };
 
     function showToast(msg) {
       toast.textContent = msg; toast.classList.add("show");
@@ -439,21 +569,21 @@
       crackGrid = Array.from({ length: rows }, () => Array(cols).fill(0));
       fuseGrid = Array.from({ length: rows }, () => Array(cols).fill(0));
 
-      // Hueco central tipo cueva para que se vea profundidad desde el inicio
       const cx = Math.floor(cols / 2), cy = Math.floor(rows * 0.42);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const dist = Math.hypot((c - cx) * 0.85, (r - cy) * 1.15);
-          if (dist < Math.min(cols, rows) * 0.24 && Math.random() < 0.78) {
+          if (dist < Math.min(cols, rows) * 0.22 && Math.random() < 0.78) {
             grid[r][c] = 0;
             continue;
           }
           const roll = Math.random();
-          if (roll < 0.035) grid[r][c] = 6;       // TNT
-          else if (roll < 0.075) grid[r][c] = 5;  // Diamante
-          else if (roll < 0.145) grid[r][c] = 4;  // Oro
-          else if (roll < 0.265) grid[r][c] = 3;  // Hierro
-          else if (roll < 0.415) grid[r][c] = 2;  // Carbon
+          if (roll < 0.035) grid[r][c] = 6;
+          else if (roll < 0.075) grid[r][c] = 5;
+          else if (roll < 0.14) grid[r][c] = 4;
+          else if (roll < 0.25) grid[r][c] = 3;
+          else if (roll < 0.39) grid[r][c] = 2;
+          else if (r > rows * 0.62 && Math.random() < 0.55) grid[r][c] = 7;
           else grid[r][c] = 1;
         }
       }
@@ -463,8 +593,8 @@
       for (let i = 0; i < n; i++) {
         particles.push({
           x, y,
-          vx: (Math.random() - 0.5) * 9,
-          vy: -Math.random() * 7 - 1.5,
+          vx: (Math.random() - 0.5) * 9.5,
+          vy: -Math.random() * 7.5 - 1.5,
           s: 4 + Math.floor(Math.random() * 5),
           color: colors[Math.floor(Math.random() * colors.length)],
           life: 1
@@ -474,20 +604,22 @@
 
     function explodeAt(centerR, centerC) {
       tntCount++;
+      shakeTime = 16;
+      playSfx("boom");
       document.getElementById("hudTnt").textContent = `TNTs: ${tntCount}`;
-      flashes.push({ x: centerC * TILE + TILE / 2, y: centerR * TILE + TILE / 2, rad: 12, alpha: 0.9 });
+      flashes.push({ x: centerC * TILE + TILE / 2, y: centerR * TILE + TILE / 2, rad: 14, alpha: 0.95 });
       showToast("¡BOOM! TNT detonada");
 
       for (let r = centerR - 2; r <= centerR + 2; r++) {
         for (let c = centerC - 2; c <= centerC + 2; c++) {
           if (r < 0 || r >= rows || c < 0 || c >= cols) continue;
           const d = Math.hypot(r - centerR, c - centerC);
-          if (d <= 2.3 && grid[r][c] !== 0) {
-            const wasTnt = grid[r][c] === 6 && !(r === centerR && c === centerC);
+          if (d <= 2.35 && grid[r][c] !== 0) {
+            const chainTnt = grid[r][c] === 6 && !(r === centerR && c === centerC);
             grid[r][c] = 0; crackGrid[r][c] = 0; fuseGrid[r][c] = 0;
             minedCount++;
-            spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, ["#ff6a1a", "#fde047", "#334155"], 10);
-            if (wasTnt) setTimeout(() => explodeAt(r, c), 180);
+            spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, ["#ff6a1a", "#fde047", "#cbd5e1"], 11);
+            if (chainTnt) setTimeout(() => explodeAt(r, c), 180);
           }
         }
       }
@@ -497,89 +629,86 @@
     function breakBlock(r, c) {
       const t = grid[r][c];
       if (!t) return;
-      if (t === 6) {
-        explodeAt(r, c);
-        return;
-      }
+      if (t === 6) { explodeAt(r, c); return; }
       grid[r][c] = 0; crackGrid[r][c] = 0;
       minedCount++;
+      playSfx("break");
       document.getElementById("hudMined").textContent = `Minados: ${minedCount}`;
-      const palette = t === 5 ? ["#38bdf8", "#bae6fd"] : t === 4 ? ["#fbbf24", "#fef08a"] : t === 3 ? ["#d6b499", "#94a3b8"] : ["#475569", "#1e293b"];
-      spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, palette, 16);
+      const palette = t === 5 ? ["#22d3ee", "#a5f3fc"] : t === 4 ? ["#fde047", "#eab308"] : t === 3 ? ["#d8b496", "#8c694e"] : ["#6b6f78", "#373a46"];
+      spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, palette, 18);
     }
 
-    function drawTile(r, c) {
-      const x = c * TILE, y = r * TILE;
-      const t = grid[r][c];
-      if (t === 0) {
-        cctx.fillStyle = "rgba(5, 7, 12, 0.55)";
-        cctx.fillRect(x, y, TILE, TILE);
-        return;
-      }
-      if (t === 6) {
-        const blinking = fuseGrid[r][c] > 0 && Math.floor(fuseGrid[r][c] / 6) % 2 === 0;
-        cctx.fillStyle = blinking ? "#fff7ed" : "#b91c1c";
-        cctx.fillRect(x, y, TILE, TILE);
-        cctx.fillStyle = "#f8fafc";
-        cctx.fillRect(x, y + TILE * 0.34, TILE, TILE * 0.32);
-        cctx.fillStyle = "#0f172a";
-        cctx.font = "900 11px monospace";
-        cctx.textAlign = "center";
-        cctx.fillText("TNT", x + TILE / 2, y + TILE * 0.58);
-      } else {
-        const cfg = BLOCK_COLORS[t] || BLOCK_COLORS[1];
-        cctx.fillStyle = cfg.base;
-        cctx.fillRect(x, y, TILE, TILE);
-        cctx.fillStyle = cfg.hi;
-        cctx.fillRect(x, y, TILE, 4);
-        cctx.fillStyle = cfg.lo;
-        cctx.fillRect(x, y + TILE - 4, TILE, 4);
-        if (cfg.ore) {
-          cctx.fillStyle = cfg.ore;
-          cctx.fillRect(x + 8, y + 10, 10, 8);
-          cctx.fillRect(x + 24, y + 22, 9, 9);
-          cctx.fillRect(x + 12, y + 30, 7, 6);
-        }
-      }
-
-      const cr = crackGrid[r][c];
-      if (cr > 0) {
-        cctx.strokeStyle = `rgba(255, 255, 255, ${0.22 + cr * 0.14})`;
-        cctx.lineWidth = 2.5;
+    function drawCrackStage(x, y, stage) {
+      cctx.save();
+      cctx.strokeStyle = `rgba(15, 23, 42, ${0.55 + stage * 0.05})`;
+      cctx.lineWidth = 2.4;
+      const lines = [
+        [[0, 7], [14, 18], [26, 15]],
+        [[48, 9], [31, 24], [22, 34]],
+        [[10, 48], [21, 31], [35, 38]],
+        [[18, 0], [25, 14], [12, 26]],
+        [[48, 36], [30, 32], [20, 46]],
+        [[2, 28], [18, 22], [32, 10]],
+        [[36, 0], [28, 22], [44, 46]],
+        [[6, 6], [42, 42]]
+      ];
+      for (let i = 0; i < Math.min(lines.length, stage); i++) {
         cctx.beginPath();
-        cctx.moveTo(x + 6, y + 8); cctx.lineTo(x + TILE * 0.55, y + TILE * 0.48);
-        if (cr > 1) { cctx.moveTo(x + TILE - 6, y + 10); cctx.lineTo(x + TILE * 0.42, y + TILE * 0.72); }
-        if (cr > 2) { cctx.moveTo(x + 12, y + TILE - 6); cctx.lineTo(x + TILE * 0.75, y + TILE * 0.25); }
+        const pts = lines[i];
+        cctx.moveTo(x + pts[0][0], y + pts[0][1]);
+        for (let k = 1; k < pts.length; k++) cctx.lineTo(x + pts[k][0], y + pts[k][1]);
         cctx.stroke();
       }
+      cctx.restore();
     }
 
     function loop() {
+      cctx.save();
       cctx.clearRect(0, 0, caveCanvas.width, caveCanvas.height);
+      if (shakeTime > 0) {
+        shakeTime--;
+        const mag = shakeTime * 0.55;
+        cctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+      }
+
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
+          const x = c * TILE, y = r * TILE;
+          const t = grid[r][c];
+          if (t === 0) {
+            cctx.fillStyle = "#06080e";
+            cctx.fillRect(x, y, TILE, TILE);
+            continue;
+          }
           if (fuseGrid[r][c] > 0) {
             fuseGrid[r][c]--;
             if (fuseGrid[r][c] === 1) explodeAt(r, c);
           }
-          drawTile(r, c);
+          const blink = t === 6 && fuseGrid[r][c] > 0 && Math.floor(fuseGrid[r][c] / 6) % 2 === 0;
+          const sprite = blink ? SPRITES[60] : SPRITES[t];
+          if (sprite) cctx.drawImage(sprite, x, y, TILE, TILE);
+
+          if (crackGrid[r][c] > 0) drawCrackStage(x, y, crackGrid[r][c]);
         }
       }
 
-      // Mechas de explosión
       for (let i = flashes.length - 1; i >= 0; i--) {
         const f = flashes[i];
-        cctx.fillStyle = `rgba(255, 130, 40, ${f.alpha})`;
+        const grad = cctx.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.rad);
+        grad.addColorStop(0, `rgba(255, 247, 237, ${f.alpha})`);
+        grad.addColorStop(0.5, `rgba(255, 106, 26, ${f.alpha * 0.7})`);
+        grad.addColorStop(1, "rgba(255, 106, 26, 0)");
+        cctx.fillStyle = grad;
         cctx.beginPath(); cctx.arc(f.x, f.y, f.rad, 0, Math.PI * 2); cctx.fill();
-        f.rad += 10; f.alpha -= 0.07;
+        f.rad += 14; f.alpha -= 0.065;
         if (f.alpha <= 0) flashes.splice(i, 1);
       }
+      cctx.restore();
 
-      // Particulas
       pctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.life -= 0.026;
+        p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.life -= 0.024;
         if (p.life <= 0) { particles.splice(i, 1); continue; }
         pctx.globalAlpha = Math.max(0, p.life);
         pctx.fillStyle = p.color;
@@ -587,18 +716,15 @@
       }
       pctx.globalAlpha = 1;
 
-      // Minado continuo al mantener apretado
       if (holdDown && activeCell) {
         const { r, c } = activeCell;
         if (grid[r] && grid[r][c] > 0) {
           mineProgress += 0.14;
           const hp = BLOCK_HP[grid[r][c]] || 3;
-          crackGrid[r][c] = Math.min(4, Math.floor((mineProgress / hp) * 4) + 1);
-          if (Math.random() < 0.45) spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, ["#64748b", "#ff9a3c"], 2);
-          if (mineProgress >= hp) {
-            mineProgress = 0;
-            breakBlock(r, c);
-          }
+          crackGrid[r][c] = Math.min(8, Math.floor((mineProgress / hp) * 8) + 1);
+          if (Math.random() < 0.25) playSfx("hit");
+          if (Math.random() < 0.45) spawnBurst(c * TILE + TILE / 2, r * TILE + TILE / 2, ["#6b6f78", "#38bdf8"], 2);
+          if (mineProgress >= hp) { mineProgress = 0; breakBlock(r, c); }
         }
       }
 
@@ -615,17 +741,12 @@
     caveCanvas.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pick.classList.add("visible"); });
     caveCanvas.addEventListener("pointerleave", () => { pick.classList.remove("visible", "mining"); holdDown = false; });
     caveCanvas.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "mouse") {
-        pick.style.left = `${e.clientX - 8}px`;
-        pick.style.top = `${e.clientY - 30}px`;
-      }
+      if (e.pointerType === "mouse") { pick.style.left = `${e.clientX - 8}px`; pick.style.top = `${e.clientY - 32}px`; }
       const cell = cellFromEvent(e);
-      if (!activeCell || !cell || cell.r !== activeCell.r || cell.c !== activeCell.c) {
-        mineProgress = 0;
-        activeCell = cell;
-      }
+      if (!activeCell || !cell || cell.r !== activeCell.r || cell.c !== activeCell.c) { mineProgress = 0; activeCell = cell; }
     });
 
+    const placeTntBtn = document.getElementById("placeTntBtn");
     caveCanvas.addEventListener("pointerdown", (e) => {
       const cell = cellFromEvent(e);
       if (!cell) return;
@@ -633,6 +754,7 @@
         grid[cell.r][cell.c] = 6;
         fuseGrid[cell.r][cell.c] = 55;
         placeTntMode = false;
+        placeTntBtn.classList.remove("active-tool");
         showToast("TNT colocada — ¡alejate!");
         return;
       }
@@ -641,17 +763,16 @@
         showToast("¡Mecha encendida!");
         return;
       }
-      holdDown = true;
-      activeCell = cell;
-      pick.classList.add("mining");
+      holdDown = true; activeCell = cell; pick.classList.add("mining");
     });
 
     window.addEventListener("pointerup", () => { holdDown = false; mineProgress = 0; pick.classList.remove("mining"); });
     window.addEventListener("resize", genCave);
 
-    document.getElementById("placeTntBtn").addEventListener("click", () => {
-      placeTntMode = true;
-      showToast("Tocá cualquier bloque de la cueva para poner TNT");
+    placeTntBtn.addEventListener("click", () => {
+      placeTntMode = !placeTntMode;
+      placeTntBtn.classList.toggle("active-tool", placeTntMode);
+      if (placeTntMode) showToast("Tocá un bloque para poner TNT");
     });
     document.getElementById("regrowCaveBtn").addEventListener("click", () => { genCave(); showToast("Cueva regenerada"); });
 
