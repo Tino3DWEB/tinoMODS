@@ -417,67 +417,28 @@
     .mine-hint { text-align: center; font-size: 0.72rem; color: #94a3b8; margin-top: 6px; }
     #crackCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; image-rendering: pixelated; }
 
-    .comments-section {
-      flex: 1 0 auto;
+    .community-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      min-height: 360px;
-    }
-
-    .comments-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .comments-head h3 { font-size: 0.92rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #ffffff; }
-    .comments-count {
-      background: var(--btn-bg);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #e2e8f0;
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    .chat-messages {
-      flex: 1;
-      min-height: 230px;
-      max-height: 380px;
+      gap: 8px;
+      max-height: 360px;
       overflow-y: auto;
-      background: rgba(0, 0, 0, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 14px;
+    }
+
+    .community-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 11px 13px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
+      font-size: 0.87rem;
     }
 
-    .msg-item { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
-    .msg-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.75rem; color: var(--text-muted); }
-    .msg-meta-right { display: flex; align-items: center; gap: 10px; }
-    .msg-author { font-weight: 800; color: #ffffff; font-size: 0.82rem; }
-    .msg-delete { background: transparent; border: none; color: #f87171; font-size: 0.73rem; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }
-    .msg-text { font-size: 0.9rem; line-height: 1.48; color: #f1f5f9; word-break: break-word; }
-    .empty-msg { margin: auto; font-size: 0.88rem; color: var(--text-muted); text-align: center; padding: 18px; }
-
-    .chat-form { display: flex; flex-direction: column; gap: 9px; background: rgba(0, 0, 0, 0.36); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 12px; }
-    .chat-form input { width: 100%; background: rgba(11, 13, 19, 0.92); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 7px; padding: 11px 13px; color: #ffffff; font-family: inherit; font-size: 0.9rem; outline: none; }
-    .chat-form input:focus { border-color: rgba(255, 255, 255, 0.4); }
-    .chat-submit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .chat-note { font-size: 0.74rem; color: var(--text-muted); }
-
-    .btn-send {
-      background: var(--btn-bg);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 7px;
-      padding: 10px 18px;
-      font-weight: 800;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-    .btn-send:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.42); }
+    .community-item strong { color: #ffffff; }
+    .community-time { font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; }
 
     #particleCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; pointer-events: none; image-rendering: pixelated; }
 
@@ -526,13 +487,25 @@
 
     .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(4, 7, 15, 0.78); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
+    .modal-backdrop.warning-layer { z-index: 90; background: rgba(3, 5, 11, 0.88); }
 
-    .modal { width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto; background: rgba(11, 13, 18, 0.97); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75); }
+    .modal { width: 100%; max-width: 490px; max-height: 88vh; overflow-y: auto; background: rgba(11, 13, 18, 0.98); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8); }
     .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .modal-head h2 { font-size: 1.15rem; font-weight: 800; color: #ffffff; }
     .close-btn { width: 32px; height: 32px; font-size: 0.95rem; background: var(--btn-bg); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; cursor: pointer; }
     .close-btn:hover { background: var(--btn-hover); }
-    .modal p { font-size: 0.89rem; line-height: 1.55; color: #cbd5e1; }
+    .modal p { font-size: 0.89rem; line-height: 1.58; color: #cbd5e1; }
+    .warning-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fde68a;
+    }
     .trust-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
     .trust-list li { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; padding: 10px 12px; font-size: 0.83rem; line-height: 1.45; color: #e2e8f0; }
     .trust-list strong { color: #ffffff; }
@@ -540,6 +513,35 @@
     .social-link { display: flex; align-items: center; justify-content: space-between; text-decoration: none; background: var(--btn-bg); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px; padding: 11px 14px; color: #ffffff; font-size: 0.86rem; font-weight: 700; transition: background 0.15s ease, border-color 0.15s ease; }
     .social-link:hover { background: var(--btn-hover); border-color: rgba(255, 255, 255, 0.28); }
     .social-link span { color: var(--text-muted); font-weight: 500; font-size: 0.78rem; }
+
+    .terms-form { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+    .terms-form label { font-size: 0.78rem; font-weight: 700; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.06em; }
+    .terms-form input[type="text"] {
+      width: 100%;
+      background: rgba(8, 10, 16, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      padding: 11px 13px;
+      color: #ffffff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .terms-form input[type="text"]:focus { border-color: rgba(255, 255, 255, 0.45); }
+    .check-row { display: flex; align-items: flex-start; gap: 9px; font-size: 0.83rem; color: #cbd5e1; line-height: 1.45; cursor: pointer; }
+    .check-row input { margin-top: 3px; }
+    .btn-accept {
+      background: #ffffff;
+      color: #070910;
+      border: none;
+      border-radius: 7px;
+      padding: 12px 16px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .btn-accept:hover { background: #e2e8f0; }
 
     @media (max-width: 640px) {
       .topbar { padding: 0 12px; }
@@ -591,6 +593,8 @@
   <nav class="topbar" aria-label="Navegación principal">
     <div class="brand">TINO MODS</div>
     <div class="nav-actions">
+      <button id="openCommunityBtn" class="nav-btn" type="button">Comunidad</button>
+      <button id="editNickBtn" class="nav-btn" type="button">Nick</button>
       <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
       <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
     </div>
@@ -731,27 +735,22 @@
         </a>
         <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
       </div>
-
-      <section class="comments-section" aria-label="Comentarios del mod">
-        <div class="comments-head">
-          <h3>Comentarios del mod</h3>
-          <span class="comments-count" id="commentsCount">0 comentarios</span>
-        </div>
-
-        <div id="chatMessages" class="chat-messages"></div>
-
-        <form id="chatForm" class="chat-form">
-          <input id="chatAuthor" type="text" maxlength="24" placeholder="Tu apodo" required />
-          <input id="chatInput" type="text" maxlength="260" placeholder="Escribí tu opinión, bugs o ideas para este mod..." required />
-          <div class="chat-submit-row">
-            <span class="chat-note">Solo podés borrar tus propios comentarios</span>
-            <button class="btn-send" type="submit">Publicar</button>
-          </div>
-        </form>
-      </section>
     </div>
   </aside>
 
+  <!-- MODAL COMUNIDAD -->
+  <div id="communityModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="communityTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="communityTitle">Comunidad</h2>
+        <button id="closeCommunityBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <p>Registro de usuarios que descargaron mods en este navegador.</p>
+      <div id="communityList" class="community-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL SEGURIDAD -->
   <div id="securityModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="securityTitle">
     <div class="modal">
       <div class="modal-head">
@@ -759,12 +758,12 @@
         <button id="closeSecurityBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <p>
-        Esta página está hecha 100% por un desarrollador indie que no busca malas intenciones con estos mods y que además es creador de contenido.
+        Esta página está hecha por un desarrollador indie y creador de contenido. Todos los archivos publicados son mods <code>.jar</code> para Minecraft.
       </p>
       <ul class="trust-list">
-        <li><strong>Solo un mod de Minecraft (.jar):</strong> no es un ejecutable <code>.exe</code> ni un instalador externo.</li>
-        <li><strong>Cero datos personales:</strong> no pedimos contraseñas, cuentas de Microsoft/Mojang ni tarjetas.</li>
-        <li><strong>Verificación libre:</strong> si desconfiás, subí el <code>.jar</code> a VirusTotal o probalo en una instancia limpia.</li>
+        <li><strong>Solo mods (.jar):</strong> no se distribuyen ejecutables <code>.exe</code> ni instaladores externos.</li>
+        <li><strong>Sin cuentas sensibles:</strong> no se solicitan contraseñas ni datos de pago.</li>
+        <li><strong>Verificación independiente:</strong> si lo preferís, subí el <code>.jar</code> a VirusTotal antes de instalarlo.</li>
       </ul>
       <div class="socials">
         <a class="social-link" href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">
@@ -780,6 +779,28 @@
           Instagram <span>@tinoo3d</span>
         </a>
       </div>
+    </div>
+  </div>
+
+  <!-- WARNING DE PRIMERA VISITA + NICK + ACEPTAR TÉRMINOS -->
+  <div id="warningModal" class="modal-backdrop warning-layer" role="dialog" aria-modal="true" aria-labelledby="warningTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="warningTitle">Aviso de descarga y contenido</h2>
+      </div>
+      <div class="warning-banner">Warning — Lectura obligatoria antes de continuar</div>
+      <p>
+        Los mods disponibles en este portal son proyectos independientes desarrollados por un creador de contenido de 16 años, sin fines maliciosos ni intención de causar inconvenientes. Si bien estos archivos <code>.jar</code> no deberían incluir malware ni virus, se recomienda revisar el apartado de <strong>Seguridad</strong> y escanear cualquier mod en VirusTotal si no contás con plena confianza.
+      </p>
+      <form id="termsForm" class="terms-form">
+        <label for="nickInput">Tu nombre o nick</label>
+        <input id="nickInput" type="text" maxlength="24" placeholder="Ej: Pepito11" required />
+        <label class="check-row">
+          <input id="termsCheckbox" type="checkbox" required />
+          <span>Acepto los términos de uso, entiendo el aviso de seguridad y autorizo que mi nick figure en <strong>Comunidad</strong> al descargar un mod.</span>
+        </label>
+        <button class="btn-accept" type="submit">Aceptar términos y continuar</button>
+      </form>
     </div>
   </div>
 
@@ -868,16 +889,92 @@
       });
     });
 
+    // ====== NICK, TÉRMINOS Y COMUNIDAD ======
+    const NICK_KEY = "tino_mods_user_nick_v1";
+    const TERMS_KEY = "tino_mods_terms_accepted_v1";
+    const COMMUNITY_KEY = "tino_mods_community_downloads_v1";
+
+    const warningModal = document.getElementById("warningModal");
+    const termsForm = document.getElementById("termsForm");
+    const nickInput = document.getElementById("nickInput");
+    const termsCheckbox = document.getElementById("termsCheckbox");
+    const communityModal = document.getElementById("communityModal");
+    const communityList = document.getElementById("communityList");
+
+    function getNick() { return (localStorage.getItem(NICK_KEY) || "").trim(); }
+    function hasAcceptedTerms() { return localStorage.getItem(TERMS_KEY) === "1" && Boolean(getNick()); }
+
+    function openWarningModal() {
+      nickInput.value = getNick();
+      termsCheckbox.checked = localStorage.getItem(TERMS_KEY) === "1";
+      warningModal.classList.add("open");
+    }
+
+    if (!hasAcceptedTerms()) openWarningModal();
+
+    termsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nick = nickInput.value.trim();
+      if (!nick || !termsCheckbox.checked) return;
+      localStorage.setItem(NICK_KEY, nick);
+      localStorage.setItem(TERMS_KEY, "1");
+      warningModal.classList.remove("open");
+      showToast(`Listo, ${nick}`);
+    });
+
+    function getCommunityLog() {
+      try { return JSON.parse(localStorage.getItem(COMMUNITY_KEY) || "[]"); } catch { return []; }
+    }
+
+    function recordDownload(modName) {
+      const nick = getNick() || "Jugador";
+      const log = getCommunityLog();
+      log.unshift({
+        nick,
+        modName,
+        time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+      });
+      localStorage.setItem(COMMUNITY_KEY, JSON.stringify(log.slice(0, 60)));
+      renderCommunity();
+    }
+
+    function renderCommunity() {
+      const log = getCommunityLog();
+      communityList.innerHTML = "";
+      if (!log.length) {
+        communityList.innerHTML = '<div class="empty-state"><p>Todavía no hay descargas registradas.</p></div>';
+        return;
+      }
+      for (const entry of log) {
+        const row = document.createElement("div");
+        row.className = "community-item";
+        const text = document.createElement("span");
+        const strong = document.createElement("strong");
+        strong.textContent = entry.nick;
+        text.append(strong, ` Descargó ${entry.modName}`);
+        const time = document.createElement("span");
+        time.className = "community-time";
+        time.textContent = entry.time;
+        row.append(text, time);
+        communityList.appendChild(row);
+      }
+    }
+
+    document.getElementById("openCommunityBtn").addEventListener("click", () => {
+      renderCommunity();
+      communityModal.classList.add("open");
+    });
+    document.getElementById("closeCommunityBtn").addEventListener("click", () => communityModal.classList.remove("open"));
+    communityModal.addEventListener("click", (e) => { if (e.target === communityModal) communityModal.classList.remove("open"); });
+    document.getElementById("editNickBtn").addEventListener("click", openWarningModal);
+
     // ====== DRAWER DERECHO ======
     const openRobleisDrawer = document.getElementById("openRobleisDrawer");
     const closeDrawerBtn = document.getElementById("closeDrawerBtn");
     const modDrawer = document.getElementById("modDrawer");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
 
-    let activeModId = "robleis-horror";
-    function openDrawer(modId = "robleis-horror") {
-      activeModId = modId;
-      renderMessages();
+    function openDrawer() {
       modDrawer.classList.add("open");
       drawerBackdrop.classList.add("open");
     }
@@ -886,7 +983,7 @@
       drawerBackdrop.classList.remove("open");
       pickaxeCursor.classList.remove("visible", "mining");
     }
-    openRobleisDrawer.addEventListener("click", () => openDrawer("robleis-horror"));
+    openRobleisDrawer.addEventListener("click", openDrawer);
     closeDrawerBtn.addEventListener("click", closeDrawer);
     drawerBackdrop.addEventListener("click", closeDrawer);
 
@@ -975,7 +1072,9 @@
 
     let miningTimer = null, stage = 0, isBroken = false;
     function triggerRealDownload() {
-      showToast("Descargando robleis_stalker-neoforge-26.3-v12.jar");
+      const modTitle = document.getElementById("drawerTitle").textContent || "Robleis Horror";
+      recordDownload(modTitle);
+      showToast(`Descargando ${downloadLink.getAttribute("download")}`);
       const a = document.createElement("a");
       a.href = downloadLink.getAttribute("href");
       a.download = downloadLink.getAttribute("download") || "robleis_stalker-neoforge-26.3-v12.jar";
@@ -1000,6 +1099,10 @@
     downloadLink.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       if (isBroken) return;
+      if (!hasAcceptedTerms()) {
+        openWarningModal();
+        return;
+      }
       e.preventDefault();
       downloadLink.classList.add("mining");
       pickaxeCursor.classList.add("mining");
@@ -1060,92 +1163,11 @@
       if (e.key === "Escape") {
         closeDrawer();
         securityModal.classList.remove("open");
+        communityModal.classList.remove("open");
       }
     });
 
-    // ====== COMENTARIOS POR MOD ======
-    const OWNER_KEY = "tino3d_minichat_owner_id_v1";
-    function getOwnerId() {
-      let id = localStorage.getItem(OWNER_KEY);
-      if (!id) {
-        id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2));
-        localStorage.setItem(OWNER_KEY, id);
-      }
-      return id;
-    }
-    const currentOwnerId = getOwnerId();
-    const chatForm = document.getElementById("chatForm");
-    const chatAuthor = document.getElementById("chatAuthor");
-    const chatInput = document.getElementById("chatInput");
-    const chatMessages = document.getElementById("chatMessages");
-    const commentsCount = document.getElementById("commentsCount");
-
-    function getChatKey() { return `tino3d_mod_comments_${activeModId}_v1`; }
-    function getMessages() { try { return JSON.parse(localStorage.getItem(getChatKey()) || "[]"); } catch { return []; } }
-    function saveMessages(messages) { localStorage.setItem(getChatKey(), JSON.stringify(messages.slice(-80))); }
-    function deleteMessage(id) { saveMessages(getMessages().filter((msg) => msg.id !== id || msg.ownerId !== currentOwnerId)); renderMessages(); }
-
-    function renderMessages() {
-      const messages = getMessages();
-      commentsCount.textContent = `${messages.length} ${messages.length === 1 ? "comentario" : "comentarios"}`;
-      chatMessages.innerHTML = "";
-      if (!messages.length) {
-        const empty = document.createElement("div");
-        empty.className = "empty-msg";
-        empty.textContent = "Todavía no hay comentarios en este mod. ¡Sé el primero!";
-        chatMessages.appendChild(empty);
-        return;
-      }
-      for (const msg of messages) {
-        const item = document.createElement("article");
-        item.className = "msg-item";
-        const meta = document.createElement("div");
-        meta.className = "msg-meta";
-        const author = document.createElement("span");
-        author.className = "msg-author";
-        author.textContent = msg.author;
-        const right = document.createElement("div");
-        right.className = "msg-meta-right";
-        const time = document.createElement("span");
-        time.textContent = msg.time;
-        right.appendChild(time);
-        if (msg.ownerId === currentOwnerId) {
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "msg-delete";
-          delBtn.textContent = "Borrar";
-          delBtn.addEventListener("click", () => deleteMessage(msg.id));
-          right.appendChild(delBtn);
-        }
-        meta.append(author, right);
-        const body = document.createElement("p");
-        body.className = "msg-text";
-        body.textContent = msg.text;
-        item.append(meta, body);
-        chatMessages.appendChild(item);
-      }
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-
-    chatForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const author = chatAuthor.value.trim();
-      const text = chatInput.value.trim();
-      if (!author || !text) return;
-      const messages = getMessages();
-      messages.push({
-        id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2)),
-        ownerId: currentOwnerId,
-        author,
-        text,
-        time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
-      });
-      saveMessages(messages);
-      chatInput.value = "";
-      renderMessages();
-    });
-
-    renderMessages();
+    renderCommunity();
   </script>
 </body>
 </html>
