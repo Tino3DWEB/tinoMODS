@@ -72,57 +72,6 @@
       z-index: 30;
     }
 
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .profile-chip {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      background: var(--btn-bg);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 7px;
-      padding: 4px 10px 4px 5px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .profile-chip:hover {
-      background: var(--btn-hover);
-      border-color: var(--border-strong);
-    }
-
-    .profile-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 4px;
-      object-fit: cover;
-      image-rendering: pixelated;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: #111622;
-      flex-shrink: 0;
-    }
-
-    .profile-avatar-lg {
-      width: 72px;
-      height: 72px;
-      border-radius: 8px;
-    }
-
-    .profile-chip-nick {
-      max-width: 140px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .brand {
       font-size: 0.95rem;
       font-weight: 900;
@@ -149,12 +98,65 @@
     .nav-btn:hover { background: var(--btn-hover); border-color: var(--border-strong); }
     .nav-btn:active { transform: translateY(1px); }
 
+    /* Botón de Perfil debajo de la barra superior */
+    .profile-chip {
+      position: fixed;
+      top: 74px;
+      left: 18px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(10, 12, 18, 0.88);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 6px 12px 6px 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .profile-chip:hover {
+      background: var(--btn-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .profile-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 4px;
+      object-fit: cover;
+      image-rendering: pixelated;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #111622;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar-lg {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+    }
+
+    .profile-chip-nick {
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     header {
       text-align: center;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-top: 12px;
+      margin-top: 26px;
       z-index: 5;
     }
 
@@ -650,7 +652,9 @@
     @media (max-width: 640px) {
       .topbar { padding: 0 10px; }
       .brand { display: none; }
+      .profile-chip { top: 70px; left: 12px; padding: 5px 10px 5px 5px; }
       .profile-chip-nick { max-width: 90px; }
+      header { margin-top: 52px; }
       .mod-row-meta { display: none; }
       .tabs-bar { gap: 6px; padding: 6px; }
       .tab-btn { font-size: 0.78rem; padding: 10px 8px; }
@@ -697,13 +701,7 @@
   </div>
 
   <nav class="topbar" aria-label="Navegación principal">
-    <div class="topbar-left">
-      <button id="openProfileBtn" class="profile-chip" type="button" title="Abrir tu perfil">
-        <img id="topbarAvatar" class="profile-avatar" alt="Avatar de perfil" />
-        <span id="topbarNick" class="profile-chip-nick">Jugador</span>
-      </button>
-      <div class="brand">TINO MODS</div>
-    </div>
+    <div class="brand">TINO MODS</div>
     <div class="nav-actions">
       <button id="openCommunityBtn" class="nav-btn" type="button">Descargas</button>
       <button id="openDonationsBtn" class="nav-btn" type="button">Donaciones</button>
@@ -711,6 +709,12 @@
       <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
     </div>
   </nav>
+
+  <!-- PERFIL DEBAJO DE LA HOTBAR -->
+  <button id="openProfileBtn" class="profile-chip" type="button" title="Abrir tu perfil">
+    <img id="topbarAvatar" class="profile-avatar" src="./images_2.jpg" alt="Avatar de perfil" />
+    <span id="topbarNick" class="profile-chip-nick">Jugador</span>
+  </button>
 
   <header>
     <h1>TINO MODS</h1>
@@ -831,7 +835,7 @@
       </div>
 
       <div class="profile-hero">
-        <img id="profileAvatarLg" class="profile-avatar profile-avatar-lg" alt="Cara de skin de Minecraft" />
+        <img id="profileAvatarLg" class="profile-avatar profile-avatar-lg" src="./images_2.jpg" alt="Cara de skin de Minecraft" />
         <div style="display:flex; flex-direction:column; gap:6px; min-width:0;">
           <span class="stat-label">Jugador de TINO MODS</span>
           <strong id="profileNickDisplay" style="font-size:1.18rem; color:#fff;">Jugador</strong>
@@ -925,11 +929,11 @@
         <button id="closeDonationsBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <p>
-        Si te copan los mods y querés dar una mano para que salgan más proyectos en <strong>TINO MODS</strong> —y los futuros plugins de moderación—, podés invitarme un cafecito. No es obligatorio, pero suma un montón.
+        Si te copan los mods y querés dar una mano para que salgan más proyectos en <strong>TINO MODS</strong>, podés invitarme un cafecito. No es obligatorio, pero suma un montón.
       </p>
       <ul class="trust-list">
         <li><strong>Aporte opcional:</strong> no bloquea ninguna descarga gratuita del sitio.</li>
-        <li><strong>Destino:</strong> desarrollo de nuevos mods, plugins y soporte para la comunidad.</li>
+        <li><strong>Destino:</strong> desarrollo de nuevos mods y crecimiento de la comunidad.</li>
       </ul>
       <a
         class="btn-donate-cta"
@@ -1005,44 +1009,12 @@
       return Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
     }
 
-    // ====== CARA DE STEVE POR DEFECTO & EXTRACTOR DE SKIN ======
+    // ====== CARA DE STEVE POR DEFECTO (ARCHIVO DEL REPO) & EXTRACTOR DE SKIN ======
     const SKIN_AVATAR_KEY = "tino_mods_skin_face_v1";
-
-    function buildDefaultSteveFaceDataUrl() {
-      const c = document.createElement("canvas");
-      c.width = 8;
-      c.height = 8;
-      const ctx = c.getContext("2d");
-      const grid = [
-        "BBBBBBBB",
-        "BBBBBBBB",
-        "SSSSSSSS",
-        "SWWBBWWS",
-        "SSSSSSSS",
-        "SSNNNNSS",
-        "SSMMMMSS",
-        "SSMMMMSS"
-      ];
-      const palette = {
-        B: "#3b2314",
-        S: "#c59473",
-        W: "#ffffff",
-        N: "#8c5c43",
-        M: "#6b3e2b"
-      };
-      for (let y = 0; y < 8; y++) {
-        for (let x = 0; x < 8; x++) {
-          ctx.fillStyle = palette[grid[y][x]] || "#c59473";
-          ctx.fillRect(x, y, 1, 1);
-        }
-      }
-      return c.toDataURL("image/png");
-    }
-
-    const DEFAULT_STEVE_FACE = buildDefaultSteveFaceDataUrl();
+    const DEFAULT_STEVE_SRC = "./images_2.jpg";
 
     function getSkinFace() {
-      return localStorage.getItem(SKIN_AVATAR_KEY) || DEFAULT_STEVE_FACE;
+      return localStorage.getItem(SKIN_AVATAR_KEY) || DEFAULT_STEVE_SRC;
     }
 
     function applySkinFaceToUI() {
@@ -1190,9 +1162,7 @@
       if (!nick || !termsCheckbox.checked) return;
       localStorage.setItem(NICK_KEY, nick);
       localStorage.setItem(TERMS_KEY, "1");
-      if (!localStorage.getItem(SKIN_AVATAR_KEY)) {
-        localStorage.setItem(SKIN_AVATAR_KEY, DEFAULT_STEVE_FACE);
-      }
+      localStorage.removeItem(SKIN_AVATAR_KEY);
       applySkinFaceToUI();
       syncTopbarNick();
       warningModal.classList.remove("open");
@@ -1367,7 +1337,7 @@
     });
 
     document.getElementById("resetSkinBtn").addEventListener("click", () => {
-      localStorage.setItem(SKIN_AVATAR_KEY, DEFAULT_STEVE_FACE);
+      localStorage.removeItem(SKIN_AVATAR_KEY);
       applySkinFaceToUI();
       showToast("Volviste a la cara de Steve");
     });
