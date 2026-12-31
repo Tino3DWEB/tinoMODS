@@ -629,6 +629,7 @@
     <div class="brand">TINO MODS</div>
     <div class="nav-actions">
       <button id="openCommunityBtn" class="nav-btn" type="button">Descargas</button>
+      <button id="openMembersBtn" class="nav-btn" type="button">Comunidad</button>
       <button id="openDonationsBtn" class="nav-btn" type="button">Donaciones</button>
       <button id="openSecurityBtn" class="nav-btn" type="button">Seguridad</button>
       <button id="copyLinkBtn" class="nav-btn" type="button">Copiar link</button>
@@ -799,6 +800,21 @@
     </div>
   </div>
 
+  <!-- MODAL COMUNIDAD -->
+  <div id="membersModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="membersTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="membersTitle">Comunidad</h2>
+        <button id="closeMembersBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="community-meta">
+        <span id="membersSourceLabel">Cargando miembros...</span>
+        <button id="refreshMembersBtn" class="nav-btn" type="button">Actualizar</button>
+      </div>
+      <div id="membersList" class="community-list"></div>
+    </div>
+  </div>
+
   <!-- MODAL DONACIONES -->
   <div id="donationsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="donationsTitle">
     <div class="modal">
@@ -878,10 +894,11 @@
   </div>
 
   <script>
-    // ====== CONFIG DESCARGAS COMPARTIDAS ======
+    // ====== CONFIG DESCARGAS Y COMUNIDAD ======
     const SUPABASE_URL = "https://ppsdrwswdehjkbmbjwpj.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwc2Ryd3N3ZGVoamtibWJqd3BqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2Njg3NzQsImV4cCI6MjExNDI0NDc3NH0.qHC0iXILqlqsLyQJEkooLTFf8ES508r4wVrdiOQ_g4I";
     const SUPABASE_TABLE = "community_downloads";
+    const SUPABASE_MEMBERS_TABLE = "community_members";
 
     function isSupabaseConfigured() {
       return Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
@@ -971,10 +988,11 @@
       });
     });
 
-    // ====== NICK PERMANENTE, TÉRMINOS Y DESCARGAS ======
+    // ====== NICK PERMANENTE, TÉRMINOS, COMUNIDAD Y DESCARGAS ======
     const NICK_KEY = "tino_mods_user_nick_v1";
     const TERMS_KEY = "tino_mods_terms_accepted_v1";
     const COMMUNITY_LOCAL_KEY = "tino_mods_community_downloads_v1";
+    const MEMBERS_LOCAL_KEY = "tino_mods_community_members_v1";
 
     const warningModal = document.getElementById("warningModal");
     const termsForm = document.getElementById("termsForm");
@@ -983,6 +1001,9 @@
     const communityModal = document.getElementById("communityModal");
     const communityList = document.getElementById("communityList");
     const communitySourceLabel = document.getElementById("communitySourceLabel");
+    const membersModal = document.getElementById("membersModal");
+    const membersList = document.getElementById("membersList");
+    const membersSourceLabel = document.getElementById("membersSourceLabel");
 
     function getNick() { return (localStorage.getItem(NICK_KEY) || "").trim(); }
     function hasAcceptedTerms() { return localStorage.getItem(TERMS_KEY) === "1" && Boolean(getNick()); }
@@ -992,9 +1013,102 @@
       warningModal.classList.add("open");
     }
 
+    function getLocalMembersLog() {
+      try { return JSON.parse(localStorage.getItem(MEMBERS_LOCAL_KEY) || "[]"); } catch { return []; }
+    }
+
+    function saveLocalMemberLog(nick) {
+      const log = getLocalMembersLog();
+      if (log.some((m) => m.nick.toLowerCase() === nick.toLowerCase())) return;
+      log.unshift({
+        nick,
+        time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+      });
+      localStorage.setItem(MEMBERS_LOCAL_KEY, JSON.stringify(log.slice(0, 80)));
+    }
+
+    async function fetchRemoteMembersLog() {
+      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_MEMBERS_TABLE}?select=nick,created_at&order=created_at.desc&limit=80`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error(`GET ${res.status}`);
+      const rows = await res.json();
+      return rows.map((r) => ({
+        nick: r.nick,
+        time: formatTime(r.created_at)
+      }));
+    }
+
+    async function insertRemoteMember(nick) {
+      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_MEMBERS_TABLE}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({ nick })
+      });
+      if (!res.ok) throw new Error(`POST ${res.status}`);
+    }
+
+    function renderMembersRows(log, sourceText) {
+      membersSourceLabel.textContent = sourceText;
+      membersList.innerHTML = "";
+      if (!log.length) {
+        membersList.innerHTML = '<div class="empty-state"><p>Todavía no entraron usuarios a la comunidad.</p></div>';
+        return;
+      }
+      for (const entry of log) {
+        const row = document.createElement("div");
+        row.className = "community-item";
+        const text = document.createElement("span");
+        const strong = document.createElement("strong");
+        strong.textContent = entry.nick;
+        text.append(strong, ", bienvenido a la comunidad");
+        const time = document.createElement("span");
+        time.className = "community-time";
+        time.textContent = entry.time;
+        row.append(text, time);
+        membersList.appendChild(row);
+      }
+    }
+
+    async function renderMembers() {
+      if (!isSupabaseConfigured()) {
+        renderMembersRows(getLocalMembersLog(), "Modo local");
+        return;
+      }
+      membersSourceLabel.textContent = "Sincronizando comunidad...";
+      try {
+        const remoteLog = await fetchRemoteMembersLog();
+        renderMembersRows(remoteLog, "Comunidad global");
+      } catch {
+        renderMembersRows(getLocalMembersLog(), "Sin conexión global — mostrando miembros locales");
+      }
+    }
+
+    async function registerMemberJoin(nick) {
+      if (!nick) return;
+      saveLocalMemberLog(nick);
+      if (isSupabaseConfigured()) {
+        try {
+          await insertRemoteMember(nick);
+        } catch {
+          // Si la tabla community_members aún no existe, mantiene el registro local sin romper la UX.
+        }
+      }
+    }
+
     if (!hasAcceptedTerms()) openWarningModal();
 
-    termsForm.addEventListener("submit", (e) => {
+    termsForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (hasAcceptedTerms()) return;
       const nick = nickInput.value.trim();
@@ -1002,7 +1116,8 @@
       localStorage.setItem(NICK_KEY, nick);
       localStorage.setItem(TERMS_KEY, "1");
       warningModal.classList.remove("open");
-      showToast(`Nick bloqueado como ${nick}`);
+      await registerMemberJoin(nick);
+      showToast(`${nick}, bienvenido a la comunidad`);
     });
 
     function getLocalCommunityLog() {
@@ -1117,6 +1232,14 @@
     document.getElementById("refreshCommunityBtn").addEventListener("click", renderCommunity);
     document.getElementById("closeCommunityBtn").addEventListener("click", () => communityModal.classList.remove("open"));
     communityModal.addEventListener("click", (e) => { if (e.target === communityModal) communityModal.classList.remove("open"); });
+
+    document.getElementById("openMembersBtn").addEventListener("click", () => {
+      membersModal.classList.add("open");
+      renderMembers();
+    });
+    document.getElementById("refreshMembersBtn").addEventListener("click", renderMembers);
+    document.getElementById("closeMembersBtn").addEventListener("click", () => membersModal.classList.remove("open"));
+    membersModal.addEventListener("click", (e) => { if (e.target === membersModal) membersModal.classList.remove("open"); });
 
     // ====== MODAL DONACIONES ======
     const donationsModal = document.getElementById("donationsModal");
@@ -1326,12 +1449,17 @@
         closeDrawer();
         securityModal.classList.remove("open");
         communityModal.classList.remove("open");
+        membersModal.classList.remove("open");
         donationsModal.classList.remove("open");
         guideModal.classList.remove("open");
       }
     });
 
+    if (hasAcceptedTerms()) {
+      registerMemberJoin(getNick());
+    }
     renderCommunity();
+    renderMembers();
   </script>
 </body>
 </html>
