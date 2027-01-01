@@ -590,20 +590,41 @@
     }
     .btn-donate-cta:hover { background: #e2e8f0; }
 
-    .warning-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
+    .terms-form { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+    .terms-form label { font-size: 0.78rem; font-weight: 700; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.06em; }
+    .terms-form input[type="text"] {
+      width: 100%;
+      background: rgba(8, 10, 16, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      padding: 11px 13px;
+      color: #ffffff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .terms-form input[type="text"]:focus { border-color: rgba(255, 255, 255, 0.45); }
+    .nick-error {
+      color: #f87171;
+      font-size: 0.82rem;
+      font-weight: 800;
+      min-height: 18px;
+    }
+    .check-row { display: flex; align-items: flex-start; gap: 9px; font-size: 0.83rem; color: #cbd5e1; line-height: 1.45; cursor: pointer; text-transform: none !important; font-weight: 500 !important; }
+    .check-row input { margin-top: 3px; }
     .btn-accept {
       background: #ffffff;
       color: #070910;
       border: none;
       border-radius: 7px;
-      padding: 11px 16px;
+      padding: 12px 16px;
       font-weight: 900;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       letter-spacing: 0.05em;
       text-transform: uppercase;
       cursor: pointer;
     }
     .btn-accept:hover { background: #e2e8f0; }
+    .btn-accept:disabled { opacity: 0.6; cursor: wait; }
 
     @media (max-width: 640px) {
       .topbar { padding: 0 12px; }
@@ -921,7 +942,7 @@
     </div>
   </div>
 
-  <!-- AVISO SOLO ANTES DE DESCARGAR -->
+  <!-- AVISO + NICK (SOLO ANTES DE DESCARGAR) -->
   <div id="warningModal" class="modal-backdrop warning-layer" role="dialog" aria-modal="true" aria-labelledby="warningTitle">
     <div class="modal">
       <div class="modal-head">
@@ -931,10 +952,16 @@
       <p>
         Vas a descargar un mod independiente en formato <code>.jar</code> para Minecraft. Si querés comprobarlo antes de meterlo en tu carpeta <code>mods/</code>, podés escanearlo en VirusTotal desde <strong>Seguridad</strong>.
       </p>
-      <div class="warning-actions">
-        <button id="cancelDownloadBtn" class="nav-btn" type="button">Cancelar</button>
-        <button id="confirmDownloadBtn" class="btn-accept" type="button">Descargar igual</button>
-      </div>
+      <form id="termsForm" class="terms-form">
+        <label for="nickInput">Tu nombre o nick (no se puede cambiar después)</label>
+        <input id="nickInput" type="text" maxlength="24" placeholder="Ej: Pepito11" required />
+        <div id="nickError" class="nick-error" role="alert" aria-live="polite"></div>
+        <label class="check-row">
+          <input id="termsCheckbox" type="checkbox" required />
+          <span>Acepto los términos de uso y entiendo que puedo verificar el archivo antes de instalarlo.</span>
+        </label>
+        <button id="acceptTermsBtn" class="btn-accept" type="submit">Aceptar y descargar</button>
+      </form>
     </div>
   </div>
 
@@ -1062,7 +1089,9 @@
       });
     });
 
-    // ====== COMUNIDAD Y DESCARGAS ======
+    // ====== NICK, COMUNIDAD Y DESCARGAS ======
+    const NICK_KEY = "tino_mods_user_nick_v1";
+    const TERMS_KEY = "tino_mods_terms_accepted_v1";
     const COMMUNITY_LOCAL_KEY = "tino_mods_community_downloads_v2";
     const MEMBERS_LOCAL_KEY = "tino_mods_community_members_v1";
 
@@ -1070,8 +1099,11 @@
 
     const warningModal = document.getElementById("warningModal");
     const closeWarningBtn = document.getElementById("closeWarningBtn");
-    const cancelDownloadBtn = document.getElementById("cancelDownloadBtn");
-    const confirmDownloadBtn = document.getElementById("confirmDownloadBtn");
+    const termsForm = document.getElementById("termsForm");
+    const nickInput = document.getElementById("nickInput");
+    const nickError = document.getElementById("nickError");
+    const acceptTermsBtn = document.getElementById("acceptTermsBtn");
+    const termsCheckbox = document.getElementById("termsCheckbox");
     const communityModal = document.getElementById("communityModal");
     const communityList = document.getElementById("communityList");
     const communitySourceLabel = document.getElementById("communitySourceLabel");
@@ -1079,7 +1111,11 @@
     const membersList = document.getElementById("membersList");
     const membersSourceLabel = document.getElementById("membersSourceLabel");
 
+    function getNick() { return (localStorage.getItem(NICK_KEY) || "").trim(); }
+    function hasAcceptedTerms() { return localStorage.getItem(TERMS_KEY) === "1" && Boolean(getNick()); }
+
     function openWarningModal() {
+      nickError.textContent = "";
       warningModal.classList.add("open");
     }
 
@@ -1087,16 +1123,34 @@
       warningModal.classList.remove("open");
     }
 
+    function requestDownloadWithNotice() {
+      if (hasAcceptedTerms()) {
+        triggerRealDownload();
+      } else {
+        openWarningModal();
+      }
+    }
+
     closeWarningBtn.addEventListener("click", closeWarningModal);
-    cancelDownloadBtn.addEventListener("click", closeWarningModal);
     warningModal.addEventListener("click", (e) => { if (e.target === warningModal) closeWarningModal(); });
-    confirmDownloadBtn.addEventListener("click", () => {
-      closeWarningModal();
-      triggerRealDownload();
-    });
 
     function getLocalMembersLog() {
       try { return JSON.parse(localStorage.getItem(MEMBERS_LOCAL_KEY) || "[]"); } catch { return []; }
+    }
+
+    function isNickTakenLocally(nick) {
+      const target = nick.trim().toLowerCase();
+      return getLocalMembersLog().some((m) => (m.nick || "").trim().toLowerCase() === target);
+    }
+
+    function saveLocalMemberLog(nick) {
+      const log = getLocalMembersLog();
+      if (isNickTakenLocally(nick)) return;
+      log.unshift({
+        nick,
+        time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+      });
+      localStorage.setItem(MEMBERS_LOCAL_KEY, JSON.stringify(log.slice(0, 80)));
     }
 
     function formatTime(isoOrText) {
@@ -1121,6 +1175,41 @@
         nick: r.nick,
         time: formatTime(r.created_at)
       }));
+    }
+
+    async function checkRemoteNickTaken(nick) {
+      if (!isSupabaseConfigured()) return false;
+      const encoded = encodeURIComponent(nick.trim());
+      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_MEMBERS_TABLE}?select=nick&nick=ilike.${encoded}&limit=1`;
+      const res = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) return false;
+      const rows = await res.json();
+      return Array.isArray(rows) && rows.length > 0;
+    }
+
+    async function insertRemoteMember(nick) {
+      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_MEMBERS_TABLE}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({ nick })
+      });
+      if (res.status === 409) {
+        const err = new Error("DUPLICATE_NICK");
+        err.code = "DUPLICATE_NICK";
+        throw err;
+      }
+      if (!res.ok) throw new Error(`POST ${res.status}`);
     }
 
     function renderMembersRows(log, sourceText) {
@@ -1158,6 +1247,55 @@
         renderMembersRows(getLocalMembersLog(), "Sin conexión global — mostrando miembros locales");
       }
     }
+
+    async function registerMemberJoin(nick) {
+      if (!nick) return;
+      saveLocalMemberLog(nick);
+      if (isSupabaseConfigured()) {
+        try {
+          await insertRemoteMember(nick);
+        } catch (err) {
+          if (err && err.code === "DUPLICATE_NICK") throw err;
+        }
+      }
+    }
+
+    nickInput.addEventListener("input", () => {
+      nickError.textContent = "";
+    });
+
+    termsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nick = nickInput.value.trim();
+      if (!nick || !termsCheckbox.checked) return;
+
+      acceptTermsBtn.disabled = true;
+      nickError.textContent = "";
+
+      try {
+        if (!hasAcceptedTerms()) {
+          if (isNickTakenLocally(nick) || await checkRemoteNickTaken(nick)) {
+            nickError.textContent = "Este nombre ya esta en uso";
+            return;
+          }
+          await registerMemberJoin(nick);
+          localStorage.setItem(NICK_KEY, nick);
+          localStorage.setItem(TERMS_KEY, "1");
+        }
+        closeWarningModal();
+        showToast(`${nick}, bienvenido a la comunidad`);
+        await renderMembers();
+        triggerRealDownload();
+      } catch (err) {
+        if (err && err.code === "DUPLICATE_NICK") {
+          nickError.textContent = "Este nombre ya esta en uso";
+        } else {
+          nickError.textContent = "No se pudo validar el nick. Intentá de nuevo.";
+        }
+      } finally {
+        acceptTermsBtn.disabled = false;
+      }
+    });
 
     function getLocalCommunityLog() {
       try { return JSON.parse(localStorage.getItem(COMMUNITY_LOCAL_KEY) || "[]"); } catch { return []; }
@@ -1239,7 +1377,7 @@
     }
 
     async function recordDownload(modName) {
-      const nick = "Jugador";
+      const nick = getNick() || "Jugador";
       const localEntry = {
         nick,
         modName,
@@ -1349,7 +1487,7 @@
 
     directFallbackLink.addEventListener("click", (e) => {
       e.preventDefault();
-      openWarningModal();
+      requestDownloadWithNotice();
     });
 
     downloadLink.addEventListener("pointerenter", (e) => {
@@ -1469,9 +1607,9 @@
           downloadLink.classList.add("broken");
           drawCracks(0);
           spawnParticles(downloadLink.getBoundingClientRect(), 28, darkColors);
-          mineLabel.textContent = "Listo para descargar";
-          mineHint.textContent = "Bloque roto — confirmá el aviso";
-          openWarningModal();
+          mineLabel.textContent = hasAcceptedTerms() ? "¡Descargando!" : "Listo para descargar";
+          mineHint.textContent = hasAcceptedTerms() ? "Bloque roto — iniciando descarga" : "Bloque roto — completá el aviso";
+          requestDownloadWithNotice();
           setTimeout(() => {
             isBroken = false;
             downloadLink.classList.remove("broken");
