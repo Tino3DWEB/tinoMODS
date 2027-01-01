@@ -417,7 +417,35 @@
       font-size: 0.78rem;
       color: #e2e8f0;
       word-break: break-all;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
+
+    .inline-copy-btn {
+      background: var(--btn-bg);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      font-family: 'Inter', system-ui, sans-serif;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .inline-copy-btn:hover { background: var(--btn-hover); border-color: var(--border-strong); }
+
+    .direct-fallback-link {
+      display: block;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      margin-top: 8px;
+    }
+    .direct-fallback-link:hover { color: #ffffff; text-decoration: underline; }
 
     .mine-wrapper { position: relative; width: 100%; }
 
@@ -780,7 +808,13 @@
 
       <div class="drawer-section">
         <h3>Archivo</h3>
-        <div class="file-box" id="drawerFile">robleis_horror-neoforge-26.1-26.3.jar</div>
+        <div class="file-box">
+          <span id="drawerFile">robleis_horror-neoforge-26.1-26.3.jar</span>
+        </div>
+        <div class="file-box">
+          <span id="drawerSha">SHA-256: publicar hash del build</span>
+          <button id="copyShaBtn" class="inline-copy-btn" type="button">Copiar</button>
+        </div>
       </div>
 
       <div class="mine-wrapper">
@@ -794,6 +828,14 @@
           <canvas id="crackCanvas"></canvas>
         </a>
         <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
+        <a
+          id="directFallbackLink"
+          class="direct-fallback-link"
+          href="./robleis_horror-neoforge-26.1-26.3.jar"
+          download="robleis_horror-neoforge-26.1-26.3.jar"
+        >
+          Descarga directa sin minar
+        </a>
       </div>
     </div>
   </aside>
@@ -905,7 +947,7 @@
       <ul class="trust-list">
         <li><strong>Solo mods (.jar):</strong> no se distribuyen ejecutables <code>.exe</code> ni instaladores externos.</li>
         <li><strong>Sin cuentas sensibles:</strong> no se solicitan contraseñas ni datos de pago.</li>
-        <li><strong>Verificación independiente:</strong> si lo preferís, subí el <code>.jar</code> a VirusTotal antes de instalarlo.</li>
+        <li><strong>Verificación independiente:</strong> podés cotejar el hash SHA-256 en el drawer o subir el <code>.jar</code> a VirusTotal antes de instalarlo.</li>
       </ul>
       <div class="socials">
         <a class="social-link" href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">
@@ -924,14 +966,15 @@
     </div>
   </div>
 
-  <!-- WARNING DE PRIMERA VISITA + NICK PERMANENTE + ACEPTAR TÉRMINOS -->
+  <!-- AVISO + NICK PERMANENTE (SOLO AL DESCARGAR SI NO ACEPTÓ) -->
   <div id="warningModal" class="modal-backdrop warning-layer" role="dialog" aria-modal="true" aria-labelledby="warningTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="warningTitle"><span class="warning-label">WARNING / ADVERTENCIA</span></h2>
+        <h2 id="warningTitle"><span class="warning-label">AVISO DE DESCARGA</span></h2>
+        <button id="closeWarningBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
       </div>
       <p>
-        Los mods disponibles en este sitio son proyectos independientes hechos por un creador de contenido de 16 años, sin fines maliciosos ni intención de causar problemas. No deberían traer ningún virus o malware, pero si no confiás, andá al apartado de <strong>Seguridad</strong> y escaneá cualquier mod antes de usarlo. El nick que ingreses quedará guardado de forma permanente en este navegador.
+        Los mods disponibles en este sitio son proyectos independientes sin fines maliciosos. Si preferís verificarlos antes de instalarlos, revisá el apartado de <strong>Seguridad</strong> o escaneá el <code>.jar</code> en VirusTotal. El nick que ingreses se usará para el registro de descargas.
       </p>
       <form id="termsForm" class="terms-form">
         <label for="nickInput">Tu nombre o nick (no se puede cambiar después)</label>
@@ -939,9 +982,9 @@
         <div id="nickError" class="nick-error" role="alert" aria-live="polite"></div>
         <label class="check-row">
           <input id="termsCheckbox" type="checkbox" required />
-          <span>Acepto los términos de uso, entiendo el aviso de seguridad y autorizo descargas de este sitio web.</span>
+          <span>Acepto los términos de uso y entiendo que puedo verificar el archivo antes de instalarlo.</span>
         </label>
-        <button id="acceptTermsBtn" class="btn-accept" type="submit">Aceptar términos y continuar</button>
+        <button id="acceptTermsBtn" class="btn-accept" type="submit">Aceptar y descargar</button>
       </form>
     </div>
   </div>
@@ -952,7 +995,6 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwc2Ryd3N3ZGVoamtibWJqd3BqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2Njg3NzQsImV4cCI6MjExNDI0NDc3NH0.qHC0iXILqlqsLyQJEkooLTFf8ES508r4wVrdiOQ_g4I";
     const SUPABASE_TABLE = "community_downloads";
     const SUPABASE_MEMBERS_TABLE = "community_members";
-    // Solo muestra descargas realizadas a partir de este momento (UTC)
     const DOWNLOADS_RESET_AFTER = "2027-01-01T03:16:00Z";
 
     const JAR_BUILDS = {
@@ -962,6 +1004,7 @@
         loaderText: "Release jugable · 26.1–26.3",
         file: "robleis_horror-neoforge-26.1-26.3.jar",
         href: "./robleis_horror-neoforge-26.1-26.3.jar",
+        sha256: "publicar hash del build",
         feedName: "Robleis Horror (.Jar Moderno 26.1–26.3)"
       },
       antiguo: {
@@ -970,10 +1013,12 @@
         loaderText: "Release jugable · 1.21.2–1.21.8",
         file: "robleis_horror-neoforge-1.21.2-1.21.8-v2.jar",
         href: "./robleis_horror-neoforge-1.21.2-1.21.8-v2.jar",
+        sha256: "publicar hash del build",
         feedName: "Robleis Horror (.Jar Antiguo 1.21.2–1.21.8 v2)"
       }
     };
     let activeJarKey = "moderno";
+    let pendingDownloadAfterTerms = false;
 
     function resolveRepoFileUrl(relHref) {
       try {
@@ -1077,10 +1122,10 @@
     const COMMUNITY_LOCAL_KEY = "tino_mods_community_downloads_v2";
     const MEMBERS_LOCAL_KEY = "tino_mods_community_members_v1";
 
-    // Limpia el historial local viejo de descargas
     localStorage.removeItem("tino_mods_community_downloads_v1");
 
     const warningModal = document.getElementById("warningModal");
+    const closeWarningBtn = document.getElementById("closeWarningBtn");
     const termsForm = document.getElementById("termsForm");
     const nickInput = document.getElementById("nickInput");
     const nickError = document.getElementById("nickError");
@@ -1096,11 +1141,16 @@
     function getNick() { return (localStorage.getItem(NICK_KEY) || "").trim(); }
     function hasAcceptedTerms() { return localStorage.getItem(TERMS_KEY) === "1" && Boolean(getNick()); }
 
-    function openWarningModal() {
-      if (hasAcceptedTerms()) return;
+    function openWarningModal(triggerDownloadAfter = false) {
+      pendingDownloadAfterTerms = triggerDownloadAfter;
       nickError.textContent = "";
       warningModal.classList.add("open");
     }
+
+    closeWarningBtn.addEventListener("click", () => {
+      pendingDownloadAfterTerms = false;
+      warningModal.classList.remove("open");
+    });
 
     function getLocalMembersLog() {
       try { return JSON.parse(localStorage.getItem(MEMBERS_LOCAL_KEY) || "[]"); } catch { return []; }
@@ -1220,15 +1270,12 @@
       }
     }
 
-    if (!hasAcceptedTerms()) openWarningModal();
-
     nickInput.addEventListener("input", () => {
       nickError.textContent = "";
     });
 
     termsForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (hasAcceptedTerms()) return;
       const nick = nickInput.value.trim();
       if (!nick || !termsCheckbox.checked) return;
 
@@ -1236,17 +1283,21 @@
       nickError.textContent = "";
 
       try {
-        if (isNickTakenLocally(nick) || await checkRemoteNickTaken(nick)) {
-          nickError.textContent = "Este nombre ya esta en uso";
-          return;
+        if (!hasAcceptedTerms()) {
+          if (isNickTakenLocally(nick) || await checkRemoteNickTaken(nick)) {
+            nickError.textContent = "Este nombre ya esta en uso";
+            return;
+          }
+          await registerMemberJoin(nick);
+          localStorage.setItem(NICK_KEY, nick);
+          localStorage.setItem(TERMS_KEY, "1");
         }
-
-        await registerMemberJoin(nick);
-        localStorage.setItem(NICK_KEY, nick);
-        localStorage.setItem(TERMS_KEY, "1");
+        const shouldDownload = pendingDownloadAfterTerms;
+        pendingDownloadAfterTerms = false;
         warningModal.classList.remove("open");
         showToast(`${nick}, bienvenido a la comunidad`);
         await renderMembers();
+        if (shouldDownload) triggerRealDownload();
       } catch (err) {
         if (err && err.code === "DUPLICATE_NICK") {
           nickError.textContent = "Este nombre ya esta en uso";
@@ -1423,6 +1474,7 @@
 
     // ====== PICO ANIMADO Y MINADO ======
     const downloadLink = document.getElementById("downloadLink");
+    const directFallbackLink = document.getElementById("directFallbackLink");
     const pickaxeCursor = document.getElementById("pickaxeCursor");
     const mineLabel = document.getElementById("mineLabel");
     const mineHint = document.getElementById("mineHint");
@@ -1440,8 +1492,11 @@
       document.getElementById("drawerLoader").textContent = build.loaderText;
       document.getElementById("drawerVersion").textContent = build.versionText;
       document.getElementById("drawerFile").textContent = build.file;
+      document.getElementById("drawerSha").textContent = `SHA-256: ${build.sha256}`;
       downloadLink.setAttribute("href", fullUrl);
       downloadLink.setAttribute("download", build.file);
+      directFallbackLink.setAttribute("href", fullUrl);
+      directFallbackLink.setAttribute("download", build.file);
       if (!isBroken) {
         mineLabel.textContent = `Descargar ${build.label}`;
       }
@@ -1449,6 +1504,22 @@
 
     document.querySelectorAll(".jar-option-btn").forEach((btn) => {
       btn.addEventListener("click", () => selectJarBuild(btn.dataset.jar));
+    });
+
+    document.getElementById("copyShaBtn").addEventListener("click", async () => {
+      const build = JAR_BUILDS[activeJarKey] || JAR_BUILDS.moderno;
+      try {
+        await navigator.clipboard.writeText(build.sha256);
+        showToast("SHA-256 copiado");
+      } catch {
+        showToast("No se pudo copiar el SHA-256");
+      }
+    });
+
+    directFallbackLink.addEventListener("click", () => {
+      const build = JAR_BUILDS[activeJarKey] || JAR_BUILDS.moderno;
+      recordDownload(build.feedName);
+      showToast(`Descargando ${build.file}`);
     });
 
     downloadLink.addEventListener("pointerenter", (e) => {
@@ -1546,10 +1617,6 @@
     downloadLink.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       if (isBroken) return;
-      if (!hasAcceptedTerms()) {
-        openWarningModal();
-        return;
-      }
       e.preventDefault();
       downloadLink.classList.add("mining");
       pickaxeCursor.classList.add("mining");
@@ -1574,7 +1641,11 @@
           spawnParticles(downloadLink.getBoundingClientRect(), 28, darkColors);
           mineLabel.textContent = "¡Descargando!";
           mineHint.textContent = "Bloque roto — iniciando descarga";
-          triggerRealDownload();
+          if (!hasAcceptedTerms()) {
+            openWarningModal(true);
+          } else {
+            triggerRealDownload();
+          }
           setTimeout(() => {
             isBroken = false;
             downloadLink.classList.remove("broken");
@@ -1610,6 +1681,8 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeDrawer();
+        pendingDownloadAfterTerms = false;
+        warningModal.classList.remove("open");
         securityModal.classList.remove("open");
         communityModal.classList.remove("open");
         membersModal.classList.remove("open");
@@ -1619,9 +1692,6 @@
     });
 
     selectJarBuild("moderno");
-    if (hasAcceptedTerms()) {
-      registerMemberJoin(getNick());
-    }
     renderCommunity();
     renderMembers();
   </script>
