@@ -377,37 +377,6 @@
     .drawer-section h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 800; }
     .drawer-section p { font-size: 0.87rem; line-height: 1.55; color: #cbd5e1; }
 
-    .jar-selector {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .jar-option-btn {
-      background: var(--btn-bg);
-      color: var(--text-muted);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 7px;
-      padding: 10px 12px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .jar-option-btn small { font-size: 0.68rem; font-weight: 600; opacity: 0.8; }
-    .jar-option-btn:hover { background: var(--btn-hover); color: #ffffff; }
-    .jar-option-btn.active {
-      background: #141824;
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.45);
-      box-shadow: inset 0 -2px 0 #ffffff;
-    }
-
     .file-box {
       background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -418,16 +387,6 @@
       color: #e2e8f0;
       word-break: break-all;
     }
-
-    .direct-fallback-link {
-      display: block;
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      text-decoration: none;
-      margin-top: 8px;
-    }
-    .direct-fallback-link:hover { color: #ffffff; text-decoration: underline; }
 
     .mine-wrapper { position: relative; width: 100%; }
 
@@ -455,6 +414,7 @@
     }
 
     .btn-download:hover { background-color: var(--btn-hover); border-color: rgba(255, 255, 255, 0.42); }
+    .btn-download:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
     .btn-download.mining { animation: mcShake 0.08s infinite; }
     .btn-download.broken { background-color: rgba(11, 11, 15, 0.55); border-color: rgba(255, 255, 255, 0.14); color: #94a3b8; box-shadow: none; cursor: pointer; }
 
@@ -592,7 +552,9 @@
 
     .terms-form { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
     .terms-form label { font-size: 0.78rem; font-weight: 700; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.06em; }
-    .terms-form input[type="text"] {
+    .terms-form input[type="text"],
+    .terms-form input[type="url"],
+    .terms-form select {
       width: 100%;
       background: rgba(8, 10, 16, 0.95);
       border: 1px solid rgba(255, 255, 255, 0.2);
@@ -602,7 +564,9 @@
       font-size: 0.92rem;
       outline: none;
     }
-    .terms-form input[type="text"]:focus { border-color: rgba(255, 255, 255, 0.45); }
+    .terms-form input[type="text"]:focus,
+    .terms-form input[type="url"]:focus,
+    .terms-form select:focus { border-color: rgba(255, 255, 255, 0.45); }
     .nick-error {
       color: #f87171;
       font-size: 0.82rem;
@@ -676,6 +640,7 @@
   <nav class="topbar" aria-label="Navegación principal">
     <div class="brand">TINO MODS</div>
     <div class="nav-actions">
+      <button id="openReelsBtn" class="nav-btn" type="button">Reels</button>
       <button id="openCommunityBtn" class="nav-btn" type="button">Descargas</button>
       <button id="openMembersBtn" class="nav-btn" type="button">Comunidad</button>
       <button id="openDonationsBtn" class="nav-btn" type="button">Donaciones</button>
@@ -711,9 +676,9 @@
           <div class="mod-row-top">
             <span class="mod-row-title">Robleis Horror</span>
             <span class="badge">Terror</span>
-            <span class="badge">26.1–26.3 / 1.21.2–1.21.8</span>
+            <span class="badge">NeoForge 26.3</span>
           </div>
-          <p class="mod-row-desc">Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia (Release jugable).</p>
+          <p class="mod-row-desc">Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.</p>
         </div>
         <div class="mod-row-meta">
           <span class="open-label">Ver detalles →</span>
@@ -757,64 +722,80 @@
           <h2 id="drawerTitle">Robleis Horror</h2>
           <div class="drawer-badges">
             <span class="badge" id="drawerCategory">Terror</span>
-            <span class="badge" id="drawerLoader">Release jugable · 26.1–26.3</span>
+            <span class="badge" id="drawerLoader">NeoForge 26.3</span>
           </div>
         </div>
       </div>
 
       <div class="stat-box">
-        <span class="stat-label">Compatibilidad</span>
-        <span class="stat-value" id="drawerVersion">MC 26.1–26.3 (Moderno)</span>
+        <span class="stat-label">Versión del mod</span>
+        <span class="stat-value" id="drawerVersion">v12 (26.3)</span>
       </div>
 
       <div class="drawer-section">
         <h3>Descripción del mod</h3>
         <p id="drawerDesc">
-          Mod de terror y persecución inspirado en Robleis para Minecraft. Versión jugable lista para supervivencia nocturna, con dos builds disponibles según tu versión.
+          Mod de terror y persecución inspirado en Robleis para Minecraft NeoForge. Añade eventos de acecho, apariciones inesperadas, sombras y screamers pensados para partidas de supervivencia nocturnas.
         </p>
       </div>
 
       <div class="drawer-section">
-        <h3>Elegí tu build (.JAR)</h3>
-        <div class="jar-selector" role="group" aria-label="Seleccionar versión de JAR">
-          <button type="button" class="jar-option-btn active" data-jar="moderno">
-            .Jar Moderno
-            <small>26.1 – 26.3</small>
-          </button>
-          <button type="button" class="jar-option-btn" data-jar="antiguo">
-            .Jar Antiguo
-            <small>1.21.2 – 1.21.8 (v2)</small>
-          </button>
-        </div>
+        <h3>Archivo</h3>
+        <div class="file-box" id="drawerFile">robleis_stalker-neoforge-26.3-v12.jar</div>
       </div>
 
       <div class="drawer-section">
-        <h3>Archivo</h3>
-        <div class="file-box" id="drawerFile">robleis_horror-neoforge-26.1-26.3.jar</div>
+        <h3>Kit para creadores</h3>
+        <button id="copyCreditsBtn" class="nav-btn" type="button">Copiar créditos para video / Short</button>
       </div>
 
       <div class="mine-wrapper">
         <a
           id="downloadLink"
           class="btn-download"
-          href="./robleis_horror-neoforge-26.1-26.3.jar"
-          download="robleis_horror-neoforge-26.1-26.3.jar"
+          href="./robleis_stalker-neoforge-26.3-v12.jar"
+          download="robleis_stalker-neoforge-26.3-v12.jar"
         >
-          <span class="mine-label" id="mineLabel">Descargar .Jar Moderno</span>
+          <span class="mine-label" id="mineLabel">Descargar .JAR</span>
           <canvas id="crackCanvas"></canvas>
         </a>
         <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
-        <a
-          id="directFallbackLink"
-          class="direct-fallback-link"
-          href="./robleis_horror-neoforge-26.1-26.3.jar"
-          download="robleis_horror-neoforge-26.1-26.3.jar"
-        >
-          Descarga directa sin minar
-        </a>
       </div>
     </div>
   </aside>
+
+  <!-- MODAL REELS -->
+  <div id="reelsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reelsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="reelsTitle">Reels</h2>
+        <button id="closeReelsBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+      </div>
+
+      <p>
+        Pegá el link de tu Short, TikTok o Reel probando <strong>solo mods de TINO MODS</strong>. Si es de otro mod o no cumple, se borra.
+      </p>
+
+      <form id="reelForm" class="terms-form">
+        <label for="reelModSelect">Mod de TINO MODS</label>
+        <select id="reelModSelect" required>
+          <option value="Robleis Horror">Robleis Horror (NeoForge 26.3)</option>
+        </select>
+
+        <label for="reelUrlInput">URL del video (YouTube, TikTok o Instagram)</label>
+        <input id="reelUrlInput" type="url" required placeholder="https://www.youtube.com/shorts/..." />
+        <div id="reelError" class="nick-error" role="alert" aria-live="polite"></div>
+
+        <button id="submitReelBtn" class="btn-accept" type="submit">Enviar reel para revisión</button>
+      </form>
+
+      <div class="community-meta">
+        <span id="reelsSourceLabel">Cargando reels...</span>
+        <button id="refreshReelsBtn" class="nav-btn" type="button">Actualizar</button>
+      </div>
+      <div id="reelsList" class="community-list"></div>
+    </div>
+  </div>
 
   <!-- MODAL GUÍA DE INSTALACIÓN -->
   <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
@@ -825,12 +806,12 @@
       </div>
       <div class="guide-grid">
         <article class="guide-card">
-          <h3>NeoForge / Builds</h3>
+          <h3>NeoForge</h3>
           <ol class="guide-steps">
-            <li>Elegí <strong>.Jar Moderno</strong> (26.1–26.3) o <strong>.Jar Antiguo</strong> (1.21.2–1.21.8).</li>
+            <li>Descargá el <code>.jar</code> desde el panel del mod.</li>
             <li>Apretá <strong>Windows + R</strong>, escribí <code>%appdata%</code> y dale Enter.</li>
             <li>Pegá el archivo en <code>.minecraft/mods/</code>.</li>
-            <li>Iniciá Minecraft con tu perfil.</li>
+            <li>Iniciá Minecraft con NeoForge.</li>
           </ol>
         </article>
         <article class="guide-card">
@@ -942,15 +923,14 @@
     </div>
   </div>
 
-  <!-- AVISO + NICK (SOLO ANTES DE DESCARGAR) -->
+  <!-- WARNING DE PRIMERA VISITA + NICK PERMANENTE + ACEPTAR TÉRMINOS -->
   <div id="warningModal" class="modal-backdrop warning-layer" role="dialog" aria-modal="true" aria-labelledby="warningTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="warningTitle"><span class="warning-label">AVISO ANTES DE DESCARGAR</span></h2>
-        <button id="closeWarningBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+        <h2 id="warningTitle"><span class="warning-label">WARNING / ADVERTENCIA</span></h2>
       </div>
       <p>
-        Vas a descargar un mod independiente en formato <code>.jar</code> para Minecraft. Si querés comprobarlo antes de meterlo en tu carpeta <code>mods/</code>, podés escanearlo en VirusTotal desde <strong>Seguridad</strong>.
+        Los mods disponibles en este sitio son proyectos independientes hechos por un creador de contenido indie, sin fines maliciosos ni intención de causar problemas. No deberían traer ningún virus o malware, pero si no confiás, andá al apartado de <strong>Seguridad</strong> y escaneá cualquier mod antes de usarlo. El nick que ingreses quedará guardado de forma permanente en este navegador.
       </p>
       <form id="termsForm" class="terms-form">
         <label for="nickInput">Tu nombre o nick (no se puede cambiar después)</label>
@@ -958,48 +938,20 @@
         <div id="nickError" class="nick-error" role="alert" aria-live="polite"></div>
         <label class="check-row">
           <input id="termsCheckbox" type="checkbox" required />
-          <span>Acepto los términos de uso y entiendo que puedo verificar el archivo antes de instalarlo.</span>
+          <span>Acepto los términos de uso, entiendo el aviso de seguridad y autorizo descargas de este sitio web.</span>
         </label>
-        <button id="acceptTermsBtn" class="btn-accept" type="submit">Aceptar y descargar</button>
+        <button id="acceptTermsBtn" class="btn-accept" type="submit">Aceptar términos y continuar</button>
       </form>
     </div>
   </div>
 
   <script>
-    // ====== CONFIG DESCARGAS Y COMUNIDAD ======
+    // ====== CONFIG DESCARGAS, COMUNIDAD Y REELS ======
     const SUPABASE_URL = "https://ppsdrwswdehjkbmbjwpj.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwc2Ryd3N3ZGVoamtibWJqd3BqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2Njg3NzQsImV4cCI6MjExNDI0NDc3NH0.qHC0iXILqlqsLyQJEkooLTFf8ES508r4wVrdiOQ_g4I";
     const SUPABASE_TABLE = "community_downloads";
     const SUPABASE_MEMBERS_TABLE = "community_members";
-    const DOWNLOADS_RESET_AFTER = "2027-01-01T03:16:00Z";
-
-    const JAR_BUILDS = {
-      moderno: {
-        label: ".Jar Moderno",
-        versionText: "MC 26.1–26.3 (Moderno)",
-        loaderText: "Release jugable · 26.1–26.3",
-        file: "robleis_horror-neoforge-26.1-26.3.jar",
-        href: "./robleis_horror-neoforge-26.1-26.3.jar",
-        feedName: "Robleis Horror (.Jar Moderno 26.1–26.3)"
-      },
-      antiguo: {
-        label: ".Jar Antiguo",
-        versionText: "MC 1.21.2–1.21.8 (v2)",
-        loaderText: "Release jugable · 1.21.2–1.21.8",
-        file: "robleis_horror-neoforge-1.21.2-1.21.8-v2.jar",
-        href: "./robleis_horror-neoforge-1.21.2-1.21.8-v2.jar",
-        feedName: "Robleis Horror (.Jar Antiguo 1.21.2–1.21.8 v2)"
-      }
-    };
-    let activeJarKey = "moderno";
-
-    function resolveRepoFileUrl(relHref) {
-      try {
-        return new URL(relHref, window.location.href).href;
-      } catch {
-        return relHref;
-      }
-    }
+    const SUPABASE_REELS_TABLE = "community_reels";
 
     function isSupabaseConfigured() {
       return Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
@@ -1089,16 +1041,14 @@
       });
     });
 
-    // ====== NICK, COMUNIDAD Y DESCARGAS ======
+    // ====== NICK PERMANENTE, TÉRMINOS, COMUNIDAD Y DESCARGAS ======
     const NICK_KEY = "tino_mods_user_nick_v1";
     const TERMS_KEY = "tino_mods_terms_accepted_v1";
-    const COMMUNITY_LOCAL_KEY = "tino_mods_community_downloads_v2";
+    const COMMUNITY_LOCAL_KEY = "tino_mods_community_downloads_v1";
     const MEMBERS_LOCAL_KEY = "tino_mods_community_members_v1";
-
-    localStorage.removeItem("tino_mods_community_downloads_v1");
+    const REELS_LOCAL_KEY = "tino_mods_community_reels_v1";
 
     const warningModal = document.getElementById("warningModal");
-    const closeWarningBtn = document.getElementById("closeWarningBtn");
     const termsForm = document.getElementById("termsForm");
     const nickInput = document.getElementById("nickInput");
     const nickError = document.getElementById("nickError");
@@ -1115,24 +1065,10 @@
     function hasAcceptedTerms() { return localStorage.getItem(TERMS_KEY) === "1" && Boolean(getNick()); }
 
     function openWarningModal() {
+      if (hasAcceptedTerms()) return;
       nickError.textContent = "";
       warningModal.classList.add("open");
     }
-
-    function closeWarningModal() {
-      warningModal.classList.remove("open");
-    }
-
-    function requestDownloadWithNotice() {
-      if (hasAcceptedTerms()) {
-        triggerRealDownload();
-      } else {
-        openWarningModal();
-      }
-    }
-
-    closeWarningBtn.addEventListener("click", closeWarningModal);
-    warningModal.addEventListener("click", (e) => { if (e.target === warningModal) closeWarningModal(); });
 
     function getLocalMembersLog() {
       try { return JSON.parse(localStorage.getItem(MEMBERS_LOCAL_KEY) || "[]"); } catch { return []; }
@@ -1151,14 +1087,6 @@
         time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
       });
       localStorage.setItem(MEMBERS_LOCAL_KEY, JSON.stringify(log.slice(0, 80)));
-    }
-
-    function formatTime(isoOrText) {
-      const d = new Date(isoOrText);
-      if (!Number.isNaN(d.getTime())) {
-        return d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
-      }
-      return isoOrText || "";
     }
 
     async function fetchRemoteMembersLog() {
@@ -1260,12 +1188,15 @@
       }
     }
 
+    if (!hasAcceptedTerms()) openWarningModal();
+
     nickInput.addEventListener("input", () => {
       nickError.textContent = "";
     });
 
     termsForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (hasAcceptedTerms()) return;
       const nick = nickInput.value.trim();
       if (!nick || !termsCheckbox.checked) return;
 
@@ -1273,22 +1204,20 @@
       nickError.textContent = "";
 
       try {
-        if (!hasAcceptedTerms()) {
-          if (isNickTakenLocally(nick) || await checkRemoteNickTaken(nick)) {
-            nickError.textContent = "Este nombre ya esta en uso";
-            return;
-          }
-          await registerMemberJoin(nick);
-          localStorage.setItem(NICK_KEY, nick);
-          localStorage.setItem(TERMS_KEY, "1");
+        if (isNickTakenLocally(nick) || await checkRemoteNickTaken(nick)) {
+          nickError.textContent = "Este nombre ya está en uso";
+          return;
         }
-        closeWarningModal();
+
+        await registerMemberJoin(nick);
+        localStorage.setItem(NICK_KEY, nick);
+        localStorage.setItem(TERMS_KEY, "1");
+        warningModal.classList.remove("open");
         showToast(`${nick}, bienvenido a la comunidad`);
         await renderMembers();
-        triggerRealDownload();
       } catch (err) {
         if (err && err.code === "DUPLICATE_NICK") {
-          nickError.textContent = "Este nombre ya esta en uso";
+          nickError.textContent = "Este nombre ya está en uso";
         } else {
           nickError.textContent = "No se pudo validar el nick. Intentá de nuevo.";
         }
@@ -1307,9 +1236,16 @@
       localStorage.setItem(COMMUNITY_LOCAL_KEY, JSON.stringify(log.slice(0, 60)));
     }
 
+    function formatTime(isoOrText) {
+      const d = new Date(isoOrText);
+      if (!Number.isNaN(d.getTime())) {
+        return d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+      }
+      return isoOrText || "";
+    }
+
     async function fetchRemoteCommunityLog() {
-      const resetParam = encodeURIComponent(DOWNLOADS_RESET_AFTER);
-      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_TABLE}?select=nick,mod_name,created_at&created_at=gte.${resetParam}&order=created_at.desc&limit=60`;
+      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_TABLE}?select=nick,mod_name,created_at&order=created_at.desc&limit=60`;
       const res = await fetch(url, {
         headers: {
           apikey: SUPABASE_ANON_KEY,
@@ -1395,6 +1331,174 @@
       await renderCommunity();
     }
 
+    // ====== REELS DE CREADORES ======
+    const reelsModal = document.getElementById("reelsModal");
+    const reelForm = document.getElementById("reelForm");
+    const reelModSelect = document.getElementById("reelModSelect");
+    const reelUrlInput = document.getElementById("reelUrlInput");
+    const reelError = document.getElementById("reelError");
+    const submitReelBtn = document.getElementById("submitReelBtn");
+    const reelsList = document.getElementById("reelsList");
+    const reelsSourceLabel = document.getElementById("reelsSourceLabel");
+
+    function detectReelPlatform(rawUrl) {
+      try {
+        const parsed = new URL(rawUrl.trim());
+        if (parsed.protocol !== "https:") return null;
+        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+
+        if (host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be") {
+          return { platform: "youtube", url: parsed.toString() };
+        }
+        if (host === "tiktok.com" || host === "vm.tiktok.com" || host === "m.tiktok.com") {
+          return { platform: "tiktok", url: parsed.toString() };
+        }
+        if (host === "instagram.com" || host === "m.instagram.com") {
+          return { platform: "instagram", url: parsed.toString() };
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    function getLocalReels() {
+      try { return JSON.parse(localStorage.getItem(REELS_LOCAL_KEY) || "[]"); } catch { return []; }
+    }
+
+    function saveLocalReel(entry) {
+      const list = getLocalReels();
+      list.unshift(entry);
+      localStorage.setItem(REELS_LOCAL_KEY, JSON.stringify(list.slice(0, 40)));
+    }
+
+    async function fetchApprovedReels() {
+      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_REELS_TABLE}?select=nick,mod_name,platform,video_url,created_at&approved=eq.true&order=created_at.desc&limit=40`;
+      const res = await fetch(url, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      if (!res.ok) throw new Error(`GET ${res.status}`);
+      return res.json();
+    }
+
+    function renderReelsRows(items, sourceText) {
+      reelsSourceLabel.textContent = sourceText;
+      reelsList.innerHTML = "";
+      if (!items.length) {
+        reelsList.innerHTML = '<div class="empty-state"><p>Todavía no hay reels aprobados. ¡Sé el primero en mandar el tuyo!</p></div>';
+        return;
+      }
+
+      for (const r of items) {
+        const row = document.createElement("div");
+        row.className = "community-item";
+
+        const left = document.createElement("div");
+        left.style.display = "flex";
+        left.style.flexDirection = "column";
+        left.style.gap = "3px";
+
+        const title = document.createElement("span");
+        const strong = document.createElement("strong");
+        strong.textContent = r.nick || "Creador";
+        title.append(strong, ` · ${r.mod_name || "Robleis Horror"}`);
+
+        const meta = document.createElement("span");
+        meta.className = "community-time";
+        meta.textContent = `${(r.platform || "video").toUpperCase()} · ${formatTime(r.created_at || r.time)}`;
+
+        left.append(title, meta);
+
+        const link = document.createElement("a");
+        link.className = "nav-btn";
+        link.style.textDecoration = "none";
+        link.href = r.video_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Ver";
+
+        row.append(left, link);
+        reelsList.appendChild(row);
+      }
+    }
+
+    async function renderReels() {
+      if (!isSupabaseConfigured()) {
+        renderReelsRows(getLocalReels(), "Modo local");
+        return;
+      }
+      reelsSourceLabel.textContent = "Cargando reels...";
+      try {
+        const rows = await fetchApprovedReels();
+        renderReelsRows(rows, "Reels aprobados");
+      } catch {
+        renderReelsRows(getLocalReels(), "Sin conexión — mostrando locales");
+      }
+    }
+
+    document.getElementById("openReelsBtn").addEventListener("click", () => {
+      reelError.textContent = "";
+      reelsModal.classList.add("open");
+      renderReels();
+    });
+    document.getElementById("refreshReelsBtn").addEventListener("click", renderReels);
+    document.getElementById("closeReelsBtn").addEventListener("click", () => reelsModal.classList.remove("open"));
+    reelsModal.addEventListener("click", (e) => { if (e.target === reelsModal) reelsModal.classList.remove("open"); });
+
+    reelForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!hasAcceptedTerms()) {
+        openWarningModal();
+        return;
+      }
+
+      const parsed = detectReelPlatform(reelUrlInput.value);
+      if (!parsed) {
+        reelError.textContent = "Pegá un enlace https válido de YouTube, TikTok o Instagram.";
+        return;
+      }
+
+      const nick = getNick() || "Creador";
+      const modName = reelModSelect.value;
+      reelError.textContent = "";
+      submitReelBtn.disabled = true;
+
+      const entry = {
+        nick,
+        mod_name: modName,
+        platform: parsed.platform,
+        video_url: parsed.url,
+        created_at: new Date().toISOString()
+      };
+
+      try {
+        if (isSupabaseConfigured()) {
+          const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_REELS_TABLE}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+              "Content-Type": "application/json",
+              Prefer: "return=minimal"
+            },
+            body: JSON.stringify({ ...entry, approved: false })
+          });
+          if (!res.ok) throw new Error(`POST ${res.status}`);
+          showToast("Reel enviado a revisión (solo mods de TINO MODS)");
+        } else {
+          saveLocalReel(entry);
+          showToast("Reel guardado en modo local");
+        }
+        reelForm.reset();
+        await renderReels();
+      } catch {
+        reelError.textContent = "No se pudo enviar el reel. Revisá tu conexión o intentá luego.";
+      } finally {
+        submitReelBtn.disabled = false;
+      }
+    });
+
     document.getElementById("openCommunityBtn").addEventListener("click", () => {
       communityModal.classList.add("open");
       renderCommunity();
@@ -1442,6 +1546,19 @@
     closeDrawerBtn.addEventListener("click", closeDrawer);
     drawerBackdrop.addEventListener("click", closeDrawer);
 
+    // ====== KIT PARA CREADORES ======
+    document.getElementById("copyCreditsBtn").addEventListener("click", async () => {
+      const modTitle = document.getElementById("drawerTitle").textContent || "Robleis Horror";
+      const modVersion = document.getElementById("drawerVersion").textContent || "v12 (26.3)";
+      const creditText = `Mod: ${modTitle} (${modVersion}) — TINO MODS\nWeb: ${window.location.href}\nYouTube: https://www.youtube.com/@Tinoo3D\nTikTok: https://www.tiktok.com/@tinnoextra`;
+      try {
+        await navigator.clipboard.writeText(creditText);
+        showToast("Créditos copiados para tu video");
+      } catch {
+        showToast("No se pudo copiar automáticamente");
+      }
+    });
+
     // ====== TOAST ======
     const toastEl = document.getElementById("downloadToast");
     let toastTimer = null;
@@ -1454,41 +1571,11 @@
 
     // ====== PICO ANIMADO Y MINADO ======
     const downloadLink = document.getElementById("downloadLink");
-    const directFallbackLink = document.getElementById("directFallbackLink");
     const pickaxeCursor = document.getElementById("pickaxeCursor");
     const mineLabel = document.getElementById("mineLabel");
     const mineHint = document.getElementById("mineHint");
     const crackCanvas = document.getElementById("crackCanvas");
     const cctx = crackCanvas.getContext("2d");
-
-    function selectJarBuild(key) {
-      if (!JAR_BUILDS[key]) return;
-      activeJarKey = key;
-      const build = JAR_BUILDS[key];
-      const fullUrl = resolveRepoFileUrl(build.href);
-      document.querySelectorAll(".jar-option-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.jar === key);
-      });
-      document.getElementById("drawerLoader").textContent = build.loaderText;
-      document.getElementById("drawerVersion").textContent = build.versionText;
-      document.getElementById("drawerFile").textContent = build.file;
-      downloadLink.setAttribute("href", fullUrl);
-      downloadLink.setAttribute("download", build.file);
-      directFallbackLink.setAttribute("href", fullUrl);
-      directFallbackLink.setAttribute("download", build.file);
-      if (!isBroken) {
-        mineLabel.textContent = `Descargar ${build.label}`;
-      }
-    }
-
-    document.querySelectorAll(".jar-option-btn").forEach((btn) => {
-      btn.addEventListener("click", () => selectJarBuild(btn.dataset.jar));
-    });
-
-    directFallbackLink.addEventListener("click", (e) => {
-      e.preventDefault();
-      requestDownloadWithNotice();
-    });
 
     downloadLink.addEventListener("pointerenter", (e) => {
       if (e.pointerType === "mouse") pickaxeCursor.classList.add("visible");
@@ -1557,13 +1644,12 @@
 
     let miningTimer = null, stage = 0, isBroken = false;
     function triggerRealDownload() {
-      const build = JAR_BUILDS[activeJarKey] || JAR_BUILDS.moderno;
-      const fullUrl = resolveRepoFileUrl(build.href);
-      recordDownload(build.feedName);
-      showToast(`Descargando ${build.file}`);
+      const modTitle = document.getElementById("drawerTitle").textContent || "Robleis Horror";
+      recordDownload(modTitle);
+      showToast(`Descargando ${downloadLink.getAttribute("download")}`);
       const a = document.createElement("a");
-      a.href = fullUrl;
-      a.download = build.file;
+      a.href = downloadLink.getAttribute("href");
+      a.download = downloadLink.getAttribute("download") || "robleis_stalker-neoforge-26.3-v12.jar";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1585,6 +1671,10 @@
     downloadLink.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       if (isBroken) return;
+      if (!hasAcceptedTerms()) {
+        openWarningModal();
+        return;
+      }
       e.preventDefault();
       downloadLink.classList.add("mining");
       pickaxeCursor.classList.add("mining");
@@ -1607,14 +1697,13 @@
           downloadLink.classList.add("broken");
           drawCracks(0);
           spawnParticles(downloadLink.getBoundingClientRect(), 28, darkColors);
-          mineLabel.textContent = hasAcceptedTerms() ? "¡Descargando!" : "Listo para descargar";
-          mineHint.textContent = hasAcceptedTerms() ? "Bloque roto — iniciando descarga" : "Bloque roto — completá el aviso";
-          requestDownloadWithNotice();
+          mineLabel.textContent = "¡Descargando!";
+          mineHint.textContent = "Bloque roto — iniciando descarga";
+          triggerRealDownload();
           setTimeout(() => {
             isBroken = false;
             downloadLink.classList.remove("broken");
-            const build = JAR_BUILDS[activeJarKey] || JAR_BUILDS.moderno;
-            mineLabel.textContent = `Descargar ${build.label}`;
+            mineLabel.textContent = "Descargar .JAR";
             mineHint.textContent = "Mantené apretado para minar y descargar";
           }, 2200);
         }
@@ -1645,18 +1734,26 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeDrawer();
-        closeWarningModal();
         securityModal.classList.remove("open");
         communityModal.classList.remove("open");
         membersModal.classList.remove("open");
+        reelsModal.classList.remove("open");
         donationsModal.classList.remove("open");
         guideModal.classList.remove("open");
       }
     });
 
-    selectJarBuild("moderno");
-    renderCommunity();
-    renderMembers();
+    async function initAppFeeds() {
+      if (hasAcceptedTerms()) {
+        try {
+          await registerMemberJoin(getNick());
+        } catch {
+          // Si ya existía en remoto, igual refrescamos las listas
+        }
+      }
+      await Promise.all([renderCommunity(), renderMembers(), renderReels()]);
+    }
+    initAppFeeds();
   </script>
 </body>
 </html>
