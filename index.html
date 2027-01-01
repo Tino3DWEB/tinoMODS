@@ -747,7 +747,7 @@
           <h2 id="drawerTitle">Robleis Horror</h2>
           <div class="drawer-badges">
             <span class="badge" id="drawerCategory">Terror</span>
-            <span class="badge" id="drawerLoader">Release jugable</span>
+            <span class="badge" id="drawerLoader">Release jugable · 26.1–26.3</span>
           </div>
         </div>
       </div>
@@ -773,22 +773,22 @@
           </button>
           <button type="button" class="jar-option-btn" data-jar="antiguo">
             .Jar Antiguo
-            <small>1.21.2 – 1.21.8</small>
+            <small>1.21.2 – 1.21.8 (v2)</small>
           </button>
         </div>
       </div>
 
       <div class="drawer-section">
         <h3>Archivo</h3>
-        <div class="file-box" id="drawerFile">robleis_stalker-neoforge-26.3-v12.jar</div>
+        <div class="file-box" id="drawerFile">robleis_horror-neoforge-26.1-26.3.jar</div>
       </div>
 
       <div class="mine-wrapper">
         <a
           id="downloadLink"
           class="btn-download"
-          href="./robleis_stalker-neoforge-26.3-v12.jar"
-          download="robleis_stalker-neoforge-26.3-v12.jar"
+          href="./robleis_horror-neoforge-26.1-26.3.jar"
+          download="robleis_horror-neoforge-26.1-26.3.jar"
         >
           <span class="mine-label" id="mineLabel">Descargar .Jar Moderno</span>
           <canvas id="crackCanvas"></canvas>
@@ -952,26 +952,36 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwc2Ryd3N3ZGVoamtibWJqd3BqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2Njg3NzQsImV4cCI6MjExNDI0NDc3NH0.qHC0iXILqlqsLyQJEkooLTFf8ES508r4wVrdiOQ_g4I";
     const SUPABASE_TABLE = "community_downloads";
     const SUPABASE_MEMBERS_TABLE = "community_members";
+    // Solo muestra descargas realizadas a partir de este momento (UTC)
+    const DOWNLOADS_RESET_AFTER = "2027-01-01T03:16:00Z";
 
     const JAR_BUILDS = {
       moderno: {
         label: ".Jar Moderno",
         versionText: "MC 26.1–26.3 (Moderno)",
         loaderText: "Release jugable · 26.1–26.3",
-        file: "robleis_stalker-neoforge-26.3-v12.jar",
-        href: "./robleis_stalker-neoforge-26.3-v12.jar",
+        file: "robleis_horror-neoforge-26.1-26.3.jar",
+        href: "./robleis_horror-neoforge-26.1-26.3.jar",
         feedName: "Robleis Horror (.Jar Moderno 26.1–26.3)"
       },
       antiguo: {
         label: ".Jar Antiguo",
-        versionText: "MC 1.21.2–1.21.8 (Antiguo)",
+        versionText: "MC 1.21.2–1.21.8 (v2)",
         loaderText: "Release jugable · 1.21.2–1.21.8",
-        file: "robleis_stalker-1.21.2-1.21.8.jar",
-        href: "./robleis_stalker-1.21.2-1.21.8.jar",
-        feedName: "Robleis Horror (.Jar Antiguo 1.21.2–1.21.8)"
+        file: "robleis_horror-neoforge-1.21.2-1.21.8-v2.jar",
+        href: "./robleis_horror-neoforge-1.21.2-1.21.8-v2.jar",
+        feedName: "Robleis Horror (.Jar Antiguo 1.21.2–1.21.8 v2)"
       }
     };
     let activeJarKey = "moderno";
+
+    function resolveRepoFileUrl(relHref) {
+      try {
+        return new URL(relHref, window.location.href).href;
+      } catch {
+        return relHref;
+      }
+    }
 
     function isSupabaseConfigured() {
       return Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
@@ -1064,8 +1074,11 @@
     // ====== NICK PERMANENTE, TÉRMINOS, COMUNIDAD Y DESCARGAS ======
     const NICK_KEY = "tino_mods_user_nick_v1";
     const TERMS_KEY = "tino_mods_terms_accepted_v1";
-    const COMMUNITY_LOCAL_KEY = "tino_mods_community_downloads_v1";
+    const COMMUNITY_LOCAL_KEY = "tino_mods_community_downloads_v2";
     const MEMBERS_LOCAL_KEY = "tino_mods_community_members_v1";
+
+    // Limpia el historial local viejo de descargas
+    localStorage.removeItem("tino_mods_community_downloads_v1");
 
     const warningModal = document.getElementById("warningModal");
     const termsForm = document.getElementById("termsForm");
@@ -1264,7 +1277,8 @@
     }
 
     async function fetchRemoteCommunityLog() {
-      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_TABLE}?select=nick,mod_name,created_at&order=created_at.desc&limit=60`;
+      const resetParam = encodeURIComponent(DOWNLOADS_RESET_AFTER);
+      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_TABLE}?select=nick,mod_name,created_at&created_at=gte.${resetParam}&order=created_at.desc&limit=60`;
       const res = await fetch(url, {
         headers: {
           apikey: SUPABASE_ANON_KEY,
@@ -1419,13 +1433,14 @@
       if (!JAR_BUILDS[key]) return;
       activeJarKey = key;
       const build = JAR_BUILDS[key];
+      const fullUrl = resolveRepoFileUrl(build.href);
       document.querySelectorAll(".jar-option-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.jar === key);
       });
       document.getElementById("drawerLoader").textContent = build.loaderText;
       document.getElementById("drawerVersion").textContent = build.versionText;
       document.getElementById("drawerFile").textContent = build.file;
-      downloadLink.setAttribute("href", build.href);
+      downloadLink.setAttribute("href", fullUrl);
       downloadLink.setAttribute("download", build.file);
       if (!isBroken) {
         mineLabel.textContent = `Descargar ${build.label}`;
@@ -1504,10 +1519,11 @@
     let miningTimer = null, stage = 0, isBroken = false;
     function triggerRealDownload() {
       const build = JAR_BUILDS[activeJarKey] || JAR_BUILDS.moderno;
+      const fullUrl = resolveRepoFileUrl(build.href);
       recordDownload(build.feedName);
       showToast(`Descargando ${build.file}`);
       const a = document.createElement("a");
-      a.href = build.href;
+      a.href = fullUrl;
       a.download = build.file;
       document.body.appendChild(a);
       a.click();
