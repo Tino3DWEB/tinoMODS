@@ -231,6 +231,12 @@
       color: #e2e8f0;
     }
 
+    .badge.beta {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+      background: rgba(120, 53, 15, 0.35);
+    }
+
     .mod-row-desc {
       font-size: 0.84rem;
       color: var(--text-muted);
@@ -377,37 +383,6 @@
     .drawer-section h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 800; }
     .drawer-section p { font-size: 0.87rem; line-height: 1.55; color: #cbd5e1; }
 
-    .jar-selector {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .jar-option-btn {
-      background: var(--btn-bg);
-      color: var(--text-muted);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 7px;
-      padding: 10px 12px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .jar-option-btn small { font-size: 0.68rem; font-weight: 600; opacity: 0.8; }
-    .jar-option-btn:hover { background: var(--btn-hover); color: #ffffff; }
-    .jar-option-btn.active {
-      background: #141824;
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.45);
-      box-shadow: inset 0 -2px 0 #ffffff;
-    }
-
     .file-box {
       background: rgba(0, 0, 0, 0.42);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -418,16 +393,6 @@
       color: #e2e8f0;
       word-break: break-all;
     }
-
-    .direct-fallback-link {
-      display: block;
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      text-decoration: none;
-      margin-top: 8px;
-    }
-    .direct-fallback-link:hover { color: #ffffff; text-decoration: underline; }
 
     .mine-wrapper { position: relative; width: 100%; }
 
@@ -455,6 +420,7 @@
     }
 
     .btn-download:hover { background-color: var(--btn-hover); border-color: rgba(255, 255, 255, 0.42); }
+    .btn-download:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
     .btn-download.mining { animation: mcShake 0.08s infinite; }
     .btn-download.broken { background-color: rgba(11, 11, 15, 0.55); border-color: rgba(255, 255, 255, 0.14); color: #94a3b8; box-shadow: none; cursor: pointer; }
 
@@ -695,7 +661,7 @@
         NeoForge <span class="tab-count">1</span>
       </button>
       <button class="tab-btn" type="button" role="tab" data-tab="forge" aria-selected="false">
-        Forge <span class="tab-count">0</span>
+        Forge <span class="tab-count">1</span>
       </button>
       <button class="tab-btn" type="button" role="tab" data-tab="plugins" aria-selected="false">
         Plugins <span class="tab-count">0</span>
@@ -703,7 +669,7 @@
     </div>
 
     <section id="panel-neoforge" class="tab-panel active" role="tabpanel">
-      <button class="mod-row" type="button" id="openRobleisDrawer">
+      <button class="mod-row" type="button" data-mod="robleis">
         <div class="mod-row-img">
           <img src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
         </div>
@@ -711,9 +677,9 @@
           <div class="mod-row-top">
             <span class="mod-row-title">Robleis Horror</span>
             <span class="badge">Terror</span>
-            <span class="badge">26.1–26.3 / 1.21.2–1.21.8</span>
+            <span class="badge">NeoForge 26.3</span>
           </div>
-          <p class="mod-row-desc">Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia (Release jugable).</p>
+          <p class="mod-row-desc">Mod de terror y persecución inspirado en Robleis: sombras, acecho y screamers para supervivencia.</p>
         </div>
         <div class="mod-row-meta">
           <span class="open-label">Ver detalles →</span>
@@ -722,10 +688,23 @@
     </section>
 
     <section id="panel-forge" class="tab-panel" role="tabpanel">
-      <div class="empty-state">
-        <h3>Próximamente en Forge</h3>
-        <p>Todavía no hay mods adaptados a Forge. Cuando haya un port o mod nuevo va a aparecer acá.</p>
-      </div>
+      <button class="mod-row" type="button" data-mod="bono">
+        <div class="mod-row-img">
+          <img src="./assets/bono/textures/item/bono.png" onerror="this.src='./minecraft-pfp-1024.png'" alt="BONO" />
+        </div>
+        <div class="mod-row-info">
+          <div class="mod-row-top">
+            <span class="mod-row-title">BONO</span>
+            <span class="badge beta">BETA</span>
+            <span class="badge">Terror</span>
+            <span class="badge">Forge 1.16.5</span>
+          </div>
+          <p class="mod-row-desc">Perro domesticado que escala en forma humanoide si lo abandonás o reemplazás. Muy jugable en BETA.</p>
+        </div>
+        <div class="mod-row-meta">
+          <span class="open-label">Ver detalles →</span>
+        </div>
+      </button>
     </section>
 
     <section id="panel-plugins" class="tab-panel" role="tabpanel">
@@ -751,67 +730,51 @@
     <div class="drawer-body">
       <div class="drawer-hero">
         <div class="drawer-icon">
-          <img id="drawerImg" src="./minecraft-pfp-1024.png" alt="Robleis Horror" />
+          <img id="drawerImg" src="./minecraft-pfp-1024.png" alt="Icono del mod" />
         </div>
         <div class="drawer-hero-info">
           <h2 id="drawerTitle">Robleis Horror</h2>
           <div class="drawer-badges">
             <span class="badge" id="drawerCategory">Terror</span>
-            <span class="badge" id="drawerLoader">Release jugable · 26.1–26.3</span>
+            <span class="badge" id="drawerLoader">NeoForge 26.3</span>
+            <span class="badge beta" id="drawerStage" style="display:none;">BETA</span>
           </div>
         </div>
       </div>
 
       <div class="stat-box">
-        <span class="stat-label">Compatibilidad</span>
-        <span class="stat-value" id="drawerVersion">MC 26.1–26.3 (Moderno)</span>
+        <span class="stat-label">Versión del mod</span>
+        <span class="stat-value" id="drawerVersion">v12 (26.3)</span>
       </div>
 
       <div class="drawer-section">
         <h3>Descripción del mod</h3>
         <p id="drawerDesc">
-          Mod de terror y persecución inspirado en Robleis para Minecraft. Versión jugable lista para supervivencia nocturna, con dos builds disponibles según tu versión.
+          Mod de terror y persecución inspirado en Robleis para Minecraft NeoForge. Añade eventos de acecho, apariciones inesperadas, sombras y screamers pensados para partidas de supervivencia nocturnas.
         </p>
       </div>
 
       <div class="drawer-section">
-        <h3>Elegí tu build (.JAR)</h3>
-        <div class="jar-selector" role="group" aria-label="Seleccionar versión de JAR">
-          <button type="button" class="jar-option-btn active" data-jar="moderno">
-            .Jar Moderno
-            <small>26.1 – 26.3</small>
-          </button>
-          <button type="button" class="jar-option-btn" data-jar="antiguo">
-            .Jar Antiguo
-            <small>1.21.2 – 1.21.8 (v2)</small>
-          </button>
-        </div>
+        <h3>Archivo</h3>
+        <div class="file-box" id="drawerFile">robleis_stalker-neoforge-26.3-v12.jar</div>
       </div>
 
       <div class="drawer-section">
-        <h3>Archivo</h3>
-        <div class="file-box" id="drawerFile">robleis_horror-neoforge-26.1-26.3.jar</div>
+        <h3>Kit para creadores</h3>
+        <button id="copyCreditsBtn" class="nav-btn" type="button">Copiar créditos para video / Short</button>
       </div>
 
       <div class="mine-wrapper">
         <a
           id="downloadLink"
           class="btn-download"
-          href="./robleis_horror-neoforge-26.1-26.3.jar"
-          download="robleis_horror-neoforge-26.1-26.3.jar"
+          href="./robleis_stalker-neoforge-26.3-v12.jar"
+          download="robleis_stalker-neoforge-26.3-v12.jar"
         >
-          <span class="mine-label" id="mineLabel">Descargar .Jar Moderno</span>
+          <span class="mine-label" id="mineLabel">Descargar .JAR</span>
           <canvas id="crackCanvas"></canvas>
         </a>
         <div class="mine-hint" id="mineHint">Mantené apretado para minar y descargar</div>
-        <a
-          id="directFallbackLink"
-          class="direct-fallback-link"
-          href="./robleis_horror-neoforge-26.1-26.3.jar"
-          download="robleis_horror-neoforge-26.1-26.3.jar"
-        >
-          Descarga directa sin minar
-        </a>
       </div>
     </div>
   </aside>
@@ -825,21 +788,21 @@
       </div>
       <div class="guide-grid">
         <article class="guide-card">
-          <h3>NeoForge / Builds</h3>
+          <h3>NeoForge</h3>
           <ol class="guide-steps">
-            <li>Elegí <strong>.Jar Moderno</strong> (26.1–26.3) o <strong>.Jar Antiguo</strong> (1.21.2–1.21.8).</li>
+            <li>Descargá el <code>.jar</code> desde el panel del mod.</li>
             <li>Apretá <strong>Windows + R</strong>, escribí <code>%appdata%</code> y dale Enter.</li>
             <li>Pegá el archivo en <code>.minecraft/mods/</code>.</li>
-            <li>Iniciá Minecraft con tu perfil.</li>
+            <li>Iniciá Minecraft con NeoForge.</li>
           </ol>
         </article>
         <article class="guide-card">
           <h3>Forge</h3>
           <ol class="guide-steps">
-            <li>Descargá el <code>.jar</code> de Forge cuando esté disponible.</li>
+            <li>Descargá el <code>.jar</code> de <strong>BONO</strong> (BETA).</li>
             <li>Abrí <code>%appdata%</code> con <strong>Windows + R</strong>.</li>
-            <li>Pegalo en la carpeta <code>mods</code> de tu perfil Forge.</li>
-            <li>Iniciá el launcher en Forge.</li>
+            <li>Pegalo en <code>.minecraft/mods/</code> del perfil Forge 1.16.5.</li>
+            <li>Nota: faltan comandos de chat y selector extra de versiones.</li>
           </ol>
         </article>
         <article class="guide-card">
@@ -899,12 +862,7 @@
         <li><strong>Aporte opcional:</strong> no bloquea ninguna descarga gratuita del sitio.</li>
         <li><strong>Destino:</strong> desarrollo de nuevos mods y crecimiento de la comunidad.</li>
       </ul>
-      <a
-        class="btn-donate-cta"
-        href="https://cafecito.app/tinomods"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <a class="btn-donate-cta" href="https://cafecito.app/tinomods" target="_blank" rel="noopener noreferrer">
         Ir a Cafecito — @tinomods
       </a>
     </div>
@@ -942,15 +900,14 @@
     </div>
   </div>
 
-  <!-- AVISO + NICK (SOLO ANTES DE DESCARGAR) -->
+  <!-- WARNING DE PRIMERA VISITA + NICK PERMANENTE + ACEPTAR TÉRMINOS -->
   <div id="warningModal" class="modal-backdrop warning-layer" role="dialog" aria-modal="true" aria-labelledby="warningTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="warningTitle"><span class="warning-label">AVISO ANTES DE DESCARGAR</span></h2>
-        <button id="closeWarningBtn" class="close-btn" type="button" aria-label="Cerrar">✕</button>
+        <h2 id="warningTitle"><span class="warning-label">WARNING / ADVERTENCIA</span></h2>
       </div>
       <p>
-        Vas a descargar un mod independiente en formato <code>.jar</code> para Minecraft. Si querés comprobarlo antes de meterlo en tu carpeta <code>mods/</code>, podés escanearlo en VirusTotal desde <strong>Seguridad</strong>.
+        Los mods disponibles en este sitio son proyectos independientes hechos por un creador de contenido indie, sin fines maliciosos ni intención de causar problemas. No deberían traer ningún virus o malware, pero si no confiás, andá al apartado de <strong>Seguridad</strong> y escaneá cualquier mod antes de usarlo. El nick que ingreses quedará guardado de forma permanente en este navegador.
       </p>
       <form id="termsForm" class="terms-form">
         <label for="nickInput">Tu nombre o nick (no se puede cambiar después)</label>
@@ -958,52 +915,49 @@
         <div id="nickError" class="nick-error" role="alert" aria-live="polite"></div>
         <label class="check-row">
           <input id="termsCheckbox" type="checkbox" required />
-          <span>Acepto los términos de uso y entiendo que puedo verificar el archivo antes de instalarlo.</span>
+          <span>Acepto los términos de uso, entiendo el aviso de seguridad y autorizo descargas de este sitio web.</span>
         </label>
-        <button id="acceptTermsBtn" class="btn-accept" type="submit">Aceptar y descargar</button>
+        <button id="acceptTermsBtn" class="btn-accept" type="submit">Aceptar términos y continuar</button>
       </form>
     </div>
   </div>
 
   <script>
-    // ====== CONFIG DESCARGAS Y COMUNIDAD ======
     const SUPABASE_URL = "https://ppsdrwswdehjkbmbjwpj.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwc2Ryd3N3ZGVoamtibWJqd3BqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2Njg3NzQsImV4cCI6MjExNDI0NDc3NH0.qHC0iXILqlqsLyQJEkooLTFf8ES508r4wVrdiOQ_g4I";
     const SUPABASE_TABLE = "community_downloads";
     const SUPABASE_MEMBERS_TABLE = "community_members";
-    const DOWNLOADS_RESET_AFTER = "2027-01-01T03:16:00Z";
-
-    const JAR_BUILDS = {
-      moderno: {
-        label: ".Jar Moderno",
-        versionText: "MC 26.1–26.3 (Moderno)",
-        loaderText: "Release jugable · 26.1–26.3",
-        file: "robleis_horror-neoforge-26.1-26.3.jar",
-        href: "./robleis_horror-neoforge-26.1-26.3.jar",
-        feedName: "Robleis Horror (.Jar Moderno 26.1–26.3)"
-      },
-      antiguo: {
-        label: ".Jar Antiguo",
-        versionText: "MC 1.21.2–1.21.8 (v2)",
-        loaderText: "Release jugable · 1.21.2–1.21.8",
-        file: "robleis_horror-neoforge-1.21.2-1.21.8-v2.jar",
-        href: "./robleis_horror-neoforge-1.21.2-1.21.8-v2.jar",
-        feedName: "Robleis Horror (.Jar Antiguo 1.21.2–1.21.8 v2)"
-      }
-    };
-    let activeJarKey = "moderno";
-
-    function resolveRepoFileUrl(relHref) {
-      try {
-        return new URL(relHref, window.location.href).href;
-      } catch {
-        return relHref;
-      }
-    }
 
     function isSupabaseConfigured() {
       return Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
     }
+
+    const MODS = {
+      robleis: {
+        name: "Robleis Horror",
+        category: "Terror",
+        loader: "NeoForge 26.3",
+        version: "v12 (26.3)",
+        stage: "",
+        img: "./minecraft-pfp-1024.png",
+        file: "robleis_stalker-neoforge-26.3-v12.jar",
+        href: "./robleis_stalker-neoforge-26.3-v12.jar",
+        desc: "Mod de terror y persecución inspirado en Robleis para Minecraft NeoForge. Añade eventos de acecho, apariciones inesperadas, sombras y screamers pensados para partidas de supervivencia nocturnas."
+      },
+      bono: {
+        name: "BONO",
+        category: "Terror",
+        loader: "Forge 1.16.5",
+        version: "v8 (BETA)",
+        stage: "BETA",
+        img: "./assets/bono/textures/item/bono.png",
+        file: "bono-forge-1.16.5-v8.jar",
+        href: "./bono-forge-1.16.5-v8.jar",
+        desc: "Mod en BETA jugable centrado en un perro domesticado que escala en forma humanoide si lo abandonás o reemplazás. Incluye sonidos propios, GUI, eventos por días y funciones de acecho (aún sin comandos de chat ni selector de versiones)."
+      }
+    };
+
+    let activeMod = MODS.robleis;
 
     // ====== CIELO DE MINECRAFT ======
     const skyCanvas = document.getElementById("mcSkyBg");
@@ -1089,107 +1043,166 @@
       });
     });
 
-    // ====== NICK, COMUNIDAD Y DESCARGAS ======
+    // ====== TOAST & DRAWER ======
+    const toast = document.getElementById("downloadToast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    const drawer = document.getElementById("modDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const downloadLink = document.getElementById("downloadLink");
+
+    function resetMineButton() {
+      miningProgress = 0;
+      isMining = false;
+      isBroken = false;
+      downloadLink.classList.remove("mining", "broken");
+      mineLabel.textContent = "Descargar .JAR";
+      mineHint.textContent = "Mantené apretado para minar y descargar";
+      crackCtx.clearRect(0, 0, crackCanvas.width, crackCanvas.height);
+    }
+
+    function openDrawer(modKey) {
+      const mod = MODS[modKey] || MODS.robleis;
+      activeMod = mod;
+      document.getElementById("drawerTitle").textContent = mod.name;
+      document.getElementById("drawerCategory").textContent = mod.category;
+      document.getElementById("drawerLoader").textContent = mod.loader;
+      document.getElementById("drawerVersion").textContent = mod.version;
+      document.getElementById("drawerDesc").textContent = mod.desc;
+      document.getElementById("drawerFile").textContent = mod.file;
+      const drawerImg = document.getElementById("drawerImg");
+      drawerImg.src = mod.img;
+      drawerImg.onerror = () => { drawerImg.src = "./minecraft-pfp-1024.png"; };
+      const stageBadge = document.getElementById("drawerStage");
+      stageBadge.style.display = mod.stage ? "inline-flex" : "none";
+      stageBadge.textContent = mod.stage;
+      downloadLink.href = mod.href;
+      downloadLink.download = mod.file;
+      resetMineButton();
+      drawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+      stopMining();
+    }
+
+    document.querySelectorAll(".mod-row[data-mod]").forEach((row) => {
+      row.addEventListener("click", () => openDrawer(row.dataset.mod));
+    });
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    // ====== MODALES ======
+    const modalPairs = [
+      ["openGuideBookBtn", "guideModal", "closeGuideBtn"],
+      ["openCommunityBtn", "communityModal", "closeCommunityBtn"],
+      ["openMembersBtn", "membersModal", "closeMembersBtn"],
+      ["openDonationsBtn", "donationsModal", "closeDonationsBtn"],
+      ["openSecurityBtn", "securityModal", "closeSecurityBtn"]
+    ];
+    modalPairs.forEach(([openId, modalId, closeId]) => {
+      const modal = document.getElementById(modalId);
+      document.getElementById(openId).addEventListener("click", () => modal.classList.add("open"));
+      document.getElementById(closeId).addEventListener("click", () => modal.classList.remove("open"));
+      modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeDrawer();
+        ["guideModal", "communityModal", "membersModal", "donationsModal", "securityModal"].forEach((id) => {
+          document.getElementById(id).classList.remove("open");
+        });
+      }
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+      await navigator.clipboard?.writeText(location.href).catch(() => {});
+      showToast("Link copiado");
+    });
+
+    document.getElementById("copyCreditsBtn").addEventListener("click", async () => {
+      const tag = activeMod.stage ? ` (${activeMod.stage})` : "";
+      const txt = `Mod: ${activeMod.name}${tag} — ${activeMod.loader} ${activeMod.version} | TINO MODS`;
+      await navigator.clipboard?.writeText(txt).catch(() => {});
+      showToast("Créditos copiados");
+    });
+
+    // ====== NICK PERMANENTE, ANTI-CLONACIÓN, COMUNIDAD Y DESCARGAS ======
     const NICK_KEY = "tino_mods_user_nick_v1";
     const TERMS_KEY = "tino_mods_terms_accepted_v1";
-    const COMMUNITY_LOCAL_KEY = "tino_mods_community_downloads_v2";
+    const COMMUNITY_LOCAL_KEY = "tino_mods_community_downloads_v1";
     const MEMBERS_LOCAL_KEY = "tino_mods_community_members_v1";
 
-    localStorage.removeItem("tino_mods_community_downloads_v1");
-
     const warningModal = document.getElementById("warningModal");
-    const closeWarningBtn = document.getElementById("closeWarningBtn");
     const termsForm = document.getElementById("termsForm");
     const nickInput = document.getElementById("nickInput");
     const nickError = document.getElementById("nickError");
     const acceptTermsBtn = document.getElementById("acceptTermsBtn");
     const termsCheckbox = document.getElementById("termsCheckbox");
-    const communityModal = document.getElementById("communityModal");
     const communityList = document.getElementById("communityList");
     const communitySourceLabel = document.getElementById("communitySourceLabel");
-    const membersModal = document.getElementById("membersModal");
     const membersList = document.getElementById("membersList");
     const membersSourceLabel = document.getElementById("membersSourceLabel");
 
     function getNick() { return (localStorage.getItem(NICK_KEY) || "").trim(); }
     function hasAcceptedTerms() { return localStorage.getItem(TERMS_KEY) === "1" && Boolean(getNick()); }
 
-    function openWarningModal() {
-      nickError.textContent = "";
-      warningModal.classList.add("open");
+    function normalizeNick(nick) {
+      return (nick || "")
+        .toLowerCase()
+        .replace(/0/g, "o")
+        .replace(/1/g, "i")
+        .replace(/3/g, "e")
+        .replace(/4/g, "a")
+        .replace(/5/g, "s")
+        .replace(/7/g, "t")
+        .replace(/[^a-z]/g, "");
     }
-
-    function closeWarningModal() {
-      warningModal.classList.remove("open");
-    }
-
-    function requestDownloadWithNotice() {
-      if (hasAcceptedTerms()) {
-        triggerRealDownload();
-      } else {
-        openWarningModal();
-      }
-    }
-
-    closeWarningBtn.addEventListener("click", closeWarningModal);
-    warningModal.addEventListener("click", (e) => { if (e.target === warningModal) closeWarningModal(); });
 
     function getLocalMembersLog() {
       try { return JSON.parse(localStorage.getItem(MEMBERS_LOCAL_KEY) || "[]"); } catch { return []; }
     }
 
-    function isNickTakenLocally(nick) {
-      const target = nick.trim().toLowerCase();
-      return getLocalMembersLog().some((m) => (m.nick || "").trim().toLowerCase() === target);
+    function isNickBlockedOrCloned(nick) {
+      const clean = (nick || "").trim();
+      const norm = normalizeNick(clean);
+      if (norm.length < 2) return "Elegí un nick válido.";
+      const reserved = ["tino", "tinomods", "tinoo3d", "admin", "moderador", "mod", "staff", "soporte", "owner", "robleis", "bono"];
+      if (reserved.includes(norm)) return "Ese nombre está reservado.";
+      const localMembers = getLocalMembersLog();
+      if (localMembers.some((m) => normalizeNick(m.nick) === norm)) {
+        return "Este nombre ya está en uso (o es un clon).";
+      }
+      return "";
+    }
+
+    async function checkRemoteNickCloned(nick) {
+      if (!isSupabaseConfigured()) return false;
+      const targetNorm = normalizeNick(nick);
+      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_MEMBERS_TABLE}?select=nick&limit=200`;
+      const res = await fetch(url, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      if (!res.ok) return false;
+      const rows = await res.json();
+      return Array.isArray(rows) && rows.some((r) => normalizeNick(r.nick) === targetNorm);
     }
 
     function saveLocalMemberLog(nick) {
       const log = getLocalMembersLog();
-      if (isNickTakenLocally(nick)) return;
-      log.unshift({
-        nick,
-        time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
-      });
+      if (log.some((m) => normalizeNick(m.nick) === normalizeNick(nick))) return;
+      log.unshift({ nick, time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) });
       localStorage.setItem(MEMBERS_LOCAL_KEY, JSON.stringify(log.slice(0, 80)));
-    }
-
-    function formatTime(isoOrText) {
-      const d = new Date(isoOrText);
-      if (!Number.isNaN(d.getTime())) {
-        return d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
-      }
-      return isoOrText || "";
-    }
-
-    async function fetchRemoteMembersLog() {
-      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_MEMBERS_TABLE}?select=nick,created_at&order=created_at.desc&limit=80`;
-      const res = await fetch(url, {
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
-      if (!res.ok) throw new Error(`GET ${res.status}`);
-      const rows = await res.json();
-      return rows.map((r) => ({
-        nick: r.nick,
-        time: formatTime(r.created_at)
-      }));
-    }
-
-    async function checkRemoteNickTaken(nick) {
-      if (!isSupabaseConfigured()) return false;
-      const encoded = encodeURIComponent(nick.trim());
-      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_MEMBERS_TABLE}?select=nick&nick=ilike.${encoded}&limit=1`;
-      const res = await fetch(url, {
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
-      if (!res.ok) return false;
-      const rows = await res.json();
-      return Array.isArray(rows) && rows.length > 0;
     }
 
     async function insertRemoteMember(nick) {
@@ -1210,6 +1223,14 @@
         throw err;
       }
       if (!res.ok) throw new Error(`POST ${res.status}`);
+    }
+
+    function formatTime(isoOrText) {
+      const d = new Date(isoOrText);
+      if (!Number.isNaN(d.getTime())) {
+        return d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+      }
+      return isoOrText || "";
     }
 
     function renderMembersRows(log, sourceText) {
@@ -1241,57 +1262,48 @@
       }
       membersSourceLabel.textContent = "Sincronizando comunidad...";
       try {
-        const remoteLog = await fetchRemoteMembersLog();
-        renderMembersRows(remoteLog, "Comunidad global");
+        const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_MEMBERS_TABLE}?select=nick,created_at&order=created_at.desc&limit=80`;
+        const res = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+        if (!res.ok) throw new Error(`GET ${res.status}`);
+        const rows = await res.json();
+        renderMembersRows(rows.map((r) => ({ nick: r.nick, time: formatTime(r.created_at) })), "Comunidad global");
       } catch {
         renderMembersRows(getLocalMembersLog(), "Sin conexión global — mostrando miembros locales");
       }
     }
 
-    async function registerMemberJoin(nick) {
-      if (!nick) return;
-      saveLocalMemberLog(nick);
-      if (isSupabaseConfigured()) {
-        try {
-          await insertRemoteMember(nick);
-        } catch (err) {
-          if (err && err.code === "DUPLICATE_NICK") throw err;
-        }
-      }
-    }
-
-    nickInput.addEventListener("input", () => {
-      nickError.textContent = "";
-    });
+    if (!hasAcceptedTerms()) warningModal.classList.add("open");
+    nickInput.addEventListener("input", () => { nickError.textContent = ""; });
 
     termsForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (hasAcceptedTerms()) return;
       const nick = nickInput.value.trim();
       if (!nick || !termsCheckbox.checked) return;
 
       acceptTermsBtn.disabled = true;
       nickError.textContent = "";
-
       try {
-        if (!hasAcceptedTerms()) {
-          if (isNickTakenLocally(nick) || await checkRemoteNickTaken(nick)) {
-            nickError.textContent = "Este nombre ya esta en uso";
-            return;
-          }
-          await registerMemberJoin(nick);
-          localStorage.setItem(NICK_KEY, nick);
-          localStorage.setItem(TERMS_KEY, "1");
+        const localReason = isNickBlockedOrCloned(nick);
+        if (localReason) {
+          nickError.textContent = localReason;
+          return;
         }
-        closeWarningModal();
+        if (await checkRemoteNickCloned(nick)) {
+          nickError.textContent = "Este nombre ya está en uso (o es un clon).";
+          return;
+        }
+        saveLocalMemberLog(nick);
+        if (isSupabaseConfigured()) await insertRemoteMember(nick);
+        localStorage.setItem(NICK_KEY, nick);
+        localStorage.setItem(TERMS_KEY, "1");
+        warningModal.classList.remove("open");
         showToast(`${nick}, bienvenido a la comunidad`);
         await renderMembers();
-        triggerRealDownload();
       } catch (err) {
-        if (err && err.code === "DUPLICATE_NICK") {
-          nickError.textContent = "Este nombre ya esta en uso";
-        } else {
-          nickError.textContent = "No se pudo validar el nick. Intentá de nuevo.";
-        }
+        nickError.textContent = err && err.code === "DUPLICATE_NICK"
+          ? "Este nombre ya está en uso."
+          : "No se pudo validar el nick. Intentá de nuevo.";
       } finally {
         acceptTermsBtn.disabled = false;
       }
@@ -1299,45 +1311,6 @@
 
     function getLocalCommunityLog() {
       try { return JSON.parse(localStorage.getItem(COMMUNITY_LOCAL_KEY) || "[]"); } catch { return []; }
-    }
-
-    function saveLocalCommunityLog(entry) {
-      const log = getLocalCommunityLog();
-      log.unshift(entry);
-      localStorage.setItem(COMMUNITY_LOCAL_KEY, JSON.stringify(log.slice(0, 60)));
-    }
-
-    async function fetchRemoteCommunityLog() {
-      const resetParam = encodeURIComponent(DOWNLOADS_RESET_AFTER);
-      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_TABLE}?select=nick,mod_name,created_at&created_at=gte.${resetParam}&order=created_at.desc&limit=60`;
-      const res = await fetch(url, {
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
-      if (!res.ok) throw new Error(`GET ${res.status}`);
-      const rows = await res.json();
-      return rows.map((r) => ({
-        nick: r.nick,
-        modName: r.mod_name,
-        time: formatTime(r.created_at)
-      }));
-    }
-
-    async function insertRemoteCommunityDownload(nick, modName) {
-      const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_TABLE}`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_ANON_KEY,
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        },
-        body: JSON.stringify({ nick, mod_name: modName })
-      });
-      if (!res.ok) throw new Error(`POST ${res.status}`);
     }
 
     function renderCommunityRows(log, sourceText) {
@@ -1369,294 +1342,198 @@
       }
       communitySourceLabel.textContent = "Sincronizando descargas...";
       try {
-        const remoteLog = await fetchRemoteCommunityLog();
-        renderCommunityRows(remoteLog, "Feed global");
+        const url = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_TABLE}?select=nick,mod_name,created_at&order=created_at.desc&limit=60`;
+        const res = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } });
+        if (!res.ok) throw new Error(`GET ${res.status}`);
+        const rows = await res.json();
+        renderCommunityRows(rows.map((r) => ({ nick: r.nick, modName: r.mod_name, time: formatTime(r.created_at) })), "Feed global");
       } catch {
         renderCommunityRows(getLocalCommunityLog(), "Sin conexión global — mostrando historial local");
       }
     }
 
-    async function recordDownload(modName) {
+    async function recordDownload(mod) {
       const nick = getNick() || "Jugador";
-      const localEntry = {
-        nick,
-        modName,
-        time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
-      };
-      saveLocalCommunityLog(localEntry);
-
+      const label = mod.stage ? `${mod.name} (${mod.stage})` : mod.name;
+      const log = getLocalCommunityLog();
+      log.unshift({ nick, modName: label, time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) });
+      localStorage.setItem(COMMUNITY_LOCAL_KEY, JSON.stringify(log.slice(0, 60)));
       if (isSupabaseConfigured()) {
-        try {
-          await insertRemoteCommunityDownload(nick, modName);
-        } catch {
-          showToast("Descarga guardada solo en este navegador");
-        }
+        fetch(`${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/${SUPABASE_TABLE}`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ nick, mod_name: label })
+        }).catch(() => {});
       }
       await renderCommunity();
     }
 
-    document.getElementById("openCommunityBtn").addEventListener("click", () => {
-      communityModal.classList.add("open");
-      renderCommunity();
-    });
     document.getElementById("refreshCommunityBtn").addEventListener("click", renderCommunity);
-    document.getElementById("closeCommunityBtn").addEventListener("click", () => communityModal.classList.remove("open"));
-    communityModal.addEventListener("click", (e) => { if (e.target === communityModal) communityModal.classList.remove("open"); });
-
-    document.getElementById("openMembersBtn").addEventListener("click", () => {
-      membersModal.classList.add("open");
-      renderMembers();
-    });
     document.getElementById("refreshMembersBtn").addEventListener("click", renderMembers);
-    document.getElementById("closeMembersBtn").addEventListener("click", () => membersModal.classList.remove("open"));
-    membersModal.addEventListener("click", (e) => { if (e.target === membersModal) membersModal.classList.remove("open"); });
 
-    // ====== MODAL DONACIONES ======
-    const donationsModal = document.getElementById("donationsModal");
-    document.getElementById("openDonationsBtn").addEventListener("click", () => donationsModal.classList.add("open"));
-    document.getElementById("closeDonationsBtn").addEventListener("click", () => donationsModal.classList.remove("open"));
-    donationsModal.addEventListener("click", (e) => { if (e.target === donationsModal) donationsModal.classList.remove("open"); });
-
-    // ====== MODAL LIBRO DE GUÍA ======
-    const guideModal = document.getElementById("guideModal");
-    document.getElementById("openGuideBookBtn").addEventListener("click", () => guideModal.classList.add("open"));
-    document.getElementById("closeGuideBtn").addEventListener("click", () => guideModal.classList.remove("open"));
-    guideModal.addEventListener("click", (e) => { if (e.target === guideModal) guideModal.classList.remove("open"); });
-
-    // ====== DRAWER DERECHO ======
-    const openRobleisDrawer = document.getElementById("openRobleisDrawer");
-    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
-    const modDrawer = document.getElementById("modDrawer");
-    const drawerBackdrop = document.getElementById("drawerBackdrop");
-
-    function openDrawer() {
-      modDrawer.classList.add("open");
-      drawerBackdrop.classList.add("open");
-    }
-    function closeDrawer() {
-      modDrawer.classList.remove("open");
-      drawerBackdrop.classList.remove("open");
-      pickaxeCursor.classList.remove("visible", "mining");
-    }
-    openRobleisDrawer.addEventListener("click", openDrawer);
-    closeDrawerBtn.addEventListener("click", closeDrawer);
-    drawerBackdrop.addEventListener("click", closeDrawer);
-
-    // ====== TOAST ======
-    const toastEl = document.getElementById("downloadToast");
-    let toastTimer = null;
-    function showToast(text) {
-      toastEl.textContent = text;
-      toastEl.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
-    }
-
-    // ====== PICO ANIMADO Y MINADO ======
-    const downloadLink = document.getElementById("downloadLink");
-    const directFallbackLink = document.getElementById("directFallbackLink");
-    const pickaxeCursor = document.getElementById("pickaxeCursor");
+    // ====== MINADO CON PICO, GRIETAS Y PARTÍCULAS ======
+    const crackCanvas = document.getElementById("crackCanvas");
+    const crackCtx = crackCanvas.getContext("2d");
     const mineLabel = document.getElementById("mineLabel");
     const mineHint = document.getElementById("mineHint");
-    const crackCanvas = document.getElementById("crackCanvas");
-    const cctx = crackCanvas.getContext("2d");
+    const pickaxeCursor = document.getElementById("pickaxeCursor");
+    const particleCanvas = document.getElementById("particleCanvas");
+    const particleCtx = particleCanvas.getContext("2d");
 
-    function selectJarBuild(key) {
-      if (!JAR_BUILDS[key]) return;
-      activeJarKey = key;
-      const build = JAR_BUILDS[key];
-      const fullUrl = resolveRepoFileUrl(build.href);
-      document.querySelectorAll(".jar-option-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.jar === key);
-      });
-      document.getElementById("drawerLoader").textContent = build.loaderText;
-      document.getElementById("drawerVersion").textContent = build.versionText;
-      document.getElementById("drawerFile").textContent = build.file;
-      downloadLink.setAttribute("href", fullUrl);
-      downloadLink.setAttribute("download", build.file);
-      directFallbackLink.setAttribute("href", fullUrl);
-      directFallbackLink.setAttribute("download", build.file);
-      if (!isBroken) {
-        mineLabel.textContent = `Descargar ${build.label}`;
-      }
+    let pW = 0, pH = 0, particles = [], isMining = false, isBroken = false, miningProgress = 0, lastFrameTime = 0, lastParticleEmit = 0;
+
+    function resizeParticles() {
+      pW = particleCanvas.width = window.innerWidth;
+      pH = particleCanvas.height = window.innerHeight;
     }
+    window.addEventListener("resize", resizeParticles);
+    resizeParticles();
 
-    document.querySelectorAll(".jar-option-btn").forEach((btn) => {
-      btn.addEventListener("click", () => selectJarBuild(btn.dataset.jar));
-    });
-
-    directFallbackLink.addEventListener("click", (e) => {
-      e.preventDefault();
-      requestDownloadWithNotice();
-    });
-
-    downloadLink.addEventListener("pointerenter", (e) => {
-      if (e.pointerType === "mouse") pickaxeCursor.classList.add("visible");
-    });
-    downloadLink.addEventListener("pointerleave", () => pickaxeCursor.classList.remove("visible", "mining"));
-    downloadLink.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
-      pickaxeCursor.style.left = `${e.clientX - 8}px`;
-      pickaxeCursor.style.top = `${e.clientY - 30}px`;
-    });
-
-    const pCanvas = document.getElementById("particleCanvas");
-    const pctx = pCanvas.getContext("2d");
-    let particles = [];
-    function resizeParticleCanvas() { pCanvas.width = window.innerWidth; pCanvas.height = window.innerHeight; }
-    window.addEventListener("resize", resizeParticleCanvas);
-    resizeParticleCanvas();
-
-    function spawnParticles(rect, count, colors) {
+    function spawnParticles(cx, cy, count, speedMin, speedMax) {
+      const palette = ["#22d3ee", "#06b6d4", "#67e8f9", "#cbd5e1", "#f8fafc"];
       for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = speedMin + Math.random() * (speedMax - speedMin);
         particles.push({
-          x: rect.left + Math.random() * rect.width,
-          y: rect.top + Math.random() * rect.height,
-          vx: (Math.random() - 0.5) * 7, vy: -Math.random() * 6 - 1.5,
-          size: 4 + Math.floor(Math.random() * 5),
-          color: colors[Math.floor(Math.random() * colors.length)], life: 1
+          x: cx + (Math.random() - 0.5) * 24,
+          y: cy + (Math.random() - 0.5) * 14,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 90,
+          size: Math.random() > 0.5 ? 6 : 4,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          life: 0,
+          maxLife: 0.45 + Math.random() * 0.4
         });
       }
     }
 
-    function updateParticles() {
-      pctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+    function updateParticles(dt) {
+      particleCtx.clearRect(0, 0, pW, pH);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.life -= 0.025;
-        if (p.life <= 0) { particles.splice(i, 1); continue; }
-        pctx.globalAlpha = Math.max(0, p.life);
-        pctx.fillStyle = p.color;
-        pctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+        p.life += dt;
+        if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
+        p.vy += 460 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        particleCtx.globalAlpha = Math.max(0, 1 - p.life / p.maxLife);
+        particleCtx.fillStyle = p.color;
+        particleCtx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
       }
-      pctx.globalAlpha = 1;
-      requestAnimationFrame(updateParticles);
+      particleCtx.globalAlpha = 1;
     }
-    updateParticles();
 
-    const CRACK_CELLS = [
-      [2, 1], [5, 2], [7, 1], [3, 2], [6, 1], [1, 2], [4, 1], [8, 2], [0, 1], [9, 1],
-      [2, 0], [5, 0], [7, 2], [3, 0], [6, 2], [1, 1], [4, 2], [8, 0], [0, 2], [9, 0]
-    ];
-
-    function drawCracks(stage) {
-      const w = (crackCanvas.width = downloadLink.clientWidth || 260);
-      const h = (crackCanvas.height = downloadLink.clientHeight || 48);
-      cctx.clearRect(0, 0, w, h);
+    function drawCracks(progress) {
+      const rect = downloadLink.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      if (crackCanvas.width !== w || crackCanvas.height !== h) { crackCanvas.width = w; crackCanvas.height = h; }
+      crackCtx.clearRect(0, 0, w, h);
+      const stage = Math.min(10, Math.floor(progress * 10));
       if (stage <= 0) return;
-      const cw = w / 10, ch = h / 3;
-      const count = Math.min(CRACK_CELLS.length, Math.floor((stage / 10) * CRACK_CELLS.length) + 1);
-      cctx.fillStyle = `rgba(255, 255, 255, ${0.14 + stage * 0.045})`;
-      for (let i = 0; i < count; i++) {
-        const [cx, cy] = CRACK_CELLS[i];
-        const x = cx * cw, y = cy * ch;
-        cctx.fillRect(x + cw * 0.15, y + ch * 0.1, 3, ch * 0.8);
-        cctx.fillRect(x + cw * 0.1, y + ch * 0.45, cw * 0.75, 2);
+      const cols = 14, rows = 3, cellW = w / cols, cellH = h / rows;
+      crackCtx.fillStyle = "rgba(2, 6, 23, 0.72)";
+      crackCtx.strokeStyle = "rgba(248, 250, 252, 0.85)";
+      crackCtx.lineWidth = 1.5;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const hash = ((r * 31 + c * 17) % 11) / 11;
+          if (hash < stage / 10) {
+            const x = c * cellW, y = r * cellH;
+            crackCtx.fillRect(x, y, cellW, cellH);
+            crackCtx.beginPath();
+            crackCtx.moveTo(x, y + cellH * 0.5);
+            crackCtx.lineTo(x + cellW * 0.5, y);
+            crackCtx.lineTo(x + cellW, y + cellH);
+            crackCtx.stroke();
+          }
+        }
       }
     }
 
-    let miningTimer = null, stage = 0, isBroken = false;
-    function triggerRealDownload() {
-      const build = JAR_BUILDS[activeJarKey] || JAR_BUILDS.moderno;
-      const fullUrl = resolveRepoFileUrl(build.href);
-      recordDownload(build.feedName);
-      showToast(`Descargando ${build.file}`);
-      const a = document.createElement("a");
-      a.href = fullUrl;
-      a.download = build.file;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+    function triggerDownload() {
+      isBroken = true;
+      isMining = false;
+      miningProgress = 1;
+      downloadLink.classList.remove("mining");
+      downloadLink.classList.add("broken");
+      pickaxeCursor.classList.remove("mining");
+      mineLabel.textContent = "Descarga iniciada ✓";
+      mineHint.textContent = "Click para descargar de nuevo";
+      const rect = downloadLink.getBoundingClientRect();
+      spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 34, 90, 260);
+      recordDownload(activeMod);
+      showToast(`Descargando ${activeMod.file}...`);
+      const tempA = document.createElement("a");
+      tempA.href = activeMod.href;
+      tempA.download = activeMod.file;
+      document.body.appendChild(tempA);
+      tempA.click();
+      tempA.remove();
     }
 
-    function stopMining(reset = true) {
-      clearInterval(miningTimer);
-      miningTimer = null;
+    function startMining() {
+      if (isBroken) { triggerDownload(); return; }
+      isMining = true;
+      downloadLink.classList.add("mining");
+      pickaxeCursor.classList.add("visible", "mining");
+      lastFrameTime = performance.now();
+    }
+
+    function stopMining() {
+      isMining = false;
       downloadLink.classList.remove("mining");
       pickaxeCursor.classList.remove("mining");
-      if (reset && !isBroken) {
-        stage = 0;
-        drawCracks(0);
-        mineHint.textContent = "Mantené apretado para minar y descargar";
+      if (!isBroken) {
+        miningProgress = 0;
+        crackCtx.clearRect(0, 0, crackCanvas.width, crackCanvas.height);
+        mineLabel.textContent = "Descargar .JAR";
       }
     }
 
-    downloadLink.addEventListener("click", (e) => e.preventDefault());
+    downloadLink.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse" && !isBroken) pickaxeCursor.classList.add("visible");
+    });
+    downloadLink.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse") {
+        pickaxeCursor.style.transform = `translate(${e.clientX - 28}px, ${e.clientY - 28}px)`;
+      }
+    });
+    downloadLink.addEventListener("pointerleave", () => {
+      pickaxeCursor.classList.remove("visible");
+      stopMining();
+    });
     downloadLink.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
-      if (isBroken) return;
       e.preventDefault();
-      downloadLink.classList.add("mining");
-      pickaxeCursor.classList.add("mining");
-      mineHint.textContent = "Minando...";
-      const darkColors = ["#0b0b0f", "#1e293b", "#334155", "#64748b", "#e2e8f0"];
-      stage = 1;
-      drawCracks(stage);
-      spawnParticles(downloadLink.getBoundingClientRect(), 4, darkColors);
+      startMining();
+    });
+    window.addEventListener("pointerup", stopMining);
+    window.addEventListener("pointercancel", stopMining);
 
-      miningTimer = setInterval(() => {
-        stage += 1;
-        drawCracks(stage);
-        spawnParticles(downloadLink.getBoundingClientRect(), 5, darkColors);
-        if (stage >= 10) {
-          clearInterval(miningTimer);
-          miningTimer = null;
-          isBroken = true;
-          downloadLink.classList.remove("mining");
-          pickaxeCursor.classList.remove("mining");
-          downloadLink.classList.add("broken");
-          drawCracks(0);
-          spawnParticles(downloadLink.getBoundingClientRect(), 28, darkColors);
-          mineLabel.textContent = hasAcceptedTerms() ? "¡Descargando!" : "Listo para descargar";
-          mineHint.textContent = hasAcceptedTerms() ? "Bloque roto — iniciando descarga" : "Bloque roto — completá el aviso";
-          requestDownloadWithNotice();
-          setTimeout(() => {
-            isBroken = false;
-            downloadLink.classList.remove("broken");
-            const build = JAR_BUILDS[activeJarKey] || JAR_BUILDS.moderno;
-            mineLabel.textContent = `Descargar ${build.label}`;
-            mineHint.textContent = "Mantené apretado para minar y descargar";
-          }, 2200);
+    function mineLoop(now) {
+      const dt = Math.min(0.05, (now - (lastFrameTime || now)) / 1000);
+      lastFrameTime = now;
+      if (isMining && !isBroken) {
+        miningProgress = Math.min(1, miningProgress + dt / 1.15);
+        mineLabel.textContent = `Minando... ${Math.floor(miningProgress * 100)}%`;
+        drawCracks(miningProgress);
+        if (now - lastParticleEmit > 75) {
+          lastParticleEmit = now;
+          const rect = downloadLink.getBoundingClientRect();
+          spawnParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 5, 45, 130);
         }
-      }, 95);
-    });
-    window.addEventListener("pointerup", () => stopMining(true));
-    window.addEventListener("pointercancel", () => stopMining(true));
-
-    // ====== MODAL SEGURIDAD & COPIAR LINK ======
-    const openSecurityBtn = document.getElementById("openSecurityBtn");
-    const closeSecurityBtn = document.getElementById("closeSecurityBtn");
-    const securityModal = document.getElementById("securityModal");
-    const copyLinkBtn = document.getElementById("copyLinkBtn");
-
-    openSecurityBtn.addEventListener("click", () => securityModal.classList.add("open"));
-    closeSecurityBtn.addEventListener("click", () => securityModal.classList.remove("open"));
-    securityModal.addEventListener("click", (e) => { if (e.target === securityModal) securityModal.classList.remove("open"); });
-
-    copyLinkBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        showToast("Link copiado al portapapeles");
-      } catch {
-        showToast("Copiá el link desde la barra del navegador");
+        if (miningProgress >= 1) triggerDownload();
       }
-    });
+      updateParticles(dt);
+      requestAnimationFrame(mineLoop);
+    }
+    requestAnimationFrame(mineLoop);
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeDrawer();
-        closeWarningModal();
-        securityModal.classList.remove("open");
-        communityModal.classList.remove("open");
-        membersModal.classList.remove("open");
-        donationsModal.classList.remove("open");
-        guideModal.classList.remove("open");
-      }
-    });
-
-    selectJarBuild("moderno");
-    renderCommunity();
-    renderMembers();
+    async function initAppFeeds() {
+      await Promise.all([renderCommunity(), renderMembers()]);
+    }
+    initAppFeeds();
   </script>
 </body>
 </html>
