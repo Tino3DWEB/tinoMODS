@@ -92,11 +92,21 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
     .nav-btn:hover { background: var(--btn-hover); border-color: var(--border-strong); }
     .nav-btn:active { transform: translateY(1px); }
+    .nav-btn.disabled {
+      opacity: 0.55;
+      pointer-events: none;
+      border-style: dashed;
+    }
 
     header {
       text-align: center;
@@ -690,7 +700,7 @@
     <section id="panel-forge" class="tab-panel" role="tabpanel">
       <button class="mod-row" type="button" data-mod="bono">
         <div class="mod-row-img">
-          <img src="./assets/bono/textures/item/bono.png" onerror="this.src='./minecraft-pfp-1024.png'" alt="BONO" />
+          <img class="bono-img" src="./bono.png" alt="BONO" />
         </div>
         <div class="mod-row-info">
           <div class="mod-row-top">
@@ -760,8 +770,16 @@
       </div>
 
       <div class="drawer-section">
-        <h3>Kit para creadores</h3>
-        <button id="copyCreditsBtn" class="nav-btn" type="button">Copiar créditos para video / Short</button>
+        <h3>Video del mod</h3>
+        <a
+          id="modVideoLink"
+          class="nav-btn"
+          href="https://www.youtube.com/watch?v=7osfsz92WIA"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ver video en YouTube →
+        </a>
       </div>
 
       <div class="mine-wrapper">
@@ -932,6 +950,28 @@
       return Boolean(SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim());
     }
 
+    const BONO_IMAGE_CANDIDATES = [
+      "./bono.png",
+      "./bono.jpg",
+      "./bono.jpeg",
+      "./bono.webp",
+      "./assets/bono/textures/item/bono.png",
+      "./minecraft-pfp-1024.png"
+    ];
+
+    function attachImageFallback(imgEl, candidates) {
+      let idx = 0;
+      imgEl.onerror = () => {
+        idx += 1;
+        if (idx < candidates.length) {
+          imgEl.src = candidates[idx];
+        } else {
+          imgEl.onerror = null;
+        }
+      };
+      imgEl.src = candidates[0];
+    }
+
     const MODS = {
       robleis: {
         name: "Robleis Horror",
@@ -939,9 +979,10 @@
         loader: "NeoForge 26.3",
         version: "v12 (26.3)",
         stage: "",
-        img: "./minecraft-pfp-1024.png",
+        imgCandidates: ["./minecraft-pfp-1024.png"],
         file: "robleis_stalker-neoforge-26.3-v12.jar",
         href: "./robleis_stalker-neoforge-26.3-v12.jar",
+        videoUrl: "https://www.youtube.com/watch?v=7osfsz92WIA",
         desc: "Mod de terror y persecución inspirado en Robleis para Minecraft NeoForge. Añade eventos de acecho, apariciones inesperadas, sombras y screamers pensados para partidas de supervivencia nocturnas."
       },
       bono: {
@@ -950,12 +991,15 @@
         loader: "Forge 1.16.5",
         version: "v8 (BETA)",
         stage: "BETA",
-        img: "./assets/bono/textures/item/bono.png",
+        imgCandidates: BONO_IMAGE_CANDIDATES,
         file: "bono-forge-1.16.5-v8.jar",
         href: "./bono-forge-1.16.5-v8.jar",
+        videoUrl: "",
         desc: "Mod en BETA jugable centrado en un perro domesticado que escala en forma humanoide si lo abandonás o reemplazás. Incluye sonidos propios, GUI, eventos por días y funciones de acecho (aún sin comandos de chat ni selector de versiones)."
       }
     };
+
+    document.querySelectorAll(".bono-img").forEach((img) => attachImageFallback(img, BONO_IMAGE_CANDIDATES));
 
     let activeMod = MODS.robleis;
 
@@ -1056,6 +1100,7 @@
     const drawer = document.getElementById("modDrawer");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
     const downloadLink = document.getElementById("downloadLink");
+    const modVideoLink = document.getElementById("modVideoLink");
 
     function resetMineButton() {
       miningProgress = 0;
@@ -1076,12 +1121,26 @@
       document.getElementById("drawerVersion").textContent = mod.version;
       document.getElementById("drawerDesc").textContent = mod.desc;
       document.getElementById("drawerFile").textContent = mod.file;
+
       const drawerImg = document.getElementById("drawerImg");
-      drawerImg.src = mod.img;
-      drawerImg.onerror = () => { drawerImg.src = "./minecraft-pfp-1024.png"; };
+      attachImageFallback(drawerImg, mod.imgCandidates);
+
       const stageBadge = document.getElementById("drawerStage");
       stageBadge.style.display = mod.stage ? "inline-flex" : "none";
       stageBadge.textContent = mod.stage;
+
+      if (mod.videoUrl) {
+        modVideoLink.href = mod.videoUrl;
+        modVideoLink.textContent = "Ver video en YouTube →";
+        modVideoLink.classList.remove("disabled");
+        modVideoLink.removeAttribute("aria-disabled");
+      } else {
+        modVideoLink.removeAttribute("href");
+        modVideoLink.textContent = "Video próximamente";
+        modVideoLink.classList.add("disabled");
+        modVideoLink.setAttribute("aria-disabled", "true");
+      }
+
       downloadLink.href = mod.href;
       downloadLink.download = mod.file;
       resetMineButton();
@@ -1128,13 +1187,6 @@
     document.getElementById("copyLinkBtn").addEventListener("click", async () => {
       await navigator.clipboard?.writeText(location.href).catch(() => {});
       showToast("Link copiado");
-    });
-
-    document.getElementById("copyCreditsBtn").addEventListener("click", async () => {
-      const tag = activeMod.stage ? ` (${activeMod.stage})` : "";
-      const txt = `Mod: ${activeMod.name}${tag} — ${activeMod.loader} ${activeMod.version} | TINO MODS`;
-      await navigator.clipboard?.writeText(txt).catch(() => {});
-      showToast("Créditos copiados");
     });
 
     // ====== NICK PERMANENTE, ANTI-CLONACIÓN, COMUNIDAD Y DESCARGAS ======
